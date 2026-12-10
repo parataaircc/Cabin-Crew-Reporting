@@ -252,8 +252,57 @@
 </aside>
 <div class="lightbox" id="lightbox"><img alt=""></div>
 
+<style>.g-sample{margin-top:10px}.g-sample summary{cursor:pointer;font-weight:600;font-size:13px;color:#1b2a5e}
+.sample-tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}.sample-tbl th,.sample-tbl td{border:1px solid #d8dde8;padding:5px 7px;text-align:left;vertical-align:top}
+.sample-tbl th{background:#f1f4f9;white-space:nowrap;width:1%}
+</style>
 <script src="common.js"></script>
 <script>
+// Cabin Report 작성 방법 (2026.12 개정본) — common.js를 바꾸지 않아도 적용되도록 여기서 덮어씀
+(() => {
+  const set = (arr, list) => { arr.splice(0, arr.length, ...list); };
+  set(COMMON_RULES, [
+    '객실 안전·보안·서비스 관련 근무 중 비상·비정상 상황 등 특이사항 발생 시 작성',
+    '비행 업무 관련 제안 사항이 있을 경우, 기타 보고가 필요하다고 판단되는 경우 작성',
+    '주관적 판단 또는 감정이 개입되지 않도록 하며, 육하원칙에 의거하여 정확한 사실만 작성',
+    '서술형으로 작성하지 않으며, 주요 내용을 명확하고 간결하게 작성',
+    'CCOM / CCSM / CCAM에 의거하여 정확한 약어 및 용어 사용',
+    '존칭을 사용하지 않으며, 내용 란에는 "Duty + 승무원" 형식으로 기재 (예: L1 승무원)',
+    '최신 Cabin Report 양식을 사용하여 작성',
+    '제목만으로 보고 내용의 주제를 알 수 있도록 명확하고 간략하게 작성 — Cabin Report 제목에는 날짜·편명 없이 작성 (예: Meal Code EA 이물질 발견 건). 메일/Word 파일 제목에만 날짜·편명 포함 (예: 20XX.XX.XX WE0000편 Meal Code EA 이물질 발견 건)',
+    '보고 내용에 적합한 카테고리 [Safety / Service / VOC / ETC] 지정',
+    '보고 내용을 증빙할 수 있는 자료(사진 등) 첨부 (예: LOSS 상품 사진, 예약 내역 등) — 서류는 날짜·편명이 확인되도록 촬영',
+    '승객 정보는 PM 기반으로 승객 성명, 좌석번호, 특이사항 등 기재 (예: 28K / KIM PARANG / 50대 / 남 / PETC 승객) — 성명은 PM상 표기 그대로',
+    '추가 조치가 필요할 경우 관련 부서에서 E-mail로 회신하며, 작성자는 회신 내용 확인 후 필요 시 후속 조치 이행'
+  ]);
+  set(DEADLINE_RULES, [
+    '비행(INBOUND) 종료 후 <b>48시간 이내</b> 작성이 기본 원칙',
+    '국내·국제 Layover 근무 또는 비정상 상황으로 기간 내 작성이 어려우면 객실승무팀 보직승무원 1인에게 <b>유선으로 선 보고</b> (서효정 팀장, 최보람 파트장, 최민영 담당, 이루온 담당)',
+    '다우 오피스 메신저 사용 시, <b>객실승무팀 공용 계정 메신저 사용 금지</b>',
+    'SSM 보고 대상은 아래 기한 우선 적용 (비행 종료 후): 사고/준사고 <b>즉시</b>, 의무보고 대상 안전장애 <b>24시간 이내</b>',
+    'SSM 의무 보고의 경우, <b>PIC와 보고 계획 및 내용을 반드시 공유</b>',
+    '부득이하게 시간 내 보고가 어려운 경우 <b>전자메일(안전공용계정) 등으로 선 보고</b>'
+  ]);
+  SSM_RULES[1] = '항공기 사고/준사고: 비행 종료 후 <b>즉시</b> · 의무보고 대상 안전장애: <b>24시간 이내</b> · 시간을 초과하지 않도록 하며, 부득이한 경우 전자메일(안전공용계정) 등으로 우선 보고';
+  const dly = ((GUIDE.Safety || {}).types || []).find(t => t.id === 'DLY');
+  if (dly) dly.items = ['Touch Down이 STA+30분 초과된 경우 작성', '지연 사유 및 절차 이행 내용', '해당 편수 특이사항 발생 여부'];
+})();
+// 작성 예시 (작성 방법 4p)
+const REPORT_SAMPLE = {
+  date: '2026.03.01', reporter: '김크루', category: '[Safety]', ssm: '예정', title: '양양국제공항 악기상으로 인한 도착 지연 건',
+  hl: '8742', pax: '260 + 2 INFT', flt: '6702', sector: 'CJU - YNY', std: '08:00-09:20', atd: '09:02-10:25',
+  crew: ['PIC 김파랑 FO 이노랑', 'L1 김크루 L2 이하늘 R1 연노랑 R2 김보라'],
+  content: ['08:08 승객 탑승 완료 및 Door Close 및 Push Back 준비 완료 보고', '08:09 PIC -> Pur Call : 양양국제공항 강풍으로 인해 출발 대기 예정이며 자세한 내용은 다시 Call 예정', '08:10 DP PA : 3.4.1 출발 지연 : General (Push-back 전)', '08:19 PIC -> Pur Call : 양양국제공항 강한바람으로 인해 40분 후 출발 예정', '08:20 DP PA : 3.4.2 출발 지연 : 추가 지연 (Push-back 전) / 이후 15분 마다 방송 실시', '09:02 Push Back', '09:04 PIC -> Pur Call : 우리 비행기 이륙 순서 7번째로 약 15분 후 출발 예정', '09:05 DP PA : 3.4.11 이륙 지연 (약 15분 후 출발 예정)', '09:20 DP PA : 3.4.11 이륙 지연 (곧 출발 예정)', '09:25 Take Off', '10:25 Touch Down', '10:30 3.1.7 20분 이상 지연 시 사무장 양해 방송', 'STA+1h 05m'],
+  etc: '양양국제공항의 강풍으로 인한 도착 지연으로 CMPLN 승객 없음.'
+};
+function sampleHtml() {
+  const S = REPORT_SAMPLE, tr = (a, b, c, d) => `<tr><th>${a}</th><td${c ? '' : ' colspan="3"'}>${b}</td>${c ? `<th>${c}</th><td>${d}</td>` : ''}</tr>`;
+  return `<details class="g-sample"><summary>작성 예시 보기 (Safety · 지연)</summary><table class="sample-tbl">
+    ${tr('날짜', S.date, '보고자', S.reporter)}${tr('카테고리', S.category, 'SSM 보고', S.ssm)}${tr('제목', esc(S.title))}
+    ${tr('HL No.', S.hl, '승객 수', S.pax)}${tr('FLT No.', S.flt, 'Sector', S.sector)}${tr('STD-STA', S.std, 'ATD-ATA', S.atd)}
+    ${tr('Duty + Cockpit<br>/ Cabin Crew', S.crew.map(esc).join('<br>'))}${tr('내용', S.content.map(x => '- ' + esc(x)).join('<br>'))}${tr('기타<br>(증빙자료)', esc(S.etc))}
+  </table></details>`;
+}
 // ETC 세부 구분(ETC / 제안) — 이전 버전 common.js를 쓰고 있어도 적용되도록
 (() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e && !e.subs) { e.subs = ['ETC', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
   if (typeof GUIDE !== 'undefined') { GUIDE['ETC|ETC'] = GUIDE['ETC|ETC'] || { who: '객실승무원', note: '비행 업무 관련 특이사항' }; GUIDE['ETC|제안'] = GUIDE['ETC|제안'] || { who: '객실승무원', note: '비행 업무 관련 제안 (업무 개선 · 서비스 개선 등)' }; } })();
@@ -484,7 +533,9 @@ function renderGuide() {
     ${titleTpl ? `<div class="g-label">제목 양식</div><div class="g-title"><code>${esc(titleTpl)}</code><button type="button" class="btn small" id="useTitle">제목에 넣기</button></div>` : ''}
     ${items ? `<div class="g-label">작성 항목</div><ul class="rules">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : (g.types && !t ? '<p class="hint">구분을 선택하면 제목 양식과 작성 항목이 표시됩니다.</p>' : '')}
     ${ev ? `<div class="g-evidence">필수 증빙 자료: <b>${esc(ev)}</b> — 사진을 1장 이상 첨부해야 제출할 수 있습니다</div>` : ''}
-    ${tips.length ? `<ul class="rules tips">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
+    ${tips.length ? `<ul class="rules tips">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${titleTpl ? '<p class="hint" style="margin:6px 0 0">제목에는 날짜·편명을 쓰지 않습니다 (날짜·편명은 아래 칸에 따로 입력).</p>' : ''}
+    ${sampleHtml()}`;
   $$('#guideBox .type-chip').forEach(b => b.onclick = () => { cat.type = b.dataset.type; renderGuide(); queueSave(); });
   if ($('#useTitle')) $('#useTitle').onclick = () => {
     if ($('#title').value.trim() && !confirm('지금 입력한 제목을 제목 양식으로 바꿀까요?')) return;
