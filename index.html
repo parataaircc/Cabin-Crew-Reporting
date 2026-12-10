@@ -1373,7 +1373,9 @@ main{padding-bottom:calc(var(--bn-h) + 110px)!important}
 .h-today{font-size:14px;color:#185FA5;margin:0 0 14px;font-weight:600;min-height:20px}
 .h-flt{background:linear-gradient(135deg,#042C53,#0C447C);border-radius:20px;padding:12px 14px 6px;margin:0 0 12px;color:#fff;box-shadow:0 4px 14px rgba(4,44,83,.18)}
 .h-flt.hidden{display:none}
-.h-flt-hd{font-size:12.5px;font-weight:700;color:#FAC775;letter-spacing:.3px;margin-bottom:2px}
+.h-flt-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#FAC775;letter-spacing:.3px;margin-bottom:2px}
+.h-clock{font-size:12px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(255,255,255,.12);border-radius:999px;padding:3px 9px}.h-clock b{color:#FAC775;font-weight:800}.h-clock i{font-style:normal;opacity:.5;margin:0 2px}
+.h-flt-row em{font-style:normal;font-size:11px;font-weight:800;color:#FAC775;border:1px solid rgba(250,199,117,.6);border-radius:6px;padding:1px 0;min-width:48px;display:inline-block;text-align:center;margin-right:8px;vertical-align:3px}
 .h-flt-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0}.h-flt-row+.h-flt-row{border-top:1px solid rgba(255,255,255,.14)}
 .h-flt-row b{font-size:17px;font-weight:800}.h-flt-row small{font-size:12px;color:#B5D4F4;white-space:nowrap}
 .h-flt-btn{display:block;width:100%;border:0;background:#fff;color:#042C53;font-weight:800;font-size:15px;border-radius:12px;padding:12px;min-height:46px;cursor:pointer;margin:6px 0 8px}
@@ -1549,9 +1551,10 @@ function renderCal() {
   // 오늘 비행 카드 — 편마다 'Cabin Report 작성' 버튼
   const hf = $('#hFlt');
   hf.classList.toggle('hidden', !todays.length);
-  hf.innerHTML = todays.length ? `<div class="h-flt-hd">✈ 오늘 비행${todays.length > 1 ? ' · ' + todays.length + '편' : ''}</div>` + todays.map(f => `<div class="h-flt-row">
-      <b>${esc(fltLine(f))}</b></div>`).join('') +
+  hf.innerHTML = todays.length ? `<div class="h-flt-hd"><span>✈ Today's Flight · ${todays.length} LEG</span><span class="h-clock" id="hClock"></span></div>` + todays.map((f, i) => `<div class="h-flt-row">
+      <b>${todays.length > 1 ? `<em>LEG ${i + 1}</em>` : ''}${esc(fltLine(f))}</b></div>`).join('') +
       `<button type="button" class="h-flt-btn" id="hFltGo">Cabin Report 작성</button>` : '';
+  tickClock();
   if (todays.length) $('#hFltGo').onclick = () => openDayReport(today, combineFlights(todays));
 }
 async function loadCal(force) {
@@ -1594,6 +1597,14 @@ async function openDayReport(day, flight) {
   await calSuggest(true);
   if (flight) { applyFlight(flight, true); toast(`${fltLine(flight)} 편으로 작성합니다`); }
 }
+
+/* --- 지금 시각 KST · UTC (Today's Flight 카드) --- */
+function tickClock() {
+  const el = $('#hClock'); if (!el) return;
+  const n = new Date(), hm = (d, tz) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz });
+  el.innerHTML = `<b>KST</b> ${hm(n, 'Asia/Seoul')} <i>·</i> <b>UTC</b> ${hm(n, 'UTC')}`;
+}
+setInterval(tickClock, 15000);
 
 /* --- 홈 --- */
 showHome = function () {
