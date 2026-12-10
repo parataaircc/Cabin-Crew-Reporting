@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08265e">
+<meta name="theme-color" content="#cfe3f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cabin Crew Reporting">
-<meta name="application-name" content="Cabin Crew Reporting">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="WE Reports">
+<meta name="application-name" content="WE Reports">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
-<title>PARATA AIR | Cabin Crew Reporting</title>
+<title>PARATA AIR | WE Reports</title>
 </head>
 <body>
 
@@ -20,7 +20,7 @@
 <div id="setup" class="gate hidden">
   <div class="gate-box">
     <img class="gate-logo" src="logo-navy.png" alt="PARATA AIR">
-    <div class="brand">Cabin Crew Reporting</div>
+    <div class="brand">WE Reports</div>
     <p class="lead hidden" id="sLead"></p>
     <div id="crewFields">
     <div class="who hidden" id="sWho"></div>
@@ -42,45 +42,46 @@
 <!-- 홈 화면 추가 안내 -->
 <div class="a2hs" id="a2hs">
   <button class="x" id="a2hsX" aria-label="닫기">✕</button>
-  <div class="row"><img src="icon-192.png" alt=""><div><h4>홈 화면에 추가하세요!</h4><p>Cabin Crew Reporting을 스마트폰에 설치하고 더욱 편리하게 이용하세요.</p></div></div>
+  <div class="row"><img src="icon-192.png" alt=""><div><h4>홈 화면에 추가하세요!</h4><p>WE Reports를 스마트폰에 설치하고 더욱 편리하게 이용하세요.</p></div></div>
   <div class="how" id="a2hsHow"></div>
   <div class="btns"><button class="never" id="a2hsNever">다시 보지 않기</button><button class="ok" id="a2hsOk">확인</button></div>
 </div>
 
 <!-- 홈 메뉴 -->
 <div id="home" class="hidden">
-  <div class="home-wrap">
-    <div class="home-head">
-      <img class="home-logo" src="logo-navy.png" alt="PARATA AIR">
-      <div class="eyebrow">CABIN CREW OPERATION</div>
-      <div class="brand">Cabin Crew Reporting</div>
-      <div class="hello" id="hello"></div>
+  <div class="h-wrap">
+    <div class="h-top"><span class="h-brand">WE Reports</span><button type="button" class="h-me" id="meChip"></button></div>
+    <h2 class="h-hi">오늘도 안전 비행!</h2>
+    <p class="h-today" id="hToday"></p>
+    <section class="h-cal">
+      <div class="h-cal-hd"><button type="button" id="calPrev" aria-label="이전 달">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="다음 달">›</button></div>
+      <div class="h-cal-grid" id="calGrid"></div>
+    </section>
+    <div class="h-stats">
+      <button type="button" class="h-stat rv" id="stRevise"><b id="nRevise">0</b><span>수정필요</span></button>
+      <button type="button" class="h-stat ms" id="stMsg"><b id="nMsg">0</b><span>전달사항</span></button>
+      <button type="button" class="h-stat dr" id="stDraft"><b id="nDraft">0</b><span>임시저장</span></button>
     </div>
-    <div class="home-big">
-      <a class="big-btn" data-go="write" href="#"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="tx"><b>Cabin Report</b><small>Safety · Service · VOC · ETC</small></span><span class="badge hidden" id="homeBadge"></span></a>
-      <a class="big-btn" data-go="selfdev" href="#"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span class="tx"><b>자기계발</b><small>증빙 사진 제출</small></span><span class="badge hidden" id="sdHomeBadge">임시저장</span></a>
-    </div>
-    <a class="home-link" data-go="drafts" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>임시저장 <small>제출 전 항목</small></span><span class="badge hidden" id="homeDraftBadge"></span><span class="chev">›</span></a>
-    <a class="home-link" data-go="sent" href="#"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>제출 내역 <small>최근 2주</small><span class="bang hidden" id="homeBang">!</span></span><span class="chev">›</span></a>
-    <div class="home-foot">제출은 온라인에서만 가능하며, 오프라인에서는 이 기기에 임시저장됩니다.<br>Ver.1.0</div>
   </div>
+  <div hidden><span id="hello"></span><span id="homeBadge"></span><span id="homeDraftBadge"></span><span id="sdHomeBadge"></span><span id="homeBang"></span></div>
 </div>
 
 <div id="app" class="hidden">
   <header class="topbar">
     <button class="icon-btn home back-btn" id="homeBtn" aria-label="뒤로가기">‹ 뒤로</button>
     <img class="tb-logo" src="symbol-white.png" alt="">
-    <h1>Crew Reporting</h1>
+    <h1>WE Reports</h1>
     <span class="chip demo hidden" id="demoChip">데모</span>
     <span class="chip" id="netChip">온라인</span>
     <button class="icon-btn" id="profileBtn" title="보고자 정보 변경"></button>
   </header>
   <nav class="tabs">
     <button data-tab="write" class="on">Cabin Report</button>
-    <button data-tab="selfdev">자기계발</button>
+    <button data-tab="selfdev">자기개발</button>
     <button data-tab="drafts">임시저장<span class="badge hidden" id="draftBadge"></span></button>
     <button data-tab="sent">제출 내역<span class="bang hidden" id="sentBang">!</span></button>
   </nav>
+  <div class="segbar" id="segbar"></div>
 
   <!-- 작성 -->
   <main id="tab-write">
@@ -158,6 +159,7 @@
       <h3><span class="num">1</span>보고 정보</h3>
       <div class="grid">
         <label class="f"><span>날짜<i>*</i></span><input type="date" id="date" required class="date-pick"></label>
+        <div class="f full cal-sug" id="calSug"></div>
         <div class="f"><label class="f"><span>카테고리</span></label>
           <div class="cat-chip"><b id="catLabel"></b><button type="button" id="catChange">변경</button></div>
         </div>
@@ -229,11 +231,11 @@
     </div>
   </main>
 
-  <!-- 자기계발 -->
+  <!-- 자기개발 -->
   <main id="tab-selfdev" class="hidden">
     <div class="offline-banner hidden">오프라인 상태입니다 · 첨부한 사진은 이 기기에 임시저장되며, 인터넷이 연결되면 제출할 수 있습니다.</div>
     <div class="savestate" id="sdSaveState"></div>
-    <div class="edit-banner hidden" id="sdAddBanner"><b>제출한 자기계발에 사진을 추가하고 있습니다</b><button class="btn small" id="sdAddCancel" type="button">취소</button></div>
+    <div class="edit-banner hidden" id="sdAddBanner"><b>제출한 자기개발에 사진을 추가하고 있습니다</b><button class="btn small" id="sdAddCancel" type="button">취소</button></div>
     <section class="card">
       <h3><span class="num">1</span>제출자</h3>
       <div class="grid">
@@ -243,14 +245,14 @@
       <div class="hint">로그인한 정보로 자동 입력됩니다. 다른 사람이면 로그아웃 후 다시 로그인해 주세요.</div>
     </section>
     <section class="card">
-      <h3><span class="num">2</span>자기계발 증빙 사진<span style="color:var(--danger)">*</span></h3>
+      <h3><span class="num">2</span>자기개발 증빙 사진<span style="color:var(--danger)">*</span></h3>
       <div class="photo-grid" id="sdPhotoGrid"></div>
       <input type="file" id="sdPhotoInput" accept="image/*" multiple hidden>
       <div class="hint" id="sdPhotoHint"></div>
     </section>
     <div class="actionbar"><div>
       <button class="btn" id="sdClear">비우기</button>
-      <button class="btn primary" id="sdSubmit">자기계발 제출</button>
+      <button class="btn primary" id="sdSubmit">자기개발 제출</button>
     </div></div>
   </main>
 
@@ -262,7 +264,7 @@
       <div id="draftListCR"></div>
     </section>
     <section class="card">
-      <h3><span class="pill sd">자기계발</span></h3>
+      <h3><span class="pill sd">자기개발</span></h3>
       <div id="draftListSD"></div>
     </section>
   </main>
@@ -275,11 +277,18 @@
       <div id="sentCR"></div>
     </section>
     <section class="card">
-      <h3><span class="pill sd">자기계발</span></h3>
+      <h3><span class="pill sd">자기개발</span></h3>
       <div id="sentSD"></div>
     </section>
   </main>
 </div>
+
+<nav class="bnav hidden" id="bnav">
+  <button type="button" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>홈</span></button>
+  <button type="button" data-nav="cr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2-7H7l-2 2H2l2-4-2-4h3l2 2h4L9 3h3z"/></svg><span>Cabin Report</span><i class="dot hidden" id="dotCR"></i></button>
+  <button type="button" data-nav="sd"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M9 14.2 8 22l4-2 4 2-1-7.8"/></svg><span>자기개발</span><i class="dot hidden" id="dotSD"></i></button>
+  <button type="button" data-nav="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/></svg><span>캘린더</span><i class="dot hidden" id="dotCal"></i></button>
+</nav>
 
 <div class="drawer-bg" id="dBg"></div>
 <aside class="drawer" id="drawer">
@@ -432,7 +441,7 @@ const needPurser = c => PURSER_CATS.includes(c);
 Object.values(CONFIG.ROUTING).forEach(rt => { rt.cc = rt.cc.filter(t => t !== 'PURSER'); });
 // 처리 상태 표시: 접수중 / 수정 요청 / 제출 완료 (common.js의 statusPill 대신 사용)
 const stPill = s => s === 'done' ? '<span class="pill done">제출 완료</span>' : s === 'revise' ? '<span class="pill revise">수정 요청</span>' : '<span class="pill wait">접수중</span>';
-// 객실지원파트 (자기계발 참조·조회 전용) — common.js 수정 없이 추가
+// 객실지원파트 (자기개발 참조·조회 전용) — common.js 수정 없이 추가
 (() => { if (!CONFIG.TEAMS.some(t => t.id === 'SUPPORT')) CONFIG.TEAMS.splice(CONFIG.TEAMS.length - 1, 0, { id: 'SUPPORT', name: '객실지원파트' });
   if (!CONFIG.SELFDEV_TEAMS.includes('SUPPORT')) CONFIG.SELFDEV_TEAMS.push('SUPPORT'); })();
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
@@ -527,6 +536,7 @@ async function adminLogin() {
   if (!password) return toast('관리자 비밀번호를 입력해 주세요', 'err');
   if (!adminUrl()) return toast('관리자 주소가 아직 설정되지 않았습니다 (common.js의 ADMIN_URL)', 'err');
   const btn = $('#sGo'); btn.disabled = true; btn.textContent = '확인 중…';
+  let calFlag = !!(profile && profile.empNo === empNo && profile.cal);
   try {
     const team = $('#aTeam').value;
     const auth = { team, password, at: Date.now() };
@@ -549,9 +559,10 @@ $('#sGo').onclick = async () => {
     if (navigator.onLine) {   // 승무원 명단(이름·사번·생년월일) 확인 — 오프라인이면 제출 시점에 서버에서 확인
       const res = await api('login', { name, empNo, password: pw });
       if (res && res.name) { name = res.name; empNo = res.empNo || empNo; }
+      if (res && 'cal' in res) calFlag = !!res.cal;
     }
     if (profile && (profile.name !== name || profile.empNo !== empNo)) { localStorage.removeItem('cr_sent_cache'); sent = { cr: [], sd: [], at: 0 }; }   // 다른 사람이 로그인하면 이전 제출 내역 지우기
-    profile = { name, empNo, pw, authAt: Date.now() };
+    profile = { name, empNo, pw, authAt: Date.now(), cal: calFlag };
     saveProfile();
     $('#setup').classList.add('hidden');
     startApp();
@@ -560,10 +571,11 @@ $('#sGo').onclick = async () => {
 };
 $('#sPw').addEventListener('keydown', e => e.key === 'Enter' && $('#sGo').click());
 
-$('#profileBtn').onclick = () => {
+function logoutAsk() {
   if (!confirm('로그아웃할까요?\n작성 중인 보고서와 전송 대기 중인 보고서는 이 기기에 그대로 남아 있습니다.')) return;
   logout();
-};
+}
+$('#profileBtn').onclick = logoutAsk;
 async function logout() { if (draftId && $('#setup').classList.contains('hidden')) await saveNow(); profile.pw = ''; profile.authAt = 0; saveProfile(); showGate(); }
 
 // 앱으로 돌아왔을 때 2시간이 지났으면 다시 로그인 (작성 중 내용은 자동 임시저장되어 있음)
@@ -596,7 +608,8 @@ $('#a2hsOk').onclick = async () => {
 function showHome() {
   $('#app').classList.add('hidden'); $('#setup').classList.add('hidden');
   $('#home').classList.remove('hidden');
-  $('#hello').innerHTML = `${esc(profile.name)} (${esc(profile.empNo)}) 님 <a id="homeLogout">로그아웃</a>`;
+  $('#hello').innerHTML = `<button type="button" class="me-btn" id="meBtn">${esc(profile.name)} (${esc(profile.empNo)}) 님 <span class="cal-pill ${profile.cal ? 'on' : ''}">📅 ${profile.cal ? '캘린더 연동됨' : '캘린더 연동'}</span></button> <a id="homeLogout">로그아웃</a>`;
+  $('#meBtn').onclick = () => openCalModal();
   $('#homeLogout').onclick = () => $('#profileBtn').click();
   scrollTo(0, 0);
 }
@@ -999,7 +1012,7 @@ $('#newBtn').onclick = async () => {
   toast(r.editId ? '수정을 취소했습니다' : '작성을 취소했습니다');
 };
 
-/* ---------- 자기계발 (별도 백엔드로 제출) ---------- */
+/* ---------- 자기개발 (별도 백엔드로 제출) ---------- */
 let sd = { clientId: uuid(), photos: [] };
 async function saveSd() {
   if (sd.photos.length || sd.addId) {
@@ -1016,11 +1029,11 @@ async function loadSd() {
 }
 function applySdMode() {
   $('#sdAddBanner').classList.toggle('hidden', !sd.addId);
-  if (sd.addId) $('#sdAddBanner b').textContent = `제출한 자기계발에 사진을 추가하고 있습니다 · 기존 사진 ${sd.existingPhotos || 0}장 유지`;
+  if (sd.addId) $('#sdAddBanner b').textContent = `제출한 자기개발에 사진을 추가하고 있습니다 · 기존 사진 ${sd.existingPhotos || 0}장 유지`;
   updateNet();
 }
 function startSdAdd(item) {
-  if (sd.photos.length && !sd.addId && !confirm('작성 중인 자기계발 사진이 있습니다. 지우고 사진 추가를 시작할까요?')) return;
+  if (sd.photos.length && !sd.addId && !confirm('작성 중인 자기개발 사진이 있습니다. 지우고 사진 추가를 시작할까요?')) return;
   sd = { clientId: uuid(), photos: sd.addId === item.id ? sd.photos : [], addId: item.id, existingPhotos: item.photoCount };
   saveSd(); renderSdPhotos(); applySdMode(); closeDetail(); goTab('selfdev');
 }
@@ -1033,7 +1046,7 @@ $('#sdSubmit').onclick = async () => {
   if (!sd.photos.length) return toast('증빙 사진을 1장 이상 첨부해 주세요', 'err');
   if (!navigator.onLine && !DEMO_SD) return toast('오프라인 상태에서는 제출할 수 없습니다. 사진은 임시저장되어 있으니 연결 후 제출해 주세요.', 'err');
   if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요. 사진은 임시저장되어 있습니다.'); return logout(); }
-  if (!confirm(`자기계발 증빙\n${profile.name} (${profile.empNo})\n${sd.addId ? '추가할 ' : ''}사진 ${sd.photos.length}장\n\n${sd.addId ? '사진을 추가할까요?' : '제출할까요?'}`)) return;
+  if (!confirm(`자기개발 증빙\n${profile.name} (${profile.empNo})\n${sd.addId ? '추가할 ' : ''}사진 ${sd.photos.length}장\n\n${sd.addId ? '사진을 추가할까요?' : '제출할까요?'}`)) return;
   const btn = $('#sdSubmit'); btn.disabled = true; btn.textContent = '사진 업로드 중…';
   try {
     if (sd.addId) await api('addPhotos', { password: profile.pw, name: profile.name, empNo: profile.empNo, id: sd.addId, photos: sd.photos }, 'sd');
@@ -1048,17 +1061,17 @@ $('#sdSubmit').onclick = async () => {
 };
 
 /* ---------- 보관함 (임시저장 + 제출 내역) ---------- */
-const kindTag = k => k === 'selfdev' ? '<span class="pill sd">자기계발</span> ' : '<span class="pill cr">Cabin Report</span> ';
+const kindTag = k => k === 'selfdev' ? '<span class="pill sd">자기개발</span> ' : '<span class="pill cr">Cabin Report</span> ';
 let sent = JSON.parse(localStorage.getItem('cr_sent_cache') || '{"cr":[],"sd":[],"at":0}');
 async function loadSent() {
   if (!navigator.onLine && !(DEMO && DEMO_SD)) return false;
   try {
     const who = { password: profile.pw, name: profile.name, empNo: profile.empNo };
-    // Cabin Report · 자기계발을 따로 불러와서, 한쪽이 실패해도 다른 쪽은 보이도록
+    // Cabin Report · 자기개발을 따로 불러와서, 한쪽이 실패해도 다른 쪽은 보이도록
     const [a, b] = await Promise.allSettled([api('myReports', who), api('myItems', who, 'sd')]);
     sent = { cr: a.status === 'fulfilled' ? a.value.reports : (sent.cr || []), sd: b.status === 'fulfilled' ? b.value.items : (sent.sd || []), at: Date.now() };
     localStorage.setItem('cr_sent_cache', JSON.stringify(sent));
-    const errs = [a.status === 'rejected' ? 'Cabin Report: ' + a.reason.message : '', b.status === 'rejected' ? '자기계발: ' + b.reason.message : ''].filter(Boolean);
+    const errs = [a.status === 'rejected' ? 'Cabin Report: ' + a.reason.message : '', b.status === 'rejected' ? '자기개발: ' + b.reason.message : ''].filter(Boolean);
     if (errs.length) toast('제출 내역을 불러오지 못했습니다 — ' + errs.join(' / '), 'err');
     return !errs.length;
   } catch (e) { toast('제출 내역을 불러오지 못했습니다: ' + e.message, 'err'); return false; }
@@ -1077,12 +1090,12 @@ async function renderHistory() {
         <button class="btn small accent" data-open="${esc(d.clientId)}">이어서 작성</button>
         <button class="btn small" data-delete="${esc(d.clientId)}">삭제</button></div></div>`).join('')
     || '<div class="empty">임시저장된 Cabin Report가 없습니다</div>';
-  // 임시저장 — 자기계발
+  // 임시저장 — 자기개발
   $('#draftListSD').innerHTML = sd.photos.length ? `
-    <div class="item"><div class="grow"><div class="t">${sd.addId ? '<span class="pill sd">사진 추가 중</span> ' : ''}자기계발 증빙</div>
+    <div class="item"><div class="grow"><div class="t">${sd.addId ? '<span class="pill sd">사진 추가 중</span> ' : ''}자기개발 증빙</div>
       <div class="meta">사진 ${sd.photos.length}장 · 제출 전</div></div>
       <button class="btn small accent" data-sd>이어서 작성</button></div>`
-    : '<div class="empty">임시저장된 자기계발이 없습니다</div>';
+    : '<div class="empty">임시저장된 자기개발이 없습니다</div>';
   $$('[data-open]').forEach(b => b.onclick = () => openDraft(b.dataset.open));
   $$('[data-delete]').forEach(b => b.onclick = () => deleteDraft(b.dataset.delete));
   $$('[data-sd]').forEach(b => b.onclick = () => goTab('selfdev'));
@@ -1100,9 +1113,9 @@ async function renderHistory() {
       ${r.status === 'revise' ? `<div class="revise-line">❗ 수정 요청: ${esc(r.reviseMsg || '')}</div>` : ''}</div>
       ${stPill(r.status)}</div>`).join('') || '<div class="empty">최근 2주 동안 제출한 Cabin Report가 없습니다</div>';
   $('#sentSD').innerHTML = sdList.map(r => `
-    <div class="item clickable" data-sdview="${esc(r.id)}"><div class="grow"><div class="t">자기계발 증빙 · 사진 ${r.photoCount}장</div>
+    <div class="item clickable" data-sdview="${esc(r.id)}"><div class="grow"><div class="t">자기개발 증빙 · 사진 ${r.photoCount}장</div>
       <div class="meta">제출일 ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 사진 추가 ' + fmtDate(r.updatedAt) : ''}</div></div>
-      ${stPill(r.status)}</div>`).join('') || '<div class="empty">최근 2주 동안 제출한 자기계발이 없습니다</div>';
+      ${stPill(r.status)}</div>`).join('') || '<div class="empty">최근 2주 동안 제출한 자기개발이 없습니다</div>';
   $$('[data-view]').forEach(el => el.onclick = () => viewSent(crList.find(r => r.id === el.dataset.view)));
   $$('[data-sdview]').forEach(el => el.onclick = () => viewSdSent(sdList.find(r => r.id === el.dataset.sdview)));
   markRevise();
@@ -1149,11 +1162,11 @@ function viewSent(r) {
   if ($('#editBtn')) $('#editBtn').onclick = () => startEdit(r);
   $('#drawer').classList.add('open'); $('#dBg').classList.add('open');
 }
-/* 제출한 자기계발 보기 + 사진 추가 */
+/* 제출한 자기개발 보기 + 사진 추가 */
 function viewSdSent(r) {
   if (!r) return;
-  $('#dTitle').textContent = '자기계발 증빙';
-  $('#detailArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기계발 증빙</h2></div>${stPill(r.status)}</div>
+  $('#dTitle').textContent = '자기개발 증빙';
+  $('#detailArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기개발 증빙</h2></div>${stPill(r.status)}</div>
     <table class="form-table"><tr><th>이름</th><td>${esc(r.name)}</td><th>사번</th><td>${esc(r.empNo)}</td></tr>
     <tr><th>제출일</th><td colspan="3">${fmtDate(r.submittedAt)}</td></tr><tr><th>증빙 사진</th><td colspan="3">${r.photoCount}장</td></tr></table></div>`;
   $('#detailActions').innerHTML = r.status === 'done'
@@ -1173,13 +1186,381 @@ function updateNet() {
   $$('.offline-banner').forEach(el => el.classList.toggle('hidden', on));
   $('#submitBtn').textContent = on || DEMO ? ($('#submitBtn').dataset.label || '제출') : '오프라인 · 연결 후 제출';
   $('#submitBtn').classList.toggle('muted', !on && !DEMO);
-  $('#sdSubmit').textContent = on || DEMO_SD ? (sd.addId ? '사진 추가 제출' : '자기계발 제출') : '오프라인 · 연결 후 제출';
+  $('#sdSubmit').textContent = on || DEMO_SD ? (sd.addId ? '사진 추가 제출' : '자기개발 제출') : '오프라인 · 연결 후 제출';
   $('#sdSubmit').classList.toggle('muted', !on && !DEMO_SD);
 }
 addEventListener('online', () => { updateNet(); toast('온라인으로 연결되었습니다 · 이제 제출할 수 있습니다', 'ok'); });
 addEventListener('offline', () => { updateNet(); toast('오프라인 상태입니다 · 작성 내용은 임시저장됩니다'); });
 
 init();
+</script>
+<style>
+.me-btn{background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;min-height:40px}
+.cal-pill{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:#eef2f7;color:var(--navy,#1b2a5e);border:1px solid #d6deea}
+.cal-pill.on{background:#e6f1fb;color:#0c447c;border-color:#b5d4f4}
+.cal-sug{display:none}.cal-sug.show{display:block}
+.cal-box{background:#f2f7fc;border:1px solid #cfe0f2;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#26415f}
+.cal-box .cal-hd{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.cal-box .cal-hd b{font-size:13.5px}
+.cal-box .cal-link{background:none;border:0;color:#185fa5;font-weight:700;text-decoration:underline;padding:6px 0;font-size:13px;cursor:pointer}
+.cal-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cal-chip{border:1px solid #9fc2e6;background:#fff;color:#0c447c;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;min-height:42px;cursor:pointer}
+.cal-chip.on{background:#0c447c;color:#fff;border-color:#0c447c}
+.cal-card h3{color:var(--navy,#1b2a5e)!important}
+.cal-card ol{margin:8px 0 10px;padding-left:20px;line-height:1.65;font-size:14px}
+.cal-card textarea{width:100%;min-height:76px;font-size:16px;border:1px solid #cfd6e2;border-radius:10px;padding:10px;box-sizing:border-box;word-break:break-all}
+.cal-card .cal-note{font-size:12.5px;color:#5f6b7a;margin:8px 0 0;line-height:1.55}
+.cal-card .cal-state{font-weight:700;margin:2px 0 8px;font-size:14px}
+.cal-card .st-row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.cal-card .btn.danger{color:#c53030;border-color:#f0c4c4;background:#fff}
+</style>
+
+<script>
+/* ---------- 구글 캘린더 연동: 날짜를 고르면 그날 비행(FLT No.·Sector) 불러오기 ---------- */
+function setCalFlag(on) { if (!profile) return; profile.cal = !!on; saveProfile(); if (!$('#home').classList.contains('hidden')) showHome(); calSuggest(); }
+function calWho() { return { name: profile.name, empNo: profile.empNo, password: profile.pw }; }
+function openCalModal() {
+  if (DEMO) return toast('데모 모드에서는 캘린더를 연동할 수 없습니다', 'err');
+  const on = !!(profile && profile.cal);
+  const box = document.createElement('div');
+  box.className = 'revise-modal';
+  box.innerHTML = `<div class="revise-card cal-card">
+    <div class="cal-who"><b>${esc(profile.name)} (${esc(profile.empNo)})</b><button type="button" class="cal-link" data-c="logout">로그아웃</button></div>
+    <h3>📅 구글 캘린더 연동</h3>
+    <p class="cal-state" style="color:${on ? '#0c447c' : '#5f6b7a'}">${on ? '✅ 연동되어 있습니다' : '아직 연동되지 않았습니다'}</p>
+    <p style="margin:0;font-size:14px">연동하면 Cabin Report에서 <b>날짜를 고를 때 그날의 비행(FLT No.·Sector)</b>이 자동으로 입력됩니다.</p>
+    <ol>
+      <li>PC(또는 휴대폰 브라우저의 데스크톱 버전)에서 <b>Google 캘린더</b> 접속<br><small>※ 캘린더 앱에서는 주소를 확인할 수 없습니다</small></li>
+      <li>왼쪽 '내 캘린더'에서 비행 일정이 있는 캘린더의 <b>⋮ → 설정 및 공유</b></li>
+      <li>아래쪽 <b>캘린더 통합 → 'iCal 형식의 비공개 주소'</b> 복사</li>
+      <li>아래 칸에 붙여 넣고 <b>연동하기</b></li>
+    </ol>
+    <textarea id="calUrl" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+    <p class="cal-note">🔒 이 주소는 서버에만 저장되고 다른 사람에게 보이지 않습니다. 주소를 다른 사람에게 알려 주지 마세요.<br>주소를 새로 받으려면 캘린더 설정에서 '재설정'한 뒤 여기에 다시 연동해 주세요.<br>캘린더 내용을 고치면 다음에 불러올 때 바로 반영됩니다.</p>
+    <div class="st-row">
+      ${on ? '<button class="btn danger" data-c="del">연동 해제</button>' : ''}
+      <button class="btn" data-c="close">닫기</button>
+      <button class="btn primary" data-c="save">${on ? '주소 바꾸기' : '연동하기'}</button>
+    </div></div>`;
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.addEventListener('click', e => { if (e.target === box) close(); });
+  $('[data-c=close]', box).onclick = close;
+  $('[data-c=logout]', box).onclick = () => { close(); logoutAsk(); };
+  const del = $('[data-c=del]', box);
+  if (del) del.onclick = async () => {
+    if (!(await askYesNo('<h3>캘린더 연동 해제</h3><p>연동을 해제할까요? 비행 자동 입력이 꺼집니다.</p>'))) return;
+    try { await api('calDel', calWho()); close(); setCalFlag(false); toast('캘린더 연동을 해제했습니다'); } catch (e) { toast(e.message, 'err'); }
+  };
+  $('[data-c=save]', box).onclick = async e => {
+    const url = $('#calUrl', box).value.trim();
+    if (!url) return toast("'iCal 형식의 비공개 주소'를 붙여 넣어 주세요", 'err');
+    if (!navigator.onLine) return toast('인터넷에 연결된 상태에서 연동해 주세요', 'err');
+    if (!sessionValid()) { close(); toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); return logout(); }
+    const b = e.currentTarget; b.disabled = true; b.textContent = '확인 중…';
+    try {
+      const r = await api('calSet', { ...calWho(), url });
+      close(); setCalFlag(true);
+      toast(`캘린더가 연동되었습니다${r.flights ? ` · 비행 일정 ${r.flights}건 확인` : ' · 비행 일정을 찾지 못했습니다. 일정 제목에 편명·구간(예: WE6503 ICN-NRT)이 있는지 확인해 주세요'}`);
+    } catch (err) { toast(err.message, 'err'); b.disabled = false; b.textContent = on ? '주소 바꾸기' : '연동하기'; }
+  };
+}
+let calReq = 0;
+function fmtFlight(f) { return `${f.fltNo ? CONFIG.FLIGHT_PREFIX + f.fltNo : '편명 없음'} ${f.dep && f.arr ? f.dep + '→' + f.arr : ''}`.trim(); }
+function applyFlight(f, quiet) {
+  if (f.fltNo) $('#fltNo').value = f.fltNo;
+  if (f.dep) $('#dep').value = f.dep;
+  if (f.arr) $('#arr').value = f.arr;
+  ['fltNo', 'dep', 'arr'].forEach(id => $('#' + id).classList.remove('invalid'));
+  queueSave();
+  $$('#calSug .cal-chip').forEach(c => c.classList.toggle('on', c.dataset.k === fmtFlight(f)));
+  if (!quiet) toast(`${fmtFlight(f)} 편을 입력했습니다`);
+}
+async function calSuggest(force) {
+  const bar = $('#calSug'); if (!bar) return;
+  const show = html => { bar.innerHTML = html; bar.classList.toggle('show', !!html); };
+  if (DEMO || !profile) return show('');
+  if (!profile.cal) {
+    show(`<div class="cal-box"><div class="cal-hd"><span>📅 구글 캘린더를 연동하면 날짜를 고를 때 FLT No.·Sector가 자동 입력됩니다</span><button type="button" class="cal-link" id="calOpen">연동하기</button></div></div>`);
+    $('#calOpen').onclick = openCalModal; return;
+  }
+  const day = $('#date').value;
+  if (!day) return show('');
+  if (!navigator.onLine) return show(`<div class="cal-box">📅 오프라인 상태라 캘린더 비행을 불러올 수 없습니다</div>`);
+  if (!sessionValid()) return show('');
+  const my = ++calReq;
+  show(`<div class="cal-box">📅 ${esc(day)} 비행을 캘린더에서 불러오는 중…</div>`);
+  try {
+    const r = await api('calFlights', { ...calWho(), date: day });
+    if (my !== calReq) return;
+    if (r.linked === false) { profile.cal = false; saveProfile(); return calSuggest(); }
+    const fl = r.flights || [];
+    if (!fl.length) return show(`<div class="cal-box"><div class="cal-hd"><span>📅 ${esc(day)} 캘린더에 비행 일정이 없습니다</span><button type="button" class="cal-link" id="calRe">다시 불러오기</button></div></div>`), ($('#calRe').onclick = () => calSuggest(true));
+    const empty = !$('#fltNo').value.trim() && !$('#dep').value.trim() && !$('#arr').value.trim();
+    show(`<div class="cal-box"><div class="cal-hd"><b>📅 ${esc(day)} 내 비행 ${fl.length > 1 ? '· 보고할 편을 눌러 주세요' : ''}</b><button type="button" class="cal-link" id="calRe">다시 불러오기</button></div>
+      <div class="cal-chips">${fl.map((f, i) => `<button type="button" class="cal-chip" data-i="${i}" data-k="${esc(fmtFlight(f))}">${esc(fmtFlight(f))}</button>`).join('')}</div></div>`);
+    $('#calRe').onclick = () => calSuggest(true);
+    $$('#calSug .cal-chip').forEach(c => c.onclick = () => applyFlight(fl[+c.dataset.i]));
+    const cur = fmtFlight({ fltNo: $('#fltNo').value.trim(), dep: $('#dep').value.trim(), arr: $('#arr').value.trim() });
+    $$('#calSug .cal-chip').forEach(c => c.classList.toggle('on', c.dataset.k === cur));
+    if (fl.length === 1 && empty) { applyFlight(fl[0], true); toast(`캘린더에서 ${fmtFlight(fl[0])} 편을 불러왔습니다`); }
+  } catch (e) {
+    if (my !== calReq) return;
+    show(`<div class="cal-box"><div class="cal-hd"><span>📅 ${esc(e.message)}</span><button type="button" class="cal-link" id="calRe">다시 불러오기</button></div></div>`);
+    $('#calRe').onclick = () => calSuggest(true);
+  }
+}
+$('#date').addEventListener('change', () => calSuggest(true));
+{ const _fill = fillForm; fillForm = function (d) { _fill(d); setTimeout(() => calSuggest(true), 0); }; }
+</script>
+<style>
+/* ===== WE Reports 디자인 (하늘색 글래스) ===== */
+:root{--accent:#185FA5;--accent-2:#E6F1FB;--sky:#B5D4F4;--sky-2:#E6F1FB;--ink:#042C53;--bn-h:calc(64px + env(safe-area-inset-bottom, 0px))}
+body{background:linear-gradient(170deg,#B5D4F4 0%,#E6F1FB 260px,#F5F9FD 620px) fixed;background-color:#F5F9FD;color:#1f2a37}
+.gate{background:linear-gradient(170deg,#B5D4F4 0%,#E6F1FB 45%,#F5F9FD 100%)}
+.gate-box{border:0;border-radius:24px;box-shadow:0 10px 30px rgba(4,44,83,.10)}
+.btn-enter{border-radius:14px!important}
+/* 상단바 */
+.topbar{background:rgba(214,232,249,.86)!important;color:var(--ink)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(4,44,83,.06)}
+.topbar .tb-logo,.tabs{display:none!important}
+.topbar .icon-btn{background:rgba(255,255,255,.75)!important;color:var(--ink)!important}
+.topbar .icon-btn:active{background:#fff!important}
+.topbar .chip{background:rgba(255,255,255,.6);color:#185FA5;border:0}
+#profileBtn{font-size:12.5px!important;font-weight:700}
+/* 탭 안 전환 (새 작성 · 임시저장 · 제출 내역) */
+.segbar{position:sticky;top:var(--tb-h,60px);z-index:18;display:flex;gap:4px;max-width:732px;margin:10px auto 0;padding:4px;background:rgba(255,255,255,.72);border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);width:calc(100% - 28px);box-sizing:border-box}
+.segbar button{flex:1;border:0;background:none;border-radius:11px;padding:10px 0;font-size:14px;font-weight:600;color:#5F5E5A;cursor:pointer;min-height:42px;position:relative}
+.segbar button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(4,44,83,.10)}
+.segbar .n{font-weight:700;margin-left:3px}.segbar .rd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#E24B4A;margin-left:4px;vertical-align:2px}
+main{padding-bottom:calc(var(--bn-h) + 110px)!important}
+.card{border:0!important;border-radius:18px!important;box-shadow:0 1px 3px rgba(4,44,83,.06)}
+.actionbar{bottom:0!important;padding-bottom:calc(var(--bn-h) + 16px)!important;background:rgba(245,249,253,.94)!important;border-top:1px solid rgba(4,44,83,.08)!important}
+.btn{border-radius:12px}
+.btn.primary{background:var(--ink);border-color:var(--ink)}
+#toast{bottom:calc(var(--bn-h) + 80px)!important}
+.drawer{background:#F5F9FD}
+/* 하단 탭 */
+.bnav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));z-index:30;display:flex;background:#fff;border-radius:20px;box-shadow:0 4px 18px rgba(4,44,83,.12);max-width:520px;margin:0 auto;padding:6px 4px}
+.bnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;color:#888780;font-size:11px;font-weight:600;cursor:pointer;position:relative;min-height:48px;justify-content:center}
+.bnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bnav button.on{color:var(--ink)}.bnav button.on span{font-weight:800}
+.bnav .dot{position:absolute;top:4px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:#E24B4A}
+.bnav.hidden,.dot.hidden{display:none}
+/* 홈 */
+#home{min-height:100vh;min-height:100dvh;background:linear-gradient(170deg,#B5D4F4 0%,#E6F1FB 40%,#F5F9FD 100%)}
+.h-wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top, 0px) + 18px) 16px calc(var(--bn-h) + 24px)}
+.h-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.h-brand{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:.2px}
+.h-me{border:0;background:rgba(255,255,255,.82);color:#0C447C;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
+.h-hi{font-size:26px;font-weight:800;color:var(--ink);margin:18px 0 4px;letter-spacing:-.3px}
+.h-today{font-size:14px;color:#185FA5;margin:0 0 14px;font-weight:600;min-height:20px}
+.h-cal{background:rgba(255,255,255,.9);border-radius:22px;padding:12px 10px 10px;box-shadow:0 1px 3px rgba(4,44,83,.05)}
+.h-cal-hd{display:flex;justify-content:space-between;align-items:center;padding:0 2px 8px}
+.h-cal-hd b{font-size:15px;color:var(--ink)}
+.h-cal-hd button{border:0;background:none;font-size:24px;line-height:1;color:#888780;width:40px;height:36px;cursor:pointer;border-radius:10px}
+.h-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center}
+.h-cal-grid .wd{font-size:11.5px;color:#888780;padding-bottom:4px}.h-cal-grid .wd.sun{color:#A32D2D}
+.h-day{border:0;background:none;display:flex;flex-direction:column;align-items:center;height:44px;padding:2px 0 0;font:inherit;color:#2C2C2A;cursor:default}
+.h-day .n{width:28px;height:28px;line-height:28px;border-radius:50%;font-size:14px}
+.h-day.sun .n{color:#A32D2D}
+.h-day.today .n{background:var(--ink);color:#fff;font-weight:700}
+.h-day.fly{cursor:pointer}.h-day.fly .n{font-weight:700}
+.h-day.fly:active .n{background:#E6F1FB}.h-day.today.fly:active .n{background:#0C447C}
+.h-day{position:relative}.h-day .emo{position:absolute;top:-3px;left:calc(50% + 7px);font-size:13px;line-height:1;pointer-events:none}
+.h-day.memo{cursor:pointer}
+.h-day svg{width:12px;height:12px;fill:#185FA5;margin-top:1px}
+.h-day.today svg{fill:#EF9F27}
+.h-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.h-stat{border:0;background:rgba(255,255,255,.9);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(4,44,83,.05)}
+.h-stat b{font-size:22px;font-weight:800;line-height:1.2}.h-stat span{font-size:12.5px;font-weight:600}
+.h-stat.rv{color:#A32D2D}.h-stat.ms{color:#185FA5}.h-stat.dr{color:#444441}
+.h-stat.zero b{opacity:.45}
+/* 전달사항 */
+.pill.msg{background:#E6F1FB;color:#0C447C}
+.cal-who{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e7edf5;padding-bottom:8px;margin-bottom:10px;font-size:14px;color:var(--ink)}
+@media (max-width:360px){.h-hi{font-size:23px}.bnav button{font-size:10px}.h-day{height:40px}.h-day .n{width:26px;height:26px;line-height:26px;font-size:13px}}
+</style>
+<script>
+/* ===== WE Reports 화면 구성: 하단 탭(홈·Cabin Report·자기개발·캘린더) · 홈 달력 · 전달사항 ===== */
+let sec = 'cr';
+const PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2-7H7l-2 2H2l2-4-2-4h3l2 2h4L9 3h3z"/></svg>';
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+/* --- 하단 탭 --- */
+function setNav(k) { $$('#bnav button').forEach(b => b.classList.toggle('on', b.dataset.nav === k)); }
+function renderSeg() {
+  const v = ['write', 'selfdev', 'drafts', 'sent'].find(t => !$('#tab-' + t).classList.contains('hidden')) || 'write';
+  const items = sec === 'cr' ? [['write', '새 작성'], ['drafts', '임시저장'], ['sent', '제출 내역']] : [['selfdev', '새 제출'], ['drafts', '임시저장'], ['sent', '제출 내역']];
+  const st = homeStats();
+  $('#segbar').innerHTML = items.map(([t, l]) => `<button type="button" data-seg="${t}" class="${t === v ? 'on' : ''}">${l}${t === 'drafts' && (sec === 'cr' ? st.drCR : st.drSD) ? `<span class="n">${sec === 'cr' ? st.drCR : st.drSD}</span>` : ''}${t === 'sent' && sec === 'cr' && (st.rv || st.msg) ? '<span class="rd"></span>' : ''}</button>`).join('');
+  $$('#segbar [data-seg]').forEach(b => b.onclick = () => goTab(b.dataset.seg));
+  $('.topbar h1').textContent = sec === 'cr' ? 'Cabin Report' : '자기개발';
+  // 임시저장·제출 내역: 지금 탭(Cabin Report / 자기개발) 것만
+  [['#draftListCR', 'cr'], ['#draftListSD', 'sd'], ['#sentCR', 'cr'], ['#sentSD', 'sd']].forEach(([q, k]) => { const c = $(q) && $(q).closest('.card'); if (c) c.classList.toggle('hidden', k !== sec); });
+  setNav(sec);
+}
+$$('.tabs button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.tab === 'write') sec = 'cr';
+  if (b.dataset.tab === 'selfdev') sec = 'sd';
+  $('#bnav').classList.remove('hidden');
+  renderSeg();
+}));
+function openSec(k, view) { sec = k; $('#home').classList.add('hidden'); $('#app').classList.remove('hidden'); goTab(view || (k === 'cr' ? 'write' : 'selfdev')); }
+async function goHome() { await saveNow(); renderHistory(); showHome(); }
+$$('#bnav button').forEach(b => b.onclick = () => {
+  const k = b.dataset.nav;
+  if (k === 'home') return goHome();
+  if (k === 'cal') return openCalModal();
+  openSec(k);
+});
+{ const _gate = showGate; showGate = function (...a) { $('#bnav').classList.add('hidden'); return _gate.apply(this, a); }; }
+
+/* --- 전달사항 (관리자 코멘트) 읽음 표시: 이 기기에 기록 --- */
+const seenKey = () => 'cr_msg_seen_' + (profile && profile.empNo);
+function seenSet() { try { return new Set(JSON.parse(localStorage.getItem(seenKey()) || '[]')); } catch (e) { return new Set(); } }
+const unreadOf = (r, S = seenSet()) => (r.comments || []).filter(c => !S.has(r.id + '|' + c.at)).length;
+function markSeen(r) { const S = seenSet(); (r.comments || []).forEach(c => S.add(r.id + '|' + c.at)); localStorage.setItem(seenKey(), JSON.stringify([...S].slice(-500))); }
+
+/* --- 홈 숫자 (수정필요 · 전달사항 · 임시저장) --- */
+let draftCountCR = 0;
+function homeStats() {
+  const S = seenSet(), cr = sent.cr || [];
+  return { rv: cr.filter(r => r.status === 'revise').length, msg: cr.filter(r => unreadOf(r, S)).length, drCR: draftCountCR, drSD: sd && sd.photos && sd.photos.length ? 1 : 0 };
+}
+function updateHomeStats() {
+  if (!profile) return;
+  const st = homeStats(), dr = st.drCR + st.drSD;
+  [['#nRevise', '#stRevise', st.rv], ['#nMsg', '#stMsg', st.msg], ['#nDraft', '#stDraft', dr]].forEach(([n, b, v]) => { $(n).textContent = v; $(b).classList.toggle('zero', !v); });
+  $('#dotCR').classList.toggle('hidden', !(st.rv || st.msg));
+  $('#dotCal').classList.toggle('hidden', !!profile.cal);
+  if (!$('#app').classList.contains('hidden')) renderSeg();
+}
+$('#stRevise').onclick = () => openSec('cr', 'sent');
+$('#stMsg').onclick = () => openSec('cr', 'sent');
+$('#stDraft').onclick = () => { const st = homeStats(); openSec(!st.drCR && st.drSD ? 'sd' : 'cr', 'drafts'); };
+{ const _ub = updateDraftBadge; updateDraftBadge = async function () { draftCountCR = (await listDrafts()).length; await _ub(); updateHomeStats(); }; }
+
+/* 제출 내역: '코멘트' → '전달사항', 안 읽은 것에 '새' 표시 */
+{ const _rh = renderHistory; renderHistory = async function () {
+  await _rh();
+  const S = seenSet();
+  $$('#sentCR [data-view]').forEach(el => {
+    const r = (sent.cr || []).find(x => x.id === el.dataset.view); if (!r) return;
+    $$('.meta b', el).forEach(b => { b.textContent = b.textContent.replace('코멘트', '전달사항'); b.style.color = '#185FA5'; });
+    if (unreadOf(r, S)) $('.t', el).insertAdjacentHTML('afterbegin', '<span class="pill msg">새 전달사항</span> ');
+  });
+  updateHomeStats();
+}; }
+{ const _vs = viewSent; viewSent = function (r) {
+  _vs(r); if (!r) return;
+  $$('#detailArea th').forEach(th => { if (th.textContent.replace(/\s/g, '') === '관리자코멘트') th.textContent = '전달사항'; });
+  $$('#detailArea .hint').forEach(h => { if (h.textContent.includes('관리자 코멘트가 없습니다')) h.textContent = '전달사항이 없습니다'; });
+  if (unreadOf(r)) { markSeen(r); renderHistory(); }
+}; }
+
+/* --- 기념일 이모티콘 (홈 달력) --- */
+const ANNIV_FIXED = {
+  '01-01': ['🎉', '새해 첫날', '새해 복 많이 받으세요!'], '02-14': ['💝', '발렌타인데이', '달콤한 하루 보내세요!'],
+  '03-01': ['🇰🇷', '삼일절'], '03-14': ['🍭', '화이트데이', '달콤한 하루 보내세요!'], '04-05': ['🌳', '식목일'],
+  '05-05': ['🎈', '어린이날', '오늘은 어린이날!'], '05-08': ['💐', '어버이날', '감사한 마음 전하는 날!'], '05-15': ['🍎', '스승의 날'],
+  '06-06': ['🇰🇷', '현충일'], '08-01': ['🎊', '파라타항공 창립기념일', '창립기념일을 축하합니다!'], '08-15': ['🇰🇷', '광복절'], '10-03': ['🇰🇷', '개천절'], '10-09': ['✏️', '한글날'],
+  '10-31': ['🎃', '할로윈', 'Happy Halloween!'], '11-11': ['🍫', '빼빼로데이', '달콤한 하루 보내세요!'],
+  '12-24': ['✨', '크리스마스 이브', '설레는 크리스마스 이브!'], '12-25': ['🎄', '크리스마스', '메리 크리스마스!'], '12-31': ['🎆', '한 해의 마지막 날', '올 한 해도 수고 많으셨어요!']
+};
+// 음력 기념일 (해마다 날짜가 달라서 연도별로 적어 둠)
+const ANNIV_LUNAR = {
+  '2026-02-16': ['🧧', '설날 연휴'], '2026-02-17': ['🧧', '설날', '새해 복 많이 받으세요!'], '2026-02-18': ['🧧', '설날 연휴'],
+  '2026-05-24': ['🪷', '부처님 오신 날'], '2026-09-24': ['🌕', '추석 연휴'], '2026-09-25': ['🌕', '추석', '풍성한 한가위 보내세요!'], '2026-09-26': ['🌕', '추석 연휴'],
+  '2027-02-06': ['🧧', '설날 연휴'], '2027-02-07': ['🧧', '설날', '새해 복 많이 받으세요!'], '2027-02-08': ['🧧', '설날 연휴'],
+  '2027-05-13': ['🪷', '부처님 오신 날'], '2027-09-14': ['🌕', '추석 연휴'], '2027-09-15': ['🌕', '추석', '풍성한 한가위 보내세요!'], '2027-09-16': ['🌕', '추석 연휴'],
+  '2028-01-25': ['🧧', '설날 연휴'], '2028-01-26': ['🧧', '설날', '새해 복 많이 받으세요!'], '2028-01-27': ['🧧', '설날 연휴'],
+  '2028-05-02': ['🪷', '부처님 오신 날'], '2028-10-02': ['🌕', '추석 연휴'], '2028-10-03': ['🌕', '추석', '풍성한 한가위 보내세요!'], '2028-10-04': ['🌕', '추석 연휴']
+};
+const HOLI = ['01-01', '03-01', '05-05', '06-06', '08-15', '10-03', '10-09', '12-25'];
+const isHoli = k => HOLI.includes(k.slice(5)) || (ANNIV_LUNAR[k] && ANNIV_LUNAR[k][0] !== '');   // 빨간 날
+// 내 생일 🎂 — 로그인할 때 입력한 생년월일(비밀번호)에서 월·일만 이 기기에 기억
+function myBday() {
+  if (!profile) return '';
+  const d = String(profile.pw || '').replace(/\D/g, ''), md = d.length === 8 ? d.slice(4) : d.length === 6 ? d.slice(2) : '';
+  if (/^(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.test(md) && profile.bday !== md) { profile.bday = md; saveProfile(); }
+  return profile.bday || '';
+}
+const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+const annivOf = k => {
+  const b = myBday(), md = k.slice(5).replace('-', '');
+  if (b && (md === b || (b === '0229' && md === '0228' && !isLeap(+k.slice(0, 4)))))
+    return ['🎂', '내 생일', `생일 축하해요, ${profile.name} 님!`];
+  return ANNIV_LUNAR[k] || ANNIV_FIXED[k.slice(5)] || null;
+};
+
+/* --- 홈 달력: 캘린더 연동 시 비행 있는 날에 ✈ --- */
+let calMon = ymd(new Date()).slice(0, 7);
+const calKey = () => 'cr_calm_' + (profile && profile.empNo);
+function calCache() { try { return JSON.parse(localStorage.getItem(calKey()) || '{}'); } catch (e) { return {}; } }
+function monthFlights(m) { const c = calCache()[m]; return profile && profile.cal && c ? c.flights : []; }
+function renderCal() {
+  const [Y, M] = calMon.split('-').map(Number), first = new Date(Y, M - 1, 1), days = new Date(Y, M, 0).getDate(), today = ymd(new Date());
+  const fl = monthFlights(calMon), byDay = {};
+  fl.forEach(f => (byDay[f.date] = byDay[f.date] || []).push(f));
+  $('#calTitle').textContent = `${Y}년 ${M}월`;
+  let h = WD.map((w, i) => `<span class="wd${i ? '' : ' sun'}">${w}</span>`).join('') + '<span></span>'.repeat(first.getDay());
+  for (let d = 1; d <= days; d++) {
+    const k = `${calMon}-${pad2(d)}`, f = byDay[k], dow = (first.getDay() + d - 1) % 7;
+    const an = annivOf(k), lbl = `${M}월 ${d}일${an ? ' ' + an[1] : ''}${f ? ' ' + f.map(x => CONFIG.FLIGHT_PREFIX + x.fltNo).join(', ') : ''}`;
+    h += `<button type="button" class="h-day${dow && !isHoli(k) ? '' : ' sun'}${k === today ? ' today' : ''}${f ? ' fly' : ''}${an && !f ? ' memo' : ''}" ${f ? `data-day="${k}"` : an ? `data-memo="${k}"` : 'tabindex="-1"'} aria-label="${esc(lbl)}"><span class="n">${d}</span>${an ? `<span class="emo" aria-hidden="true">${an[0]}</span>` : ''}${f ? PLANE : ''}</button>`;
+  }
+  $('#calGrid').innerHTML = h;
+  $$('#calGrid [data-day]').forEach(b => b.onclick = () => openDayReport(b.dataset.day));
+  $$('#calGrid [data-memo]').forEach(b => b.onclick = () => { const a = annivOf(b.dataset.memo); toast(`${a[0]} ${a[1]}`); });
+  // 오늘 날짜 + 오늘 비행
+  const t = new Date(), tf = (calCache()[today.slice(0, 7)] || {}).flights || [];
+  const todays = profile && profile.cal ? tf.filter(f => f.date === today) : [];
+  const ta = annivOf(today);
+  $('.h-hi').textContent = ta ? `${ta[2] || '오늘은 ' + ta[1] + '!'} ${ta[0]}` : '오늘도 안전 비행!';
+  $('#hToday').textContent = `${t.getMonth() + 1}월 ${t.getDate()}일 (${WD[t.getDay()]})` + (todays.length ? ' · ' + todays.map(f => `${f.fltNo ? CONFIG.FLIGHT_PREFIX + f.fltNo : ''} ${f.dep && f.arr ? f.dep + ' → ' + f.arr : ''}`.trim()).join(', ') : '');
+}
+async function loadCal(force) {
+  if (DEMO || !profile || !profile.cal || !navigator.onLine || !sessionValid()) return;
+  const m = calMon, c = calCache();
+  if (!force && c[m] && Date.now() - c[m].at < 5 * 60e3) return;
+  try {
+    const r = await api('calMonth', { name: profile.name, empNo: profile.empNo, password: profile.pw, month: m });
+    if (r.linked === false) { profile.cal = false; saveProfile(); renderCal(); updateHomeStats(); return; }
+    const all = calCache(); all[m] = { at: Date.now(), flights: r.flights || [] };
+    Object.keys(all).sort().slice(0, -6).forEach(k => delete all[k]);   // 최근 몇 달만 보관
+    localStorage.setItem(calKey(), JSON.stringify(all));
+    if (m === calMon) renderCal();
+  } catch (e) { /* 달력은 조용히 넘어감 */ }
+}
+const shiftMon = n => { const [Y, M] = calMon.split('-').map(Number), d = new Date(Y, M - 1 + n, 1); calMon = ymd(d).slice(0, 7); renderCal(); loadCal(); };
+$('#calPrev').onclick = () => shiftMon(-1);
+$('#calNext').onclick = () => shiftMon(1);
+// 비행 날짜 누르면 → 그날 Cabin Report 새로 작성 (편명·구간은 캘린더에서 자동 입력)
+async function openDayReport(day) {
+  const cur = await saveNow();
+  if (!isEmpty(cur) || editId) resetForm();
+  $('#date').value = day;
+  openSec('cr', 'write');
+  calSuggest(true);
+}
+
+/* --- 홈 --- */
+showHome = function () {
+  $('#app').classList.add('hidden'); $('#setup').classList.add('hidden');
+  $('#home').classList.remove('hidden'); $('#bnav').classList.remove('hidden'); setNav('home');
+  $('#meChip').textContent = `${profile.name} (${profile.empNo})`;
+  $('#meChip').onclick = openCalModal;
+  renderCal(); updateHomeStats(); loadCal();
+  scrollTo(0, 0);
+};
+{ const _sa = startApp; startApp = async function () { await _sa(); $('#profileBtn').textContent = `${profile.name} (${profile.empNo})`; $('#profileBtn').onclick = openCalModal; updateHomeStats(); }; }
+// 페이지를 열 때 이미 로그인되어 있던 경우
+if (profile && profile.pw && sessionValid()) { $('#profileBtn').textContent = `${profile.name} (${profile.empNo})`; $('#profileBtn').onclick = openCalModal; }
+if (!$('#home').classList.contains('hidden')) showHome();
+else if (!$('#app').classList.contains('hidden')) { $('#bnav').classList.remove('hidden'); renderSeg(); }
+{ const _scf = setCalFlag; setCalFlag = function (on) { if (!on) localStorage.removeItem(calKey()); _scf(on); if (on) loadCal(true); updateHomeStats(); }; }
 </script>
 </body>
 </html>
