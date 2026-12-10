@@ -50,7 +50,7 @@
 <!-- 홈 메뉴 -->
 <div id="home" class="hidden">
   <div class="h-wrap">
-    <div class="h-top"><span class="h-brand">WE Reports</span><button type="button" class="h-me" id="meChip"></button></div>
+    <div class="h-top"><span class="h-brand">WE Reports</span><div class="h-right"><span class="h-me" id="meChip"></span><button type="button" class="h-out" id="homeOut">로그아웃</button></div></div>
     <h2 class="h-hi">오늘도 안전 비행!</h2>
     <div class="h-dateline"><p class="h-today" id="hToday"></p><span class="h-clock h-clock-home" id="hClock"></span></div>
     <section class="h-flt hidden" id="hFlt"></section>
@@ -1449,7 +1449,8 @@ main{padding-bottom:calc(var(--bn-h) + 110px)!important}
 .h-wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top, 0px) + 18px) 16px calc(var(--bn-h) + 24px)}
 .h-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .h-brand{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:.2px}
-.h-me{pointer-events:none;border:0;background:rgba(255,255,255,.82);color:#0C447C;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
+.h-right{display:flex;align-items:center;gap:6px}.h-out{border:0;background:rgba(4,44,83,.08);color:#042C53;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:38px}.h-out:active{background:rgba(4,44,83,.16)}
+.h-me{display:inline-flex;align-items:center;pointer-events:none;border:0;background:rgba(255,255,255,.82);color:#0C447C;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:38px}
 .h-hi{font-size:26px;font-weight:800;color:var(--ink);margin:18px 0 4px;letter-spacing:-.3px}
 .h-today{font-size:14px;color:#185FA5;margin:0 0 14px;font-weight:600;min-height:20px}
 .h-flt{background:linear-gradient(135deg,#042C53,#0C447C);border-radius:20px;padding:12px 14px 6px;margin:0 0 12px;color:#fff;box-shadow:0 4px 14px rgba(4,44,83,.18)}
@@ -1555,6 +1556,7 @@ function updateHomeStats() {
   $('#dotCal').classList.toggle('hidden', !!profile.cal);
   if (!$('#app').classList.contains('hidden')) renderSeg();
 }
+$('#homeOut').onclick = () => logoutAsk();
 $('#stRevise').onclick = () => openSec('cr', 'sent');
 $('#stMsg').onclick = () => openSec('cr', 'sent');
 $('#stDraft').onclick = () => { const st = homeStats(); openSec(!st.drCR && st.drSD ? 'sd' : 'cr', 'drafts'); };
