@@ -102,6 +102,10 @@
 <script src="common.js"></script>
 <script src="xlsx.full.min.js" defer></script>
 <script>
+// 객실사무장은 참조자가 아님 (작성 안내: 기타 '객실사무장 보고 여부 CHK') — Service · VOC만 보고 여부 선택
+const PURSER_CATS = ['Service', 'VOC'];
+const needPurser = c => PURSER_CATS.includes(c);
+Object.values(CONFIG.ROUTING).forEach(rt => { rt.cc = rt.cc.filter(t => t !== 'PURSER'); });
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
 (() => { const base = renderReportSheet;
   renderReportSheet = function (r, opt) {
@@ -386,7 +390,7 @@ function sheetFrom(aoa, widths, merges) {
 function crWorkbook(reports) {
   const wb = XLSX.utils.book_new();
   visibleCats().forEach(c => {
-    const cols = CR_COLS.filter(x => (x !== 'SSM 보고' || c.id === 'Safety') && (x !== '객실사무장 보고 여부' || routeOf({ category: c.id }).cc.includes('PURSER')) && (x !== '구분' || c.id !== 'ETC') && (x !== '제안 분야' || c.id === 'ETC'));
+    const cols = CR_COLS.filter(x => (x !== 'SSM 보고' || c.id === 'Safety') && (x !== '객실사무장 보고 여부' || needPurser(c.id)) && (x !== '구분' || c.id !== 'ETC') && (x !== '제안 분야' || c.id === 'ETC'));
     const rows = reports.filter(r => r.category === c.id)
       .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.submittedAt).localeCompare(String(b.submittedAt)));
     const aoa = [], merges = [];

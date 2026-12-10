@@ -87,6 +87,50 @@
     <div class="savestate" id="saveState"></div>
 
     <!-- 1단계: 카테고리 선택 -->
+    <div id="catIntro">
+    <a class="pdf-link" href="cabin-report-guide.pdf" target="_blank" rel="noopener">📄 Cabin Report 작성 안내.pdf</a>
+    <div class="crg-wrap">
+      <div class="crg-title">Cabin Report 작성 종류</div>
+      <div class="crg-scroll">
+        <table class="crg-table">
+          <thead>
+            <tr><th>구분</th><th>보고 종류</th><th>작성 주체</th><th>수신</th><th>참조</th><th>기타</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="crg-cat">SAFETY</td>
+              <td>Irregular 발생 (비상비정상 상황 등)<br><span class="crg-note">※SSM 보고 대상 : SSM 작성 여부 기재</span></td>
+              <td class="crg-c">객실사무장</td>
+              <td class="crg-c" rowspan="7">객실승무팀<br>(공용)</td>
+              <td class="crg-c">품질팀(공용)</td>
+              <td class="crg-c">–</td>
+            </tr>
+            <tr>
+              <td class="crg-cat">SERVICE<br>_L.O.B</td>
+              <td>L.O.B 운영 특이사항 및 제안</td>
+              <td class="crg-c" rowspan="4">담당승무원</td>
+              <td rowspan="4" style="white-space:nowrap">· 서비스표준(공용)<br>· 케이터링(공용)</td>
+              <td class="crg-chk" rowspan="5">객실사무장<br>보고 여부<br>CHK</td>
+            </tr>
+            <tr><td class="crg-cat">SERVICE<br>_DFS</td><td>DFS 기내 면세 운영 특이사항 및 제안</td></tr>
+            <tr><td class="crg-cat">SERVICE<br>_MEAL</td><td>MEAL(Crew Meal, 사전 주문 기내식, B/C Meal) 운영 특이사항 및 제안</td></tr>
+            <tr><td class="crg-cat">SERVICE<br>_ETC</td><td>기물 및 SVC 관련 특이사항 등</td></tr>
+            <tr>
+              <td class="crg-cat">VOC</td>
+              <td>불만 예상/경위 보고</td>
+              <td class="crg-c" rowspan="2">객실승무원</td>
+              <td class="crg-c" rowspan="2">–</td>
+            </tr>
+            <tr>
+              <td class="crg-cat">ETC</td>
+              <td>비행 업무 관련 제안 및 특이사항</td>
+              <td class="crg-c">–</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </div>
     <section class="card" id="catPicker">
       <h3>카테고리 선택</h3>
       <div class="cat-grid" id="catGrid"></div>
@@ -115,7 +159,6 @@
         <label class="f"><span>날짜<i>*</i></span><input type="date" id="date" required class="date-pick"></label>
         <div class="f"><label class="f"><span>카테고리</span></label>
           <div class="cat-chip"><b id="catLabel"></b><button type="button" id="catChange">변경</button></div>
-          <div class="hint" id="routeInfo"></div>
         </div>
         <label class="f"><span>보고자</span><input type="text" id="rName" readonly></label>
         <div class="f full" id="ssmField"><label class="f"><span>SSM 보고 (SSM 작성 여부)<i>*</i></span></label>
@@ -248,6 +291,18 @@
 .crew-row{grid-template-columns:76px 1fr 36px!important}
 .ac-pair{display:grid;grid-template-columns:92px 1fr;gap:6px}.back-btn{width:auto!important;padding:0 10px!important;font-size:14px!important;font-weight:700;white-space:nowrap}
 .crew-row select.c-duty{min-height:44px;padding:8px 6px}
+.pdf-link{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 12px;margin-bottom:10px;border:1px solid #c9d3e6;border-radius:10px;background:#f4f7fc;color:#1b2a5e;font-weight:700;text-decoration:none}
+.cat-table-wrap{overflow-x:auto;margin-bottom:14px;-webkit-overflow-scrolling:touch}.cat-tbl{min-width:600px}.cat-tbl tr+tr>th{background:#f1f4f9;color:#1b2a5e;text-align:center;vertical-align:middle;white-space:nowrap}.cat-tbl td{vertical-align:middle}.cat-tbl td:nth-child(n+3){text-align:center}
+.crg-wrap{background:#fff;border:1px solid #e3e6ee;border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.crg-title{font-size:15px;font-weight:700;color:#16225c;margin:0 0 12px}
+.crg-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.crg-table{width:100%;min-width:640px;border-collapse:collapse;font-size:12.5px;line-height:1.5;color:#222}
+.crg-table th,.crg-table td{border:1px solid #d9dce5;padding:8px 8px;vertical-align:middle}
+.crg-table thead th{background:#16225c;color:#fff;font-weight:700;text-align:center;border-color:#16225c;white-space:nowrap}
+.crg-table td.crg-cat{background:#f3f5fb;color:#16225c;font-weight:700;text-align:center;white-space:nowrap}
+.crg-table td.crg-c{text-align:center;white-space:nowrap}
+.crg-table td.crg-chk{text-align:center;white-space:nowrap}
+.crg-note{font-size:11.5px;color:#6b7280}
 .g-notice{margin:8px 0 4px;padding:8px 10px;border-radius:8px;background:#fff4e5;border:1px solid #f5c37a;color:#9a3412;font-weight:600;font-size:13px}
 .std-tbl{width:100%;table-layout:auto;border-collapse:collapse;margin:6px 0 4px;font-size:12px;background:#fff}.std-tbl th,.std-tbl td{border:1px solid #d8dde8;padding:6px 7px;text-align:left;vertical-align:top}
 .std-tbl tr:first-child th{background:#1b2a5e;color:#fff;text-align:center;font-weight:600;white-space:nowrap;padding:6px 5px}.std-tbl.types tr+tr>th{background:#f1f4f9;color:#1b2a5e;width:64px;word-break:keep-all;text-align:center;vertical-align:middle}.std-tbl.types td:last-child{width:62px;word-break:keep-all}
@@ -309,6 +364,12 @@ const STD_ROW = {
 };
 const stdKey = (c, sb) => STD_ROW[c + '|' + sb] ? c + '|' + sb : c;
 const nl = t => esc(t).replace(/\n/g, '<br>');
+// 카테고리 표 (작성 안내 5p) — 카테고리 선택 화면 위에 표시
+const CAT_TABLE = [['SAFETY', 'Safety'], ['SERVICE<br>_L.O.B', 'Service|LOB'], ['SERVICE<br>_DFS', 'Service|DFS'], ['SERVICE<br>_MEAL', 'Service|MEAL'], ['SERVICE<br>_ETC', 'Service|ETC'], ['VOC', 'VOC'], ['ETC', 'ETC']];
+function renderCatTable() {
+  const el = $('#catTable'); if (!el) return;
+  el.innerHTML = `<table class="std-tbl cat-tbl"><tr><th>구분</th><th>보고 종류</th><th>작성 주체</th><th>수신</th><th>참조</th><th>기타</th></tr>${CAT_TABLE.map(([lb, k]) => `<tr><th>${lb}</th>${STD_ROW[k].map(x => `<td>${nl(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+}
 // 작성 예시 (작성 방법 4p)
 const REPORT_SAMPLE = {
   date: '2026.03.01', reporter: '김크루', category: '[Safety]', ssm: '예정', title: '양양국제공항 악기상으로 인한 도착 지연 건',
@@ -325,10 +386,14 @@ function sampleHtml() {
     ${tr('Duty + Cockpit<br>/ Cabin Crew', S.crew.map(esc).join('<br>'))}${tr('내용', S.content.map(x => '- ' + esc(x)).join('<br>'))}${tr('기타<br>(증빙자료)', esc(S.etc))}
   </table></details>`;
 }
+// 객실사무장은 참조자가 아님 (작성 안내: 기타 '객실사무장 보고 여부 CHK') — Service · VOC만 보고 여부 선택
+const PURSER_CATS = ['Service', 'VOC'];
+const needPurser = c => PURSER_CATS.includes(c);
+Object.values(CONFIG.ROUTING).forEach(rt => { rt.cc = rt.cc.filter(t => t !== 'PURSER'); });
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
 (() => { const base = renderReportSheet;
   renderReportSheet = function (r, opt) {
-    let h = base(r, opt);
+    let h = base(r, opt).replace(/<tr><th>수신 · 참조<\/th>[\s\S]*?<\/tr>/, '');
     if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
     return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
       .replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
@@ -535,7 +600,7 @@ let cat = { category: '', sub: '', type: '' };
 const catDef = id => CONFIG.CATEGORIES.find(c => c.id === id) || {};
 function buildCatPicker() {
   $('#catGrid').innerHTML = CONFIG.CATEGORIES.map(c =>
-    `<button type="button" class="cat-btn" data-cat="${esc(c.id)}"><b>${esc(c.id)}</b><small>${esc(c.desc || '')}</small><small class="route">${esc(routeText({ category: c.id }))}</small></button>`).join('');
+    `<button type="button" class="cat-btn" data-cat="${esc(c.id)}"><b>${esc(c.id)}</b><small>${esc(c.desc || '')}</small></button>`).join('');
   $$('#catGrid .cat-btn').forEach(b => b.onclick = () => pickCategory(b.dataset.cat));
 }
 function pickCategory(id) {
@@ -552,16 +617,15 @@ function pickCategory(id) {
 function setCategory(c, sb) { cat = { category: c, sub: sb, type: cat.category === c && cat.sub === sb ? cat.type : '' }; applyCat(); queueSave(); scrollTo(0, 0); }
 function applyCat() {
   const ok = cat.category && (!catDef(cat.category).subs || cat.sub);
-  $('#catPicker').classList.toggle('hidden', !!ok);
+  $('#catPicker').classList.toggle('hidden', !!ok); $('#catIntro').classList.toggle('hidden', !!ok);
   $('#reportForm').classList.toggle('hidden', !ok);
   $('#ssmField').classList.toggle('hidden', cat.category !== 'Safety');
   renderGuide();
-  $('#routeInfo').innerHTML = cat.category ? esc(routeText({ category: cat.category })) : '';
   $('#catLabel').textContent = ok ? catLabelOf({ category: cat.category, subCategory: cat.sub }) : '';
   if (!ok) { $$('#catGrid .cat-btn').forEach(b => b.classList.toggle('on', b.dataset.cat === cat.category)); $('#subWrap').classList.add('hidden'); }
 }
 function showPicker() {
-  $('#catPicker').classList.remove('hidden'); $('#reportForm').classList.add('hidden');
+  $('#catPicker').classList.remove('hidden'); $('#reportForm').classList.add('hidden'); $('#catIntro').classList.remove('hidden');
   $$('#catGrid .cat-btn').forEach(b => b.classList.toggle('on', b.dataset.cat === cat.category));
   if (catDef(cat.category).subs) pickCategory(cat.category); else $('#subWrap').classList.add('hidden');
   scrollTo(0, 0);
@@ -588,7 +652,7 @@ function renderGuide() {
     ${g.note && !STD_ROW[stdKey(cat.category, cat.sub)] ? `<p class="g-note">${esc(g.note)}</p>` : ''}
     ${g.subDesc && g.subDesc[cat.sub] ? `<p class="g-note">${esc(g.subDesc[cat.sub])}</p>` : ''}
     ${(() => { const k = stdKey(cat.category, cat.sub), row = STD_ROW[k]; return row ? `<div class="g-label">작성 기준 · ${esc(STD_SECTION[k] || '')}</div>
-      <table class="std-tbl kv">${['보고 종류', '작성 주체', '수신', '참조', '기타'].map((h, j) => `<tr><th>${h}</th><td>${nl(row[j])}</td></tr>`).join('')}</table>` : ''; })()}
+      <table class="std-tbl kv">${[['보고 종류', 0], ['작성 주체', 1], ['기타', 4]].map(([h, j]) => `<tr><th>${h}</th><td>${nl(row[j])}</td></tr>`).join('')}</table>` : ''; })()}
     ${g.notice ? `<p class="g-notice">※ ${esc(g.notice)}</p>` : ''}
     ${g.types ? `<table class="std-tbl types"><tr><th>구분</th><th>작성 방법</th><th>필수<br>증빙 자료</th></tr>${g.types.map((x, i) => `<tr><th>${esc(x.id)}</th><td>
       <div class="std-title"><b>제목 : ${esc(x.title)}</b><button type="button" class="btn small use-t" data-i="${i}">제목에 넣기</button></div>
@@ -611,7 +675,7 @@ function renderGuide() {
   $('#contentChecklist').innerHTML = items ? '<b>내용에 포함할 항목</b><ul>' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
   $('#evidenceNote').classList.toggle('hidden', !ev);
   $('#evidenceNote').innerHTML = ev ? `필수 증빙 자료: <b>${esc(ev)}</b> (서류는 날짜·편명이 확인되도록 촬영)` : '';
-  $('#purField').classList.toggle('hidden', !routeOf({ category: cat.category }).cc.includes('PURSER'));
+  $('#purField').classList.toggle('hidden', !needPurser(cat.category));
   $('#propField').classList.toggle('hidden', !(cat.category === 'ETC' && cat.sub === '제안'));
 }
 
@@ -647,7 +711,7 @@ function collect() {
     category: cat.category, subCategory: cat.sub, reportType: '',
     nature: cat.category === 'ETC' && cat.sub === '제안' ? '제안' : '특이사항',
     proposalArea: cat.category === 'ETC' && cat.sub === '제안' ? (($('input[name=propArea]:checked') || {}).value || '') : '',
-    purserReport: routeOf({ category: cat.category }).cc.includes('PURSER') ? (($('input[name=purRep]:checked') || {}).value || '') : '',
+    purserReport: needPurser(cat.category) ? (($('input[name=purRep]:checked') || {}).value || '') : '',
     ssm: cat.category === 'Safety' ? (($('input[name=ssm]:checked') || {}).value || '') : '',
     title: $('#title').value.trim(),
     acType: $('#acType').value,
@@ -803,7 +867,7 @@ function validate(r) {
     $('#propArea').classList.add('invalid'); $('#propArea').scrollIntoView({ behavior: 'smooth', block: 'center' });
     toast('제안 분야(안전 / 서비스 / 기타)를 선택해 주세요', 'err'); return false;
   }
-  if (routeOf(r).cc.includes('PURSER') && !r.purserReport) {
+  if (needPurser(r.category) && !r.purserReport) {
     $('#purRep').classList.add('invalid'); $('#purRep').scrollIntoView({ behavior: 'smooth', block: 'center' });
     toast('객실사무장 보고 여부(완료 / 예정)를 선택해 주세요', 'err'); return false;
   }
@@ -823,7 +887,7 @@ $('#submitBtn').onclick = async () => {
   if (!validate(r)) return;
   if (!navigator.onLine && !DEMO) return toast('오프라인 상태에서는 제출할 수 없습니다. 임시저장되어 있으니 연결 후 제출해 주세요.', 'err');
   if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요. 작성 내용은 임시저장되어 있습니다.'); return logout(); }
-  if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n사진 ${r.photos.length}장\n카테고리: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}${r.proposalArea ? '\n제안 분야: ' + r.proposalArea : ''}\n${routeText(r)}${r.purserReport ? '\n객실사무장 보고 여부: ' + r.purserReport : ''}\n\n${r.editId ? '수정 내용을 제출할까요?' : '제출할까요?'}`)) return;
+  if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n사진 ${r.photos.length}장\n카테고리: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}${r.proposalArea ? '\n제안 분야: ' + r.proposalArea : ''}${r.purserReport ? '\n객실사무장 보고 여부: ' + r.purserReport : ''}\n\n${r.editId ? '수정 내용을 제출할까요?' : '제출할까요?'}`)) return;
   const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = r.photos.length ? '사진 업로드 중…' : '제출 중…';
   try {
     if (r.editId) await api('update', { password: profile.pw, name: profile.name, empNo: profile.empNo, id: r.editId, report: r });
