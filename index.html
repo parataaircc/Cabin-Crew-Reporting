@@ -123,8 +123,8 @@
           <div class="ssm-box hidden" id="ssmBox"><ul class="rules" id="ssmRules"></ul></div>
           <details class="ssm-criteria"><summary>SSM 작성 기준 보기 (의무 · 자율 · 비밀 보고)</summary><div id="ssmCriteria"></div></details>
         </div>
-        <div class="f full" id="natureField"><label class="f"><span>보고 성격<i>*</i></span></label>
-          <div class="seg" id="nature"><label><input type="radio" name="nature" value="특이사항" checked><span>특이사항</span></label><label><input type="radio" name="nature" value="제안"><span>제안</span></label></div>
+        <div class="f full hidden" id="propField"><label class="f"><span>제안 분야<i>*</i></span></label>
+          <div class="seg" id="propArea"><label><input type="radio" name="propArea" value="안전"><span>안전</span></label><label><input type="radio" name="propArea" value="서비스"><span>서비스</span></label><label><input type="radio" name="propArea" value="기타"><span>기타</span></label></div>
         </div>
         <div class="f full hidden" id="purField"><label class="f"><span>객실사무장 보고 여부<i>*</i></span></label>
           <div class="seg" id="purRep"><label><input type="radio" name="purRep" value="완료"><span>완료</span></label><label><input type="radio" name="purRep" value="미완료"><span>미완료</span></label></div>
@@ -330,13 +330,15 @@ function sampleHtml() {
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
 (() => { const base = renderReportSheet;
   renderReportSheet = function (r, opt) {
-    return base(r, opt).replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
+    let h = base(r, opt);
+    if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
+    return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
       .replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
       .replace('<th>STD-STA</th>', '<th>STD-STA<br><small>(현지시간)</small></th>').replace('<th>ATD-ATA</th>', '<th>ATD-ATA<br><small>(현지시간)</small></th>');
   }; })();
 // ETC 세부 구분(ETC / 제안) — 이전 버전 common.js를 쓰고 있어도 적용되도록
 (() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e) { e.subs = ['기타', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
-  if (typeof GUIDE !== 'undefined') { GUIDE['ETC|기타'] = { who: '객실승무원', note: '비행 업무 관련 특이사항' }; GUIDE['ETC|제안'] = GUIDE['ETC|제안'] || { who: '객실승무원', note: '비행 업무 관련 제안 (업무 개선 · 서비스 개선 등)' }; } })();
+  if (typeof GUIDE !== 'undefined') { GUIDE['ETC|기타'] = { who: '객실승무원', note: '비행 업무 관련 특이사항' }; GUIDE['ETC|제안'] = { who: '객실승무원', note: '비행 업무 관련 제안은 모두 여기에서 작성합니다 — 제안 분야(안전 / 서비스 / 기타)를 선택해 주세요' }; } })();
 
 let profile = JSON.parse(localStorage.getItem('cr_profile') || 'null');
 let photos = [];          // [{name, data}]
@@ -612,7 +614,7 @@ function renderGuide() {
   $('#evidenceNote').classList.toggle('hidden', !ev);
   $('#evidenceNote').innerHTML = ev ? `필수 증빙 자료: <b>${esc(ev)}</b> (서류는 날짜·편명이 확인되도록 촬영)` : '';
   $('#purField').classList.toggle('hidden', !routeOf({ category: cat.category }).cc.includes('PURSER'));
-  $('#natureField').classList.toggle('hidden', !routeOf({ category: cat.category }).cc.length);
+  $('#propField').classList.toggle('hidden', !(cat.category === 'ETC' && cat.sub === '제안'));
 }
 
 /* ---------- 승무원 행 ---------- */
@@ -645,7 +647,8 @@ function collect() {
     date: $('#date').value,
     reporter: profile.name, empNo: profile.empNo,
     category: cat.category, subCategory: cat.sub, reportType: '',
-    nature: cat.category === 'ETC' ? (cat.sub === '제안' ? '제안' : '특이사항') : ((($('input[name=nature]:checked') || {}).value) || '특이사항'),
+    nature: cat.category === 'ETC' && cat.sub === '제안' ? '제안' : '특이사항',
+    proposalArea: cat.category === 'ETC' && cat.sub === '제안' ? (($('input[name=propArea]:checked') || {}).value || '') : '',
     purserReport: routeOf({ category: cat.category }).cc.includes('PURSER') ? (($('input[name=purRep]:checked') || {}).value || '') : '',
     ssm: cat.category === 'Safety' ? (($('input[name=ssm]:checked') || {}).value || '') : '',
     title: $('#title').value.trim(),
@@ -673,7 +676,7 @@ function fillForm(d) {
   $('#rName').value = `${profile.name} (${profile.empNo})`;
   cat = { category: d.category || '', sub: d.category === 'ETC' && (!d.subCategory || d.subCategory === 'ETC') && (d.category) ? (d.subCategory ? '기타' : '') : (d.subCategory || ''), type: '' }; applyCat();
   $$('input[name=purRep]').forEach(x => x.checked = x.value === d.purserReport);
-  $$('input[name=nature]').forEach(x => x.checked = x.value === (d.nature || '특이사항'));
+  $$('input[name=propArea]').forEach(x => x.checked = x.value === d.proposalArea);
   $$('input[name=ssm]').forEach(r => r.checked = r.value === d.ssm); applySsm();
   $('#title').value = d.title || '';
   const ac = CONFIG.AIRCRAFT.find(a => a.hl === d.hlNo);
@@ -788,6 +791,10 @@ function validate(r) {
   if (r.category === 'Safety' && !r.ssm) { $('#ssm').classList.add('invalid'); first = first || $('#ssm'); }
   if (!r.category || (catDef(r.category).subs && !r.subCategory)) { showPicker(); toast('카테고리를 선택해 주세요', 'err'); return false; }
   const g = guideOf(r.category, r.subCategory), t = curType();
+  if (r.category === 'ETC' && r.subCategory === '제안' && !r.proposalArea) {
+    $('#propArea').classList.add('invalid'); $('#propArea').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('제안 분야(안전 / 서비스 / 기타)를 선택해 주세요', 'err'); return false;
+  }
   if (routeOf(r).cc.includes('PURSER') && !r.purserReport) {
     $('#purRep').classList.add('invalid'); $('#purRep').scrollIntoView({ behavior: 'smooth', block: 'center' });
     toast('객실사무장 보고 여부(완료 / 미완료)를 선택해 주세요', 'err'); return false;
@@ -808,7 +815,7 @@ $('#submitBtn').onclick = async () => {
   if (!validate(r)) return;
   if (!navigator.onLine && !DEMO) return toast('오프라인 상태에서는 제출할 수 없습니다. 임시저장되어 있으니 연결 후 제출해 주세요.', 'err');
   if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요. 작성 내용은 임시저장되어 있습니다.'); return logout(); }
-  if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n사진 ${r.photos.length}장\n카테고리: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}${routeOf(r).cc.length ? `\n보고 성격: ${r.nature}${r.nature === '제안' ? ' (참조 부서에 이름 표시)' : ' (참조 부서에 익명)'}` : ''}\n${routeText(r)}${r.purserReport ? '\n객실사무장 보고 여부: ' + r.purserReport : ''}\n\n${r.editId ? '수정 내용을 제출할까요?' : '제출할까요?'}`)) return;
+  if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n사진 ${r.photos.length}장\n카테고리: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}${r.proposalArea ? '\n제안 분야: ' + r.proposalArea : ''}\n${routeText(r)}${r.purserReport ? '\n객실사무장 보고 여부: ' + r.purserReport : ''}\n\n${r.editId ? '수정 내용을 제출할까요?' : '제출할까요?'}`)) return;
   const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = r.photos.length ? '사진 업로드 중…' : '제출 중…';
   try {
     if (r.editId) await api('update', { password: profile.pw, name: profile.name, empNo: profile.empNo, id: r.editId, report: r });
