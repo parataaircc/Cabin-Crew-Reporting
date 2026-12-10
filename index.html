@@ -1228,15 +1228,17 @@ function openCalModal() {
     <div class="cal-who"><b>${esc(profile.name)} (${esc(profile.empNo)})</b><button type="button" class="cal-link" data-c="logout">로그아웃</button></div>
     <h3>📅 구글 캘린더 연동</h3>
     <p class="cal-state" style="color:${on ? '#0c447c' : '#5f6b7a'}">${on ? '✅ 연동되어 있습니다' : '아직 연동되지 않았습니다'}</p>
-    <p style="margin:0;font-size:14px">연동하면 Cabin Report에서 <b>날짜를 고를 때 그날의 비행(FLT No.·Sector)</b>이 자동으로 입력됩니다.</p>
+<p style="margin:0;font-size:14px">연동하면 홈 달력에 비행 날짜가 ✈로 표시되고, Cabin Report에서 <b>날짜를 고를 때 그날의 비행(FLT No.·Sector)</b>이 자동으로 입력됩니다.</p>
     <ol>
-      <li>PC(또는 휴대폰 브라우저의 데스크톱 버전)에서 <b>Google 캘린더</b> 접속<br><small>※ 캘린더 앱에서는 주소를 확인할 수 없습니다</small></li>
-      <li>왼쪽 '내 캘린더'에서 비행 일정이 있는 캘린더의 <b>⋮ → 설정 및 공유</b></li>
-      <li>아래쪽 <b>캘린더 통합 → 'iCal 형식의 비공개 주소'</b> 복사</li>
+      <li><b>PDC CrewConnex</b> 접속 → <b>Profile → Calendar Integration</b></li>
+      <li>캘린더 연동 <b>링크 복사</b></li>
       <li>아래 칸에 붙여 넣고 <b>연동하기</b></li>
     </ol>
-    <textarea id="calUrl" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
-    <p class="cal-note">🔒 이 주소는 서버에만 저장되고 다른 사람에게 보이지 않습니다. 주소를 다른 사람에게 알려 주지 마세요.<br>주소를 새로 받으려면 캘린더 설정에서 '재설정'한 뒤 여기에 다시 연동해 주세요.<br>캘린더 내용을 고치면 다음에 불러올 때 바로 반영됩니다.</p>
+    <details style="font-size:13px;margin:-4px 0 10px"><summary>구글 캘린더 주소로 연동하기</summary>
+      <ol style="margin:6px 0 0"><li>PC에서 Google 캘린더 → 비행 일정 캘린더의 <b>⋮ → 설정 및 공유</b></li><li><b>캘린더 통합 → 'iCal 형식의 비공개 주소'</b> 복사 후 붙여 넣기</li></ol>
+      <small>※ 'URL로 추가'한 구독 캘린더에는 비공개 주소가 없으니, CrewConnex 링크를 바로 붙여 넣어 주세요.</small></details>
+    <textarea id="calUrl" placeholder="CrewConnex 캘린더 연동 링크 붙여 넣기" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+    <p class="cal-note">🔒 이 링크는 서버에만 저장되고 다른 사람에게 보이지 않습니다. 링크를 다른 사람에게 알려 주지 마세요.<br>스케줄이 바뀌면 다음에 불러올 때 바로 반영됩니다.</p>
     <div class="st-row">
       ${on ? '<button class="btn danger" data-c="del">연동 해제</button>' : ''}
       <button class="btn" data-c="close">닫기</button>
@@ -1254,7 +1256,7 @@ function openCalModal() {
   };
   $('[data-c=save]', box).onclick = async e => {
     const url = $('#calUrl', box).value.trim();
-    if (!url) return toast("'iCal 형식의 비공개 주소'를 붙여 넣어 주세요", 'err');
+    if (!url) return toast('캘린더 연동 링크를 붙여 넣어 주세요', 'err');
     if (!navigator.onLine) return toast('인터넷에 연결된 상태에서 연동해 주세요', 'err');
     if (!sessionValid()) { close(); toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); return logout(); }
     const b = e.currentTarget; b.disabled = true; b.textContent = '확인 중…';
