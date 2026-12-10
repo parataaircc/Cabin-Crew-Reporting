@@ -316,7 +316,7 @@ function render() {
     <tr class="row" data-id="${esc(r.id)}">
       <td>${esc(r.date)}</td><td><b>${esc(r.fltNo)}</b></td><td>${esc(r.sector)}</td><td>${esc(r.hlNo)}</td>
       <td>${esc(catLabelOf(r))}</td><td>${esc(r.title)}</td><td>${esc(r.reporter)}</td>
-      <td class="${r.ssm === '예정' ? 'ssm-y' : ''}">${esc(r.ssm)}</td><td>${r.photoCount ? '📷 ' + r.photoCount : '-'}</td>
+      <td>${esc(r.ssm)}</td><td>${r.photoCount ? '📷 ' + r.photoCount : '-'}</td>
       <td>${stPill(r.status)}${(r.comments || []).length ? ` <span class="hint">💬${r.comments.length}</span>` : ''}</td>
     </tr>`).join('');
   $('#noRows').classList.toggle('hidden', list.length > 0);
