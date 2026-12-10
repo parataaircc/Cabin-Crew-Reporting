@@ -4,8 +4,8 @@
 
 const CONFIG = {
   // ▼ Apps Script 웹앱 URL 2개 — 비워두면 '데모 모드'(이 기기에만 저장)로 동작합니다.
-  API_URL: 'https://script.google.com/macros/s/AKfycbzpg2VGaYNQ8bbGMFi-P2j2whT0r8NumD4MfMYysfMyP3dR5-qNy2vAir33xIK4-H59fg/exec',          // Cabin Report용 (apps-script/cabin-report)
-  SELFDEV_API_URL: 'https://script.google.com/macros/s/AKfycbz4UVZODT2KZQSOrYKGb9piKbWsmpkvv5lWn4onQMVPhumDFkUVtN6j5l6FV4HIbf4uZQ/exec',  // 자기계발용 (apps-script/self-dev)
+  API_URL: 'https://script.google.com/macros/s/AKfycbyBh-u4Mubcc2Ek0W10DjeeMCj9JdgYjQsfBLAwXM44GP1tNjTofGBhfY8DCS8njeUzVg/exec',          // Cabin Report용 (apps-script/cabin-report)
+  SELFDEV_API_URL: 'https://script.google.com/macros/s/AKfycbzexDASmg8qrU9eDX6aT5ptSP5FsVil5FbCRZ_gY_TqCIGW0Z3eb8_hPp2uQhcKwHH-/exec',  // 자기계발용 (apps-script/self-dev)
 
   // 카테고리 — subs가 있으면 세부 구분을 한 번 더 선택
   CATEGORIES: [
