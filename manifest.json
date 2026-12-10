@@ -1,6 +1,6 @@
 {
   "name": "Cabin Crew Reporting",
-  "short_name": "Crew Reporting",
+  "short_name": "Cabin Crew Reporting",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
