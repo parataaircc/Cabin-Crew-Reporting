@@ -24,9 +24,7 @@
     <div id="crewFields">
     <div class="who hidden" id="sWho"></div>
     <div id="sIdFields">
-      <div class="f"><label class="f"><span>이름 · 동명이인 구분 알파벳</span></label>
-        <div class="name-pair"><input type="text" id="sName" autocomplete="name" placeholder="홍길동"><input type="text" id="sAlpha" class="alpha-in" maxlength="1" placeholder="알파벳" aria-label="동명이인 구분 알파벳" autocapitalize="characters" autocomplete="off"></div>
-      </div>
+      <label class="f"><span>이름</span><input type="text" id="sName" autocomplete="off" placeholder="예: 김파랑A"></label>
       <label class="f"><span>사번</span><input type="text" id="sEmp" inputmode="numeric" placeholder="사번"></label>
     </div>
     </div>
@@ -69,7 +67,7 @@
 
 <div id="app" class="hidden">
   <header class="topbar">
-    <button class="icon-btn home" id="homeBtn" aria-label="홈">‹</button>
+    <button class="icon-btn home back-btn" id="homeBtn" aria-label="뒤로가기">‹ 뒤로</button>
     <img class="tb-logo" src="symbol-white.png" alt="">
     <h1>Crew Reporting</h1>
     <span class="chip demo hidden" id="demoChip">데모</span>
@@ -127,10 +125,9 @@
         </div>
         <div class="f full" id="natureField"><label class="f"><span>보고 성격<i>*</i></span></label>
           <div class="seg" id="nature"><label><input type="radio" name="nature" value="특이사항" checked><span>특이사항</span></label><label><input type="radio" name="nature" value="제안"><span>제안</span></label></div>
-          <div class="hint">참조 부서에는 보고자·승무원 이름이 <b>익명</b>으로 보입니다. 단, <b>제안</b>으로 고르면 이름이 함께 보입니다.</div>
         </div>
-        <div class="f full hidden" id="purField"><label class="f"><span>객실사무장 보고<i>*</i></span></label>
-          <div class="seg" id="purRep"><label><input type="radio" name="purRep" value="완료"><span>보고 완료</span></label><label><input type="radio" name="purRep" value="미완료"><span>미완료</span></label></div>
+        <div class="f full hidden" id="purField"><label class="f"><span>객실사무장 보고 여부<i>*</i></span></label>
+          <div class="seg" id="purRep"><label><input type="radio" name="purRep" value="완료"><span>완료</span></label><label><input type="radio" name="purRep" value="미완료"><span>미완료</span></label></div>
           <div class="hint">이 보고서는 객실사무장이 참조됩니다. 해당 편 객실사무장에게 보고했는지 선택해 주세요.</div>
         </div>
         <label class="f full"><span>제목<i>*</i></span><input type="text" id="title" maxlength="120" required>
@@ -141,21 +138,20 @@
     <section class="card">
       <h3><span class="num">2</span>운항 정보</h3>
       <div class="grid">
-        <label class="f"><span>HL No.<i>*</i></span>
-          <select id="hlNo" required></select>
-          <input type="text" id="hlEtc" class="hidden" placeholder="HL 번호 입력" style="margin-top:6px">
+        <label class="f"><span>기종 · HL No.<i>*</i></span>
+          <div class="ac-pair"><select id="acType" required><option value="">기종</option><option>A330</option><option>A320</option></select><input type="text" id="hlNo" placeholder="예: HL8709" autocapitalize="characters" required></div>
         </label>
         <label class="f"><span>승객수</span><input type="text" id="pax" placeholder="예: 260 + 2 INFT"></label>
         <label class="f"><span>FLT No.<i>*</i></span>
-          <div class="prefix"><b>WE</b><input type="text" id="fltNo" inputmode="numeric" maxlength="5" placeholder="701" required></div>
+          <div class="prefix"><b>WE</b><input type="text" id="fltNo" inputmode="numeric" maxlength="5" placeholder="예: 6503" required></div>
         </label>
         <label class="f"><span>Sector<i>*</i></span>
-          <div class="pair"><input type="text" id="dep" maxlength="3" placeholder="ICN" required><span class="dash">–</span><input type="text" id="arr" maxlength="3" placeholder="NRT" required></div>
+          <div class="pair"><input type="text" id="dep" maxlength="3" placeholder="예: ICN" required><span class="dash">–</span><input type="text" id="arr" maxlength="3" placeholder="예: NRT" required></div>
         </label>
-        <label class="f"><span>STD - STA</span>
+        <label class="f"><span>STD - STA (현지시간 기준)</span>
           <div class="pair"><input type="time" id="std"><span class="dash">–</span><input type="time" id="sta"></div>
         </label>
-        <label class="f"><span>ATD - ATA</span>
+        <label class="f"><span>ATD - ATA (현지시간 기준)</span>
           <div class="pair"><input type="time" id="atd"><span class="dash">–</span><input type="time" id="ata"></div>
         </label>
       </div>
@@ -184,6 +180,7 @@
     </section>
 
     <div class="actionbar"><div>
+      <button class="btn" id="saveBtn">임시저장</button>
       <button class="btn" id="newBtn">새로 작성</button>
       <button class="btn primary" id="submitBtn">제출</button>
     </div></div>
@@ -250,7 +247,9 @@
 <div class="lightbox" id="lightbox"><img alt=""></div>
 
 <style>.date-pick{cursor:pointer;min-height:44px}.date-pick::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.8;width:20px;height:20px}
-.alpha-in{width:84px!important;flex:0 0 84px;text-align:center;text-transform:uppercase}
+.crew-row{grid-template-columns:76px 1fr 36px!important}
+.ac-pair{display:grid;grid-template-columns:92px 1fr;gap:6px}.back-btn{width:auto!important;padding:0 10px!important;font-size:14px!important;font-weight:700;white-space:nowrap}
+.crew-row select.c-duty{min-height:44px;padding:8px 6px}
 .g-notice{margin:8px 0 4px;padding:8px 10px;border-radius:8px;background:#fff4e5;border:1px solid #f5c37a;color:#9a3412;font-weight:600;font-size:13px}
 .std-tbl{width:100%;table-layout:auto;border-collapse:collapse;margin:6px 0 4px;font-size:12px;background:#fff}.std-tbl th,.std-tbl td{border:1px solid #d8dde8;padding:6px 7px;text-align:left;vertical-align:top}
 .std-tbl tr:first-child th{background:#1b2a5e;color:#fff;text-align:center;font-weight:600;white-space:nowrap;padding:6px 5px}.std-tbl.types tr+tr>th{background:#f1f4f9;color:#1b2a5e;width:64px;word-break:keep-all;text-align:center;vertical-align:middle}.std-tbl.types td:last-child{width:62px;word-break:keep-all}
@@ -293,6 +292,7 @@
   if (GUIDE['Service|LOB'] && GUIDE['Service|LOB'].types) GUIDE['Service|LOB'].types = GUIDE['Service|LOB'].types.filter(t => t.id !== 'Loss');   // LOB Loss 삭제
   if (GUIDE['Service|LOB']) GUIDE['Service|LOB'].notice = 'LOSS 관련 Report의 경우에는 WE STANDARD로 보고하시기 바랍니다.';
   const dly = ((GUIDE.Safety || {}).types || []).find(t => t.id === 'DLY');
+  if (dly) dly.title = "'___'로 인한 지연 건";
   if (dly) dly.items = ['Touch Down이 STA+30분 초과된 경우 작성', '지연 사유 및 절차 이행 내용', '해당 편수 특이사항 발생 여부'];
 })();
 // 날짜 칸을 누르면 달력이 바로 열리도록
@@ -327,9 +327,16 @@ function sampleHtml() {
     ${tr('Duty + Cockpit<br>/ Cabin Crew', S.crew.map(esc).join('<br>'))}${tr('내용', S.content.map(x => '- ' + esc(x)).join('<br>'))}${tr('기타<br>(증빙자료)', esc(S.etc))}
   </table></details>`;
 }
+// 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
+(() => { const base = renderReportSheet;
+  renderReportSheet = function (r, opt) {
+    return base(r, opt).replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
+      .replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
+      .replace('<th>STD-STA</th>', '<th>STD-STA<br><small>(현지시간)</small></th>').replace('<th>ATD-ATA</th>', '<th>ATD-ATA<br><small>(현지시간)</small></th>');
+  }; })();
 // ETC 세부 구분(ETC / 제안) — 이전 버전 common.js를 쓰고 있어도 적용되도록
-(() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e && !e.subs) { e.subs = ['ETC', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
-  if (typeof GUIDE !== 'undefined') { GUIDE['ETC|ETC'] = GUIDE['ETC|ETC'] || { who: '객실승무원', note: '비행 업무 관련 특이사항' }; GUIDE['ETC|제안'] = GUIDE['ETC|제안'] || { who: '객실승무원', note: '비행 업무 관련 제안 (업무 개선 · 서비스 개선 등)' }; } })();
+(() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e) { e.subs = ['기타', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
+  if (typeof GUIDE !== 'undefined') { GUIDE['ETC|기타'] = { who: '객실승무원', note: '비행 업무 관련 특이사항' }; GUIDE['ETC|제안'] = GUIDE['ETC|제안'] || { who: '객실승무원', note: '비행 업무 관련 제안 (업무 개선 · 서비스 개선 등)' }; } })();
 
 let profile = JSON.parse(localStorage.getItem('cr_profile') || 'null');
 let photos = [];          // [{name, data}]
@@ -368,7 +375,7 @@ function showGate(switchUser = false) {
   $('#sWho').classList.toggle('hidden', !known);
   if (known) $('#sWho').innerHTML = `${esc(profile.name)} (${esc(profile.empNo)}) 님 <a id="sSwitch">다른 사람으로 로그인</a>`;
   if (known) $('#sSwitch').onclick = () => showGate(true);
-  if (switchUser) { $('#sName').value = ''; $('#sAlpha').value = ''; $('#sEmp').value = ''; }
+  if (switchUser) { $('#sName').value = ''; $('#sEmp').value = ''; }
   adminMode = false; applyMode();
   $('#app').classList.add('hidden'); $('#home').classList.add('hidden'); $('#a2hs').classList.remove('show');
   $('#setup').classList.remove('hidden');
@@ -392,9 +399,10 @@ function applyMode() {
   $('#sPw').value = ''; $('#sPw').focus();
 }
 $('#aTeam').innerHTML = ADMIN_TEAMS().map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
-$('#sAlpha').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 1); });
+// 이름 + 동명이인 알파벳을 한 칸에 (예: 김파랑A) — 공백 제거, 알파벳은 대문자로
+const fixName = v => String(v || '').replace(/\s+/g, '').replace(/[a-z]$/, c => c.toUpperCase());
 // 이름 칸에 '김크루A'처럼 붙여 쓰면 알파벳 칸으로 옮김
-$('#sName').addEventListener('blur', () => { const n = splitName($('#sName').value); if (n.alpha) { $('#sName').value = n.base; $('#sAlpha').value = n.alpha; } });
+$('#sName').addEventListener('blur', () => { $('#sName').value = fixName($('#sName').value); });
 // 이름 칸에 '김민지A'처럼 알파벳을 붙여 쓰면 알파벳 칸으로 옮김
 function bindNameSplit(input, select) {
   input.addEventListener('blur', () => { const n = splitName(input.value); if (n.alpha) { input.value = n.base; select.value = n.alpha; } });
@@ -419,8 +427,7 @@ async function adminLogin() {
 $('#sGo').onclick = async () => {
   if (isAdminMode()) return adminLogin();
   const idVisible = !$('#sIdFields').classList.contains('hidden');
-  const nm = splitName($('#sName').value), alpha = ($('#sAlpha').value || nm.alpha).toUpperCase();
-  let name = idVisible ? (nm.base ? nm.base + alpha : '') : profile.name;
+  let name = idVisible ? fixName($('#sName').value) : profile.name;
   let empNo = idVisible ? $('#sEmp').value.trim() : profile.empNo;
   const pw = $('#sPw').value.replace(/\D/g, '');
   if (!name || !empNo || !pw) return toast(idVisible ? '이름·사번·생년월일을 모두 입력해 주세요' : '생년월일을 입력해 주세요', 'err');
@@ -428,7 +435,7 @@ $('#sGo').onclick = async () => {
   const btn = $('#sGo'); btn.disabled = true; btn.textContent = '확인 중…';
   try {
     if (navigator.onLine) {   // 승무원 명단(이름·사번·생년월일) 확인 — 오프라인이면 제출 시점에 서버에서 확인
-      const res = await api('login', { name, alpha: splitName(name).alpha, empNo, password: pw });
+      const res = await api('login', { name, empNo, password: pw });
       if (res && res.name) { name = res.name; empNo = res.empNo || empNo; }
     }
     if (profile && (profile.name !== name || profile.empNo !== empNo)) { localStorage.removeItem('cr_sent_cache'); sent = { cr: [], sd: [], at: 0 }; }   // 다른 사람이 로그인하면 이전 제출 내역 지우기
@@ -486,7 +493,20 @@ function openSection(tab) {
   goTab(tab);
 }
 $$('[data-go]').forEach(c => c.onclick = e => { e.preventDefault(); openSection(c.dataset.go); });
-$('#homeBtn').onclick = async () => { await saveNow(); renderHistory(); showHome(); };
+// 뒤로가기: 작성 화면 → 카테고리 선택 → 홈 (휴대폰 뒤로가기 버튼도 같게 동작)
+async function goBack() {
+  const writing = $('#tab-write') && !$('#tab-write').classList.contains('hidden');
+  const saved = await saveNow();   // 뒤로가면 자동 임시저장
+  if (writing && !isEmpty(saved)) toast('임시저장되었습니다');
+  if (writing && !$('#reportForm').classList.contains('hidden')) { showPicker(); return; }
+  if (writing && cat.category && catDef(cat.category).subs && !$('#subWrap').classList.contains('hidden') && cat.sub) { cat.sub = ''; $('#subWrap').classList.add('hidden'); return; }
+  renderHistory(); showHome();
+}
+$('#homeBtn').onclick = goBack;
+history.pushState({ cr: 1 }, '');
+addEventListener('popstate', () => {
+  if (!$('#app').classList.contains('hidden')) { goBack(); history.pushState({ cr: 1 }, ''); }
+});
 
 async function startApp() {
   showHome();
@@ -550,6 +570,12 @@ $('#catChange').onclick = showPicker;
 
 /* 카테고리별 작성 방법: 구분 선택 · 제목 양식 · 작성 항목 · 필수 증빙 */
 function curType() { return null; }   // 구분(DLY·Loss 등) 선택 없음
+// 제목 양식을 넣을 때 '___' 부분은 빼고 넣고, 그 자리에 커서
+function putTitle(tpl) {
+  const m = tpl.match(/'?_{2,}'?/), i = m ? m.index : -1;
+  const v = (m ? tpl.slice(0, i) + tpl.slice(i + m[0].length) : tpl).replace(/\s{2,}/g, ' ');
+  $('#title').value = v; $('#title').focus(); if (i >= 0) $('#title').setSelectionRange(i, i); queueSave();
+}
 function renderGuide() {
   const g = guideOf(cat.category, cat.sub), t = curType();
   if (!cat.category) { $('#guideBox').innerHTML = ''; return; }
@@ -573,13 +599,12 @@ function renderGuide() {
     ${tips.length ? `<ul class="rules tips">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${titleTpl || g.types ? '<p class="hint" style="margin:6px 0 0">제목에는 날짜·편명을 쓰지 않습니다 (날짜·편명은 아래 칸에 따로 입력).</p>' : ''}`;
   $$('#guideBox .use-t').forEach(b => b.onclick = () => {
-    const tpl = g.types[+b.dataset.i].title;
     if ($('#title').value.trim() && !confirm('지금 입력한 제목을 제목 양식으로 바꿀까요?')) return;
-    $('#title').value = tpl; $('#title').focus(); const i = tpl.indexOf('___'); if (i >= 0) $('#title').setSelectionRange(i, i + 3); queueSave();
+    putTitle(g.types[+b.dataset.i].title);
   });
   if ($('#useTitle')) $('#useTitle').onclick = () => {
     if ($('#title').value.trim() && !confirm('지금 입력한 제목을 제목 양식으로 바꿀까요?')) return;
-    $('#title').value = titleTpl; $('#title').focus(); const i = titleTpl.indexOf('___'); if (i >= 0) $('#title').setSelectionRange(i, i + 3); queueSave();
+    putTitle(titleTpl);
   };
   $('#title').placeholder = titleTpl ? '예: ' + titleTpl : '';
   $('#contentChecklist').classList.toggle('hidden', !items);
@@ -591,28 +616,30 @@ function renderGuide() {
 }
 
 /* ---------- 승무원 행 ---------- */
+const CABIN_DUTY = { A330: ['L1', 'L2', 'L3', 'L4', 'R1', 'R2', 'R3', 'R4', 'R2A', 'GL', 'GR'], A320: ['L1', 'L2', 'R1', 'R2S', 'R2'] };
+function dutyOptions(v) {
+  const list = CABIN_DUTY[$('#acType').value] || [...new Set(CABIN_DUTY.A330.concat(CABIN_DUTY.A320))];
+  const all = v && !list.includes(v) ? list.concat(v) : list;
+  return '<option value="">Duty</option>' + all.map(d => `<option${d === v ? ' selected' : ''}>${esc(d)}</option>`).join('');
+}
 function addCrew(kind, duty = '', name = '') {
   const row = document.createElement('div');
   row.className = 'crew-row';
-  const nm = splitName(name);
-  row.innerHTML = `<input type="text" list="dl-${kind}" placeholder="Duty" value="${esc(duty)}" class="c-duty">
-    <input type="text" placeholder="이름" value="${esc(nm.base)}" class="c-name">
-    <select class="c-alpha" aria-label="동명이인 알파벳" title="동명이인 구분 알파벳">${alphaOptions(nm.alpha)}</select>
+  row.innerHTML = `${kind === 'cabin' ? `<select class="c-duty">${dutyOptions(duty)}</select>` : `<input type="text" list="dl-${kind}" placeholder="Duty" value="${esc(duty)}" class="c-duty">`}
+    <input type="text" placeholder="${kind === 'cockpit' ? '예: 김크루A' : '예: 김파랑A'}" value="${esc(name)}" class="c-name">
     <button type="button" title="삭제">✕</button>`;
-  bindNameSplit(row.querySelector('.c-name'), row.querySelector('.c-alpha'));
+  row.querySelector('.c-name').addEventListener('blur', e => { e.target.value = fixName(e.target.value); });
   row.querySelector('button').onclick = () => { row.remove(); queueSave(); };
   $('#' + kind + 'List').appendChild(row);
   return row;
 }
 $$('[data-add]').forEach(b => b.onclick = () => { addCrew(b.dataset.add).querySelector('.c-duty').focus(); });
 const readCrew = kind => $$('#' + kind + 'List .crew-row').map(r => {
-  const nm = splitName(r.querySelector('.c-name').value);
-  return { duty: r.querySelector('.c-duty').value.trim().toUpperCase(), name: nm.base ? nm.base + (r.querySelector('.c-alpha').value || nm.alpha) : '' };
+  return { duty: r.querySelector('.c-duty').value.trim().toUpperCase(), name: fixName(r.querySelector('.c-name').value) };
 }).filter(c => c.name); // 이름을 입력한 승무원만 저장 (동명이인 알파벳 포함)
 
 /* ---------- 폼 읽기/채우기 ---------- */
 function collect() {
-  const hl = $('#hlNo').value;
   return {
     clientId: draftId,
     date: $('#date').value,
@@ -622,7 +649,8 @@ function collect() {
     purserReport: routeOf({ category: cat.category }).cc.includes('PURSER') ? (($('input[name=purRep]:checked') || {}).value || '') : '',
     ssm: cat.category === 'Safety' ? (($('input[name=ssm]:checked') || {}).value || '') : '',
     title: $('#title').value.trim(),
-    hlNo: hl === '__etc' ? $('#hlEtc').value.trim().toUpperCase() : hl,
+    acType: $('#acType').value,
+    hlNo: $('#hlNo').value.trim().toUpperCase().replace(/\s+/g, ''),
     pax: $('#pax').value,
     fltNo: $('#fltNo').value.trim() ? CONFIG.FLIGHT_PREFIX + $('#fltNo').value.trim().toUpperCase().replace(/^WE/, '') : '',
     sector: ($('#dep').value.trim() || $('#arr').value.trim()) ? `${$('#dep').value.trim().toUpperCase()}-${$('#arr').value.trim().toUpperCase()}` : '',
@@ -643,15 +671,14 @@ function fillForm(d) {
   $('#submitBtn').dataset.label = editId ? '수정 제출' : '제출';
   $('#date').value = d.date || todayStr();
   $('#rName').value = `${profile.name} (${profile.empNo})`;
-  cat = { category: d.category || '', sub: d.subCategory || '', type: d.reportType || '' }; applyCat();
+  cat = { category: d.category || '', sub: d.category === 'ETC' && (!d.subCategory || d.subCategory === 'ETC') && (d.category) ? (d.subCategory ? '기타' : '') : (d.subCategory || ''), type: '' }; applyCat();
   $$('input[name=purRep]').forEach(x => x.checked = x.value === d.purserReport);
   $$('input[name=nature]').forEach(x => x.checked = x.value === (d.nature || '특이사항'));
   $$('input[name=ssm]').forEach(r => r.checked = r.value === d.ssm); applySsm();
   $('#title').value = d.title || '';
-  const known = CONFIG.AIRCRAFT.some(a => a.hl === d.hlNo);
-  $('#hlNo').value = !d.hlNo ? '' : known ? d.hlNo : '__etc';
-  $('#hlEtc').value = known ? '' : (d.hlNo || '');
-  $('#hlEtc').classList.toggle('hidden', $('#hlNo').value !== '__etc');
+  const ac = CONFIG.AIRCRAFT.find(a => a.hl === d.hlNo);
+  $('#acType').value = d.acType || (ac ? ac.type.slice(0, 4) : '');
+  $('#hlNo').value = d.hlNo || '';
   $('#pax').value = d.pax || '';
   $('#fltNo').value = (d.fltNo || '').replace(new RegExp('^' + CONFIG.FLIGHT_PREFIX), '');
   const [dep = '', arr = ''] = (d.sector || '').split('-');
@@ -665,7 +692,8 @@ function fillForm(d) {
 }
 function resetForm() { fillForm({}); renderPhotos(); localStorage.setItem('cr_current', draftId); $('#saveState').textContent = ''; updateNet(); }
 
-$('#hlNo').onchange = () => { $('#hlEtc').classList.toggle('hidden', $('#hlNo').value !== '__etc'); if ($('#hlNo').value === '__etc') $('#hlEtc').focus(); };
+$('#hlNo').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+$('#acType').addEventListener('change', () => { $$('#cabinList .c-duty').forEach(sel => { const v = sel.value; sel.innerHTML = dutyOptions(v); }); });
 ['dep', 'arr'].forEach(id => $('#' + id).addEventListener('input', e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '')));
 
 /* ---------- 임시저장 (여러 건 보관, 오프라인에서도 동작) ---------- */
@@ -691,6 +719,10 @@ function queueSave() {
 $('#tab-write').addEventListener('input', e => { e.target.classList.remove('invalid'); queueSave(); });
 $('#tab-write').addEventListener('change', queueSave);
 addEventListener('pagehide', () => saveNow());
+$('#saveBtn').onclick = async () => {
+  const r = await saveNow();
+  toast(isEmpty(r) ? '저장할 내용이 없습니다' : '임시저장되었습니다 · 임시저장 탭에서 이어서 작성할 수 있습니다', isEmpty(r) ? 'err' : undefined);
+};
 
 async function listDrafts() {
   return (await IDB.all('kv')).filter(x => String(x.key).startsWith('cr:')).map(x => x.value).sort((a, b) => b.savedAt - a.savedAt);
@@ -751,13 +783,14 @@ function validate(r) {
     ['dep', $('#dep').value.length === 3], ['arr', $('#arr').value.length === 3], ['content', r.content],
     ['hlNo', r.hlNo]];
   let first = null;
-  need.forEach(([id, ok]) => { if (!ok) { const el = id === 'hlNo' && $('#hlNo').value === '__etc' ? $('#hlEtc') : $('#' + id); el.classList.add('invalid'); first = first || el; } });
+  if (!r.acType) need.unshift(['acType', '']);
+  need.forEach(([id, ok]) => { if (!ok) { const el = $('#' + id); el.classList.add('invalid'); first = first || el; } });
   if (r.category === 'Safety' && !r.ssm) { $('#ssm').classList.add('invalid'); first = first || $('#ssm'); }
   if (!r.category || (catDef(r.category).subs && !r.subCategory)) { showPicker(); toast('카테고리를 선택해 주세요', 'err'); return false; }
   const g = guideOf(r.category, r.subCategory), t = curType();
   if (routeOf(r).cc.includes('PURSER') && !r.purserReport) {
     $('#purRep').classList.add('invalid'); $('#purRep').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast('객실사무장 보고 완료 / 미완료를 선택해 주세요', 'err'); return false;
+    toast('객실사무장 보고 여부(완료 / 미완료)를 선택해 주세요', 'err'); return false;
   }
   if (t && t.evidence && !r.photos.length && !(r.editId && r.existingPhotos)) {
     $('#PhotoGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -775,7 +808,7 @@ $('#submitBtn').onclick = async () => {
   if (!validate(r)) return;
   if (!navigator.onLine && !DEMO) return toast('오프라인 상태에서는 제출할 수 없습니다. 임시저장되어 있으니 연결 후 제출해 주세요.', 'err');
   if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요. 작성 내용은 임시저장되어 있습니다.'); return logout(); }
-  if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n사진 ${r.photos.length}장\n카테고리: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}${routeOf(r).cc.length ? `\n보고 성격: ${r.nature}${r.nature === '제안' ? ' (참조 부서에 이름 표시)' : ' (참조 부서에 익명)'}` : ''}\n${routeText(r)}${r.purserReport ? '\n객실사무장 보고: ' + r.purserReport : ''}\n\n${r.editId ? '수정 내용을 제출할까요?' : '제출할까요?'}`)) return;
+  if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n사진 ${r.photos.length}장\n카테고리: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}${routeOf(r).cc.length ? `\n보고 성격: ${r.nature}${r.nature === '제안' ? ' (참조 부서에 이름 표시)' : ' (참조 부서에 익명)'}` : ''}\n${routeText(r)}${r.purserReport ? '\n객실사무장 보고 여부: ' + r.purserReport : ''}\n\n${r.editId ? '수정 내용을 제출할까요?' : '제출할까요?'}`)) return;
   const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = r.photos.length ? '사진 업로드 중…' : '제출 중…';
   try {
     if (r.editId) await api('update', { password: profile.pw, name: profile.name, empNo: profile.empNo, id: r.editId, report: r });
