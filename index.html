@@ -347,6 +347,7 @@ button,a,.cat-btn,.seg label{touch-action:manipulation}
 .cr-sheet{position:relative;overflow:hidden}
 .sheet-wm{position:absolute;left:50%;top:50%;width:72%;max-width:520px;transform:translate(-50%,-50%);opacity:.06;pointer-events:none;z-index:3;user-select:none}
 @media print{.sheet-wm{opacity:.07;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.ask-card h3{color:var(--navy)!important}.blank-list{margin:0;padding-left:18px;color:#c53030;font-weight:600;line-height:1.7}
 </style>
 <script src="common.js"></script>
 <script>
@@ -895,6 +896,30 @@ function openLightbox(src) { const lb = $('#lightbox'); lb.querySelector('img').
 $('#lightbox').onclick = () => $('#lightbox').classList.remove('open');
 
 /* ---------- 제출 ---------- */
+// 선택 항목 중 비어 있는 것 (제출 전에 한 번 더 확인)
+function emptyOptional(r) {
+  const out = [];
+  if (!String(r.pax || '').trim()) out.push('승객수');
+  if (!r.std || !r.sta) out.push('STD - STA');
+  if (!r.atd || !r.ata) out.push('ATD - ATA');
+  ['cockpit', 'cabin'].forEach(k => {
+    const miss = $$('#' + k + 'List .crew-row').filter(row => !row.querySelector('.c-name').value.trim()).map(row => row.querySelector('.c-duty').value || 'Duty 미선택');
+    if (miss.length) out.push((k === 'cockpit' ? 'Cockpit' : 'Cabin Crew') + ' 이름 (' + miss.join(', ') + ')');
+  });
+  if (!String(r.etc || '').trim()) out.push('기타 (증빙자료)');
+  if (!r.photos.length && !(r.editId && r.existingPhotos)) out.push('사진 첨부');
+  return out;
+}
+// 네 / 아니오 확인 창
+function askYesNo(html) {
+  return new Promise(res => {
+    const box = document.createElement('div');
+    box.className = 'revise-modal';
+    box.innerHTML = `<div class="revise-card ask-card">${html}<div class="st-row"><button class="btn" data-a="0">아니오</button><button class="btn primary" data-a="1">네</button></div></div>`;
+    document.body.appendChild(box);
+    $$('[data-a]', box).forEach(b => b.onclick = () => { box.remove(); res(b.dataset.a === '1'); });
+  });
+}
 function validate(r) {
   const need = [['date', r.date], ['title', r.title], ['fltNo', $('#fltNo').value.trim()],
     ['dep', $('#dep').value.length === 3], ['arr', $('#arr').value.length === 3], ['content', r.content],
@@ -929,6 +954,9 @@ $('#submitBtn').onclick = async () => {
   if (!validate(r)) return;
   if (!navigator.onLine && !DEMO) return toast('오프라인 상태에서는 제출할 수 없습니다. 임시저장되어 있으니 연결 후 제출해 주세요.', 'err');
   if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요. 작성 내용은 임시저장되어 있습니다.'); return logout(); }
+  const blanks = emptyOptional(r);
+  if (blanks.length && !(await askYesNo(`<h3>빈칸이 있습니다</h3><p class="hint" style="margin:0 0 8px">아래 항목이 입력되지 않았습니다.</p>
+    <ul class="blank-list">${blanks.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p style="margin:10px 0 0;font-weight:700">빈칸으로 제출하시겠습니까?</p>`))) return;
   if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n사진 ${r.photos.length}장\n카테고리: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}${r.proposalArea ? '\n제안 분야: ' + r.proposalArea : ''}${r.purserReport ? '\n객실사무장 보고 여부: ' + r.purserReport : ''}\n\n${r.editId ? '수정 내용을 제출할까요?' : '제출할까요?'}`)) return;
   const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = r.photos.length ? '사진 업로드 중…' : '제출 중…';
   try {
