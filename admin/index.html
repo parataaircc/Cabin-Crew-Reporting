@@ -9,6 +9,9 @@
 .cr-sheet{position:relative;overflow:hidden}
 .sheet-wm{position:absolute;left:50%;top:50%;width:72%;max-width:520px;transform:translate(-50%,-50%);opacity:.06;pointer-events:none;z-index:3;user-select:none}
 @media print{.sheet-wm{opacity:.07;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.pw-modal{position:fixed;inset:0;z-index:200;background:rgba(8,20,45,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.pw-card{background:#fff;border-radius:14px;max-width:380px;width:100%;padding:18px}.pw-card h3{margin:0 0 10px;color:var(--navy,#08265e)}.pw-card label.f{margin-bottom:8px}
+.pw-btns{display:flex;gap:8px;margin-top:12px}.pw-btns .btn{flex:1}
 </style>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-192.png">
@@ -36,6 +39,7 @@
     <img class="tb-logo" src="symbol-white.png" alt="">
     <h1>Cabin Crew Reporting <small id="teamLabel"></small></h1>
     <span class="chip demo hidden" id="demoChip">데모</span>
+    <button class="icon-btn" id="pwBtn">비밀번호 변경</button>
     <button class="icon-btn" id="logout">로그아웃</button>
   </header>
   <nav class="tabs hidden" id="viewTabs">
@@ -170,6 +174,37 @@ $('#lGo').onclick = async () => {
   $('#lGo').disabled = false;
 };
 $('#lPw').addEventListener('keydown', e => e.key === 'Enter' && $('#lGo').click());
+// 비밀번호 변경 — 로그인한 부서의 비밀번호만 바꿈 (객실승무팀은 자기계발 조회 비밀번호도 함께)
+$('#pwBtn').onclick = () => {
+  const box = document.createElement('div');
+  box.className = 'pw-modal';
+  box.innerHTML = `<div class="pw-card"><h3>비밀번호 변경 · ${esc(teamName(auth.team))}</h3>
+    <label class="f"><span>현재 비밀번호</span><input type="password" id="pwOld" autocomplete="current-password"></label>
+    <label class="f"><span>새 비밀번호 (6~30자, 영문·숫자)</span><input type="password" id="pwNew" autocomplete="new-password"></label>
+    <label class="f"><span>새 비밀번호 확인</span><input type="password" id="pwNew2" autocomplete="new-password"></label>
+    <p class="hint" style="margin:6px 0 0">바꾼 비밀번호는 같은 부서 모든 담당자에게 적용됩니다. 부서 안에서 함께 공유해 주세요.</p>
+    <div class="pw-btns"><button class="btn" id="pwCancel">취소</button><button class="btn primary" id="pwSave">변경</button></div></div>`;
+  document.body.appendChild(box);
+  $('#pwOld', box).focus();
+  $('#pwCancel', box).onclick = () => box.remove();
+  $('#pwSave', box).onclick = async () => {
+    const oldPw = $('#pwOld', box).value, np = $('#pwNew', box).value, np2 = $('#pwNew2', box).value;
+    if (!oldPw || !np) return toast('비밀번호를 입력해 주세요', 'err');
+    if (np !== np2) return toast('새 비밀번호가 서로 다릅니다', 'err');
+    if (np.length < 6) return toast('새 비밀번호는 6자 이상으로 입력해 주세요', 'err');
+    const b = $('#pwSave', box); if (b.disabled) return; b.disabled = true; b.textContent = '변경 중…';
+    try {
+      await api('changePw', { team: auth.team, password: oldPw, newPassword: np });
+      let note = '';
+      if (canSelfDev() && CONFIG.SELFDEV_API_URL) {
+        try { await api('changePw', { team: auth.team, password: oldPw, newPassword: np }, 'sd'); }
+        catch (e) { note = ' (자기계발 조회 비밀번호는 바뀌지 않았습니다: ' + e.message + ')'; }
+      }
+      auth.password = np; auth.at = Date.now(); sessionStorage.setItem('cr_admin', JSON.stringify(auth));
+      box.remove(); toast('비밀번호를 변경했습니다' + note, note ? 'err' : 'ok');
+    } catch (e) { toast(e.message, 'err'); b.disabled = false; b.textContent = '변경'; }
+  };
+};
 // 로그아웃하면 승무원 로그인 화면(사이트 첫 화면)으로 이동
 $('#logout').onclick = () => { sessionStorage.removeItem('cr_admin'); location.href = (CONFIG.CREW_URL || '../') + '?logout=admin'; };
 
@@ -213,7 +248,7 @@ function renderSd() {
         <td>${esc(r.empNo)}</td><td>📷 ${r.photoCount}</td><td>${stPill(r.status)}</td></tr>`).join('');
   $('#sNoRows').classList.toggle('hidden', list.length > 0);
   const sdDone = list.filter(r => r.status === 'done').length;
-  $('#sStat').innerHTML = `<span>총 <b>${list.length}</b>건</span><span>제출 인원 <b>${new Set(list.map(r => r.empNo)).size}</b>명</span><span>제출 완료 <b>${sdDone}</b> · 확인 전 <b>${list.length - sdDone}</b></span>`;
+  $('#sStat').innerHTML = `<span>총 <b>${list.length}</b>건</span><span>제출 인원 <b>${new Set(list.map(r => r.empNo)).size}</b>명</span><span>제출 완료 <b>${sdDone}</b> · 접수중 <b>${list.length - sdDone}</b></span>`;
   $$('#sRows tr[data-id]').forEach(tr => tr.onclick = () => openSd(tr.dataset.id));
   $$('#sRows tr[data-q]').forEach(tr => tr.onclick = () => { $('#sQ').value = tr.dataset.q; $('#sGroup').value = ''; renderSd(); });
 }
@@ -288,7 +323,7 @@ function render() {
   const ssmY = list.filter(r => r.ssm === '완료' || r.ssm === '예정').length;
   const byCat = {}; list.forEach(r => { const k = catLabelOf(r); byCat[k] = (byCat[k] || 0) + 1; });
   const doneN = list.filter(r => r.status === 'done').length;
-  $('#stat').innerHTML = `<span>총 <b>${list.length}</b>건</span><span>제출 완료 <b>${doneN}</b> · 확인 전 <b>${list.length - doneN}</b></span><span>SSM 보고 <b>${ssmY}</b>건</span>` +
+  $('#stat').innerHTML = `<span>총 <b>${list.length}</b>건</span><span>제출 완료 <b>${doneN}</b> · 접수중 <b>${list.length - doneN}</b></span><span>SSM 보고 <b>${ssmY}</b>건</span>` +
     Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span>${esc(k)} <b>${v}</b></span>`).join('');
   $$('#rows tr.row').forEach(tr => tr.onclick = () => openDetail(tr.dataset.id));
   $$('table.list th').forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.k === sortKey ? (sortDir > 0 ? ' ▲' : ' ▼') : ''));
