@@ -20,12 +20,12 @@
   <div class="gate-box">
     <img class="gate-logo" src="logo-navy.png" alt="PARATA AIR">
     <div class="brand">Cabin Crew Reporting</div>
-    <p class="lead" id="sLead">승무원 전용 페이지입니다.<br>이름·알파벳·사번·생년월일로 로그인해 주세요.</p>
+    <p class="lead hidden" id="sLead"></p>
     <div id="crewFields">
     <div class="who hidden" id="sWho"></div>
     <div id="sIdFields">
       <div class="f"><label class="f"><span>이름 · 동명이인 구분 알파벳</span></label>
-        <div class="name-pair"><input type="text" id="sName" autocomplete="name" placeholder="홍길동"><select id="sAlpha" aria-label="동명이인 구분 알파벳"></select></div>
+        <div class="name-pair"><input type="text" id="sName" autocomplete="name" placeholder="홍길동"><input type="text" id="sAlpha" class="alpha-in" maxlength="1" placeholder="알파벳" aria-label="동명이인 구분 알파벳" autocapitalize="characters" autocomplete="off"></div>
       </div>
       <label class="f"><span>사번</span><input type="text" id="sEmp" inputmode="numeric" placeholder="사번"></label>
     </div>
@@ -36,8 +36,7 @@
     <label class="f"><span id="sPwLabel">생년월일</span><input type="password" id="sPw" placeholder="생년월일 6자리 (예: 950307)" inputmode="numeric" maxlength="10" enterkeyhint="go"></label>
     <button class="btn-enter" id="sGo">Enter</button>
     <a class="mode-link" id="modeLink" href="#">관리자 로그인 ›</a>
-    <div class="note" id="sHint">접속 인증은 2시간 동안 유지됩니다.<br>이름·사번은 이 기기에만 저장되어 자동 입력됩니다.<br>작성 중인 보고서는 다시 로그인해도 그대로 남아 있습니다.</div>
-    <div class="ver">Ver.1.0</div>
+    <div class="note" id="sHint">접속 인증은 2시간 동안 유지됩니다.</div>
   </div>
 </div>
 
@@ -251,6 +250,13 @@
 <div class="lightbox" id="lightbox"><img alt=""></div>
 
 <style>.date-pick{cursor:pointer;min-height:44px}.date-pick::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.8;width:20px;height:20px}
+.alpha-in{width:84px!important;flex:0 0 84px;text-align:center;text-transform:uppercase}
+.std-tbl{width:100%;table-layout:auto;border-collapse:collapse;margin:6px 0 4px;font-size:12px;background:#fff}.std-tbl th,.std-tbl td{border:1px solid #d8dde8;padding:6px 7px;text-align:left;vertical-align:top}
+.std-tbl tr:first-child th{background:#1b2a5e;color:#fff;text-align:center;font-weight:600;white-space:nowrap;padding:6px 5px}.std-tbl.types tr+tr>th{background:#f1f4f9;color:#1b2a5e;width:64px;word-break:keep-all;text-align:center;vertical-align:middle}.std-tbl.types td:last-child{width:62px;word-break:keep-all}
+.std-tbl.kv th{background:#f1f4f9!important;color:#1b2a5e!important;width:72px;text-align:left!important}.std-tbl.kv td{text-align:left!important}
+.std-tbl td:last-child{text-align:center;vertical-align:middle}.std-tbl ul{margin:4px 0 0;padding-left:16px}.std-tbl li{margin:2px 0}.std-tip{color:#b45309}
+.std-title{display:flex;gap:6px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.std-title .btn{flex:0 0 auto}
+.g-type{border:1px solid #e3e7ef;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}.g-type-h{font-weight:700;font-size:13px;color:#1b2a5e;margin-bottom:4px}.g-type-h small{font-weight:500;color:#b45309}.g-type .rules{margin:6px 0 0}
 .g-sample{margin-top:10px}.g-sample summary{cursor:pointer;font-weight:600;font-size:13px;color:#1b2a5e}
 .sample-tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}.sample-tbl th,.sample-tbl td{border:1px solid #d8dde8;padding:5px 7px;text-align:left;vertical-align:top}
 .sample-tbl th{background:#f1f4f9;white-space:nowrap;width:1%}
@@ -283,11 +289,26 @@
     '부득이하게 시간 내 보고가 어려운 경우 <b>전자메일(안전공용계정) 등으로 선 보고</b>'
   ]);
   SSM_RULES[1] = '항공기 사고/준사고: 비행 종료 후 <b>즉시</b> · 의무보고 대상 안전장애: <b>24시간 이내</b> · 시간을 초과하지 않도록 하며, 부득이한 경우 전자메일(안전공용계정) 등으로 우선 보고';
+  if (GUIDE['Service|LOB'] && GUIDE['Service|LOB'].types) GUIDE['Service|LOB'].types = GUIDE['Service|LOB'].types.filter(t => t.id !== 'Loss');   // LOB Loss 삭제
   const dly = ((GUIDE.Safety || {}).types || []).find(t => t.id === 'DLY');
   if (dly) dly.items = ['Touch Down이 STA+30분 초과된 경우 작성', '지연 사유 및 절차 이행 내용', '해당 편수 특이사항 발생 여부'];
 })();
 // 날짜 칸을 누르면 달력이 바로 열리도록
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('input.date-pick'); if (el && el.showPicker) { try { el.showPicker(); } catch (_) {} } });
+// 작성 기준 (작성 방법 3. Cabin Report 작성 종류) — 카테고리별로 해당 부분만 표시
+const STD_SECTION = { 'Safety': '3-1. [SAFETY]', 'Service|LOB': '3-2. [SERVICE_L.O.B]', 'Service|DFS': '3-3. [SERVICE_DFS]', 'Service|MEAL': '3-4. [SERVICE_MEAL]', 'Service|B/C': '3. [SERVICE_MEAL] B/C Meal', 'Service|ETC': '3. [SERVICE_ETC]', 'VOC': '3-5. [VOC]', 'ETC': '3. [ETC]' };
+const STD_ROW = {
+  'Safety': ['Irregular 발생 (비상·비정상 상황 등)\n※ SSM 보고 대상 : SSM 작성 여부 기재', '객실사무장', '객실승무팀(공용)', '품질팀(공용)', '–'],
+  'Service|LOB': ['L.O.B 운영 특이사항 및 제안', '담당승무원', '객실승무팀(공용)', '서비스표준(공용)\n케이터링(공용)', '객실사무장 보고 여부 CHK'],
+  'Service|DFS': ['DFS 기내 면세 운영 특이사항 및 제안', '담당승무원', '객실승무팀(공용)', '서비스표준(공용)\n케이터링(공용)', '객실사무장 보고 여부 CHK'],
+  'Service|MEAL': ['MEAL(Crew Meal, 사전 주문 기내식, B/C Meal) 운영 특이사항 및 제안', '담당승무원', '객실승무팀(공용)', '서비스표준(공용)\n케이터링(공용)', '객실사무장 보고 여부 CHK'],
+  'Service|B/C': ['B/C Meal 운영 특이사항 및 제안 (MEAL 기준 참고)', '담당승무원', '객실승무팀(공용)', '서비스표준(공용)\n케이터링(공용)', '객실사무장 보고 여부 CHK'],
+  'Service|ETC': ['기물 및 SVC 관련 특이사항 등', '담당승무원', '객실승무팀(공용)', '서비스표준(공용)\n케이터링(공용)', '객실사무장 보고 여부 CHK'],
+  'VOC': ['불만 예상 / 경위 보고', '객실승무원', '객실승무팀(공용)', '–', '객실사무장 보고 여부 CHK'],
+  'ETC': ['비행 업무 관련 제안 및 특이사항', '객실승무원', '객실승무팀(공용)', '–', '–']
+};
+const stdKey = (c, sb) => STD_ROW[c + '|' + sb] ? c + '|' + sb : c;
+const nl = t => esc(t).replace(/\n/g, '<br>');
 // 작성 예시 (작성 방법 4p)
 const REPORT_SAMPLE = {
   date: '2026.03.01', reporter: '김크루', category: '[Safety]', ssm: '예정', title: '양양국제공항 악기상으로 인한 도착 지연 건',
@@ -359,7 +380,7 @@ function applyMode() {
   const admin = isAdminMode();
   $('#crewFields').classList.toggle('hidden', admin);
   $('#adminFields').classList.toggle('hidden', !admin);
-  $('#sLead').innerHTML = admin ? '관리자 전용 로그인입니다.<br>부서를 선택하고 비밀번호를 입력해 주세요.' : '승무원 전용 페이지입니다.<br>이름·알파벳·사번·생년월일로 로그인해 주세요.';
+  $('#sLead').innerHTML = admin ? '관리자 전용 로그인입니다.<br>부서를 선택하고 비밀번호를 입력해 주세요.' : ''; $('#sLead').classList.toggle('hidden', !admin);
   $('#sPw').placeholder = admin ? '관리자 비밀번호' : '생년월일 6자리 (예: 950307)';
   $('#sPwLabel').textContent = admin ? '비밀번호' : '생년월일';
   $('#sPw').inputMode = admin ? 'text' : 'numeric'; $('#sPw').maxLength = admin ? 40 : 10;
@@ -369,7 +390,7 @@ function applyMode() {
   $('#sPw').value = ''; $('#sPw').focus();
 }
 $('#aTeam').innerHTML = ADMIN_TEAMS().map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
-$('#sAlpha').innerHTML = alphaOptions('');
+$('#sAlpha').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 1); });
 // 이름 칸에 '김크루A'처럼 붙여 쓰면 알파벳 칸으로 옮김
 $('#sName').addEventListener('blur', () => { const n = splitName($('#sName').value); if (n.alpha) { $('#sName').value = n.base; $('#sAlpha').value = n.alpha; } });
 // 이름 칸에 '김민지A'처럼 알파벳을 붙여 쓰면 알파벳 칸으로 옮김
@@ -396,7 +417,7 @@ async function adminLogin() {
 $('#sGo').onclick = async () => {
   if (isAdminMode()) return adminLogin();
   const idVisible = !$('#sIdFields').classList.contains('hidden');
-  const nm = splitName($('#sName').value), alpha = $('#sAlpha').value || nm.alpha;
+  const nm = splitName($('#sName').value), alpha = ($('#sAlpha').value || nm.alpha).toUpperCase();
   let name = idVisible ? (nm.base ? nm.base + alpha : '') : profile.name;
   let empNo = idVisible ? $('#sEmp').value.trim() : profile.empNo;
   const pw = $('#sPw').value.replace(/\D/g, '');
@@ -526,7 +547,7 @@ function showPicker() {
 $('#catChange').onclick = showPicker;
 
 /* 카테고리별 작성 방법: 구분 선택 · 제목 양식 · 작성 항목 · 필수 증빙 */
-function curType() { const g = guideOf(cat.category, cat.sub); return (g.types || []).find(t => t.id === cat.type); }
+function curType() { return null; }   // 구분(DLY·Loss 등) 선택 없음
 function renderGuide() {
   const g = guideOf(cat.category, cat.sub), t = curType();
   if (!cat.category) { $('#guideBox').innerHTML = ''; return; }
@@ -536,16 +557,23 @@ function renderGuide() {
   const ev = t && t.evidence;
   $('#guideBox').innerHTML = `
     <h3>작성 방법 <span class="hint" style="margin:0;font-weight:400">· ${esc(catLabelOf({ category: cat.category, subCategory: cat.sub }))} · 작성 주체: ${esc(g.who || '')}</span></h3>
-    ${g.note ? `<p class="g-note">${esc(g.note)}</p>` : ''}
+    ${g.note && !STD_ROW[stdKey(cat.category, cat.sub)] ? `<p class="g-note">${esc(g.note)}</p>` : ''}
     ${g.subDesc && g.subDesc[cat.sub] ? `<p class="g-note">${esc(g.subDesc[cat.sub])}</p>` : ''}
-    ${g.types ? `<div class="g-label">구분 <i>*</i></div><div class="type-chips">${g.types.map(x => `<button type="button" class="type-chip${x.id === cat.type ? ' on' : ''}" data-type="${esc(x.id)}">${esc(x.id)}${x.evidence ? '<small>증빙 필수</small>' : ''}</button>`).join('')}</div>` : ''}
+    ${(() => { const k = stdKey(cat.category, cat.sub), row = STD_ROW[k]; return row ? `<div class="g-label">작성 기준 · ${esc(STD_SECTION[k] || '')}</div>
+      <table class="std-tbl kv">${['보고 종류', '작성 주체', '수신', '참조', '기타'].map((h, j) => `<tr><th>${h}</th><td>${nl(row[j])}</td></tr>`).join('')}</table>` : ''; })()}
+    ${g.types ? `<table class="std-tbl types"><tr><th>구분</th><th>작성 방법</th><th>필수<br>증빙 자료</th></tr>${g.types.map((x, i) => `<tr><th>${esc(x.id)}</th><td>
+      <div class="std-title"><b>제목 : ${esc(x.title)}</b><button type="button" class="btn small use-t" data-i="${i}">제목에 넣기</button></div>
+      <ul>${x.items.map(y => `<li>${esc(y)}</li>`).join('')}</ul>${(x.tips || []).length ? `<ul class="std-tip">${x.tips.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : ''}</td><td>${x.evidence ? esc(x.evidence) : '–'}</td></tr>`).join('')}</table>` : ''}
     ${titleTpl ? `<div class="g-label">제목 양식</div><div class="g-title"><code>${esc(titleTpl)}</code><button type="button" class="btn small" id="useTitle">제목에 넣기</button></div>` : ''}
-    ${items ? `<div class="g-label">작성 항목</div><ul class="rules">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : (g.types && !t ? '<p class="hint">구분을 선택하면 제목 양식과 작성 항목이 표시됩니다.</p>' : '')}
+    ${items ? `<div class="g-label">작성 항목</div><ul class="rules">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${ev ? `<div class="g-evidence">필수 증빙 자료: <b>${esc(ev)}</b> — 사진을 1장 이상 첨부해야 제출할 수 있습니다</div>` : ''}
     ${tips.length ? `<ul class="rules tips">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${titleTpl ? '<p class="hint" style="margin:6px 0 0">제목에는 날짜·편명을 쓰지 않습니다 (날짜·편명은 아래 칸에 따로 입력).</p>' : ''}
-    ${sampleHtml()}`;
-  $$('#guideBox .type-chip').forEach(b => b.onclick = () => { cat.type = b.dataset.type; renderGuide(); queueSave(); });
+    ${titleTpl || g.types ? '<p class="hint" style="margin:6px 0 0">제목에는 날짜·편명을 쓰지 않습니다 (날짜·편명은 아래 칸에 따로 입력).</p>' : ''}`;
+  $$('#guideBox .use-t').forEach(b => b.onclick = () => {
+    const tpl = g.types[+b.dataset.i].title;
+    if ($('#title').value.trim() && !confirm('지금 입력한 제목을 제목 양식으로 바꿀까요?')) return;
+    $('#title').value = tpl; $('#title').focus(); const i = tpl.indexOf('___'); if (i >= 0) $('#title').setSelectionRange(i, i + 3); queueSave();
+  });
   if ($('#useTitle')) $('#useTitle').onclick = () => {
     if ($('#title').value.trim() && !confirm('지금 입력한 제목을 제목 양식으로 바꿀까요?')) return;
     $('#title').value = titleTpl; $('#title').focus(); const i = titleTpl.indexOf('___'); if (i >= 0) $('#title').setSelectionRange(i, i + 3); queueSave();
@@ -586,7 +614,7 @@ function collect() {
     clientId: draftId,
     date: $('#date').value,
     reporter: profile.name, empNo: profile.empNo,
-    category: cat.category, subCategory: cat.sub, reportType: cat.type || '',
+    category: cat.category, subCategory: cat.sub, reportType: '',
     nature: cat.category === 'ETC' ? (cat.sub === '제안' ? '제안' : '특이사항') : ((($('input[name=nature]:checked') || {}).value) || '특이사항'),
     purserReport: routeOf({ category: cat.category }).cc.includes('PURSER') ? (($('input[name=purRep]:checked') || {}).value || '') : '',
     ssm: cat.category === 'Safety' ? (($('input[name=ssm]:checked') || {}).value || '') : '',
@@ -724,7 +752,6 @@ function validate(r) {
   if (r.category === 'Safety' && !r.ssm) { $('#ssm').classList.add('invalid'); first = first || $('#ssm'); }
   if (!r.category || (catDef(r.category).subs && !r.subCategory)) { showPicker(); toast('카테고리를 선택해 주세요', 'err'); return false; }
   const g = guideOf(r.category, r.subCategory), t = curType();
-  if (g.types && !t) { $('#guideBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); toast('작성 방법에서 구분을 선택해 주세요', 'err'); return false; }
   if (routeOf(r).cc.includes('PURSER') && !r.purserReport) {
     $('#purRep').classList.add('invalid'); $('#purRep').scrollIntoView({ behavior: 'smooth', block: 'center' });
     toast('객실사무장 보고 완료 / 미완료를 선택해 주세요', 'err'); return false;
