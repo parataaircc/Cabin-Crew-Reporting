@@ -1328,7 +1328,7 @@ async function calSuggest(force) {
     const r = await api('calFlights', { ...calWho(), date: day });
     if (my !== calReq) return;
     if (r.linked === false) { profile.cal = false; saveProfile(); return calSuggest(); }
-    const fl = r.flights || [];
+    const fl = uniqFl(r.flights);
     if (!fl.length) return show(`<div class="cal-box"><div class="cal-hd"><span>📅 ${esc(day)} 캘린더에 비행 일정이 없습니다</span><button type="button" class="cal-link" id="calRe">다시 불러오기</button></div></div>`), ($('#calRe').onclick = () => calSuggest(true));
     const empty = !$('#fltNo').value.trim() && !$('#dep').value.trim() && !$('#arr').value.trim();
     const opts = fl.length > 1 ? [combineFlights(fl)] : fl;   // 연속 비행은 하나로만
@@ -1549,7 +1549,9 @@ const annivOf = k => {
 let calMon = ymd(new Date()).slice(0, 7);
 const calKey = () => 'cr_calm2_' + (profile && profile.empNo);
 function calCache() { try { return JSON.parse(localStorage.getItem(calKey()) || '{}'); } catch (e) { return {}; } }
-function monthFlights(m) { const c = calCache()[m]; return profile && profile.cal && c ? c.flights : []; }
+// 같은 날 같은 편은 한 번만
+function uniqFl(list) { const seen = {}; return (list || []).filter(f => { const k = [f.date, String(f.fltNo).replace(/^0+/, ''), f.dep, f.arr].join('|'); if (seen[k]) return false; seen[k] = 1; return true; }); }
+function monthFlights(m) { const c = calCache()[m]; return profile && profile.cal && c ? uniqFl(c.flights) : []; }
 function renderCal() {
   const [Y, M] = calMon.split('-').map(Number), first = new Date(Y, M - 1, 1), days = new Date(Y, M, 0).getDate(), today = ymd(new Date());
   const fl = monthFlights(calMon), byDay = {};
@@ -1567,7 +1569,7 @@ function renderCal() {
   $$('#calGrid [data-memo]').forEach(b => b.onclick = () => { const a = annivOf(b.dataset.memo); toast(`${a[0]} ${a[1]}`); });
   // 오늘 날짜 + 오늘 비행
   const t = new Date(), tf = (calCache()[today.slice(0, 7)] || {}).flights || [];
-  const todays = profile && profile.cal ? tf.filter(f => f.date === today || f.arrDate === today) : [];
+  const todays = profile && profile.cal ? uniqFl(tf.filter(f => f.date === today || f.arrDate === today)) : [];
   const ta = annivOf(today);
   $('.h-hi').textContent = ta ? `${ta[2] || '오늘은 ' + ta[1] + '!'} ${ta[0]}` : '오늘도 안전 비행!';
   $('#hToday').textContent = `${t.getMonth() + 1}월 ${t.getDate()}일 (${WD[t.getDay()]})`;
