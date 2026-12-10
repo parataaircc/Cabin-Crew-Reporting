@@ -99,7 +99,7 @@
   <div class="drawer-top">
     <button class="btn small" id="dClose">← 닫기</button>
     <div class="grow" id="dTitle"></div>
-    <button class="btn small accent" id="dPrint" title="보고자·승무원 이름은 비공개로 인쇄됩니다">인쇄 / PDF (이름 비공개)</button>
+    <button class="btn small accent" id="dPrint" title="보고자·승무원 이름과 관리자 코멘트는 비공개로 인쇄됩니다">인쇄 / PDF (이름·코멘트 비공개)</button>
   </div>
   <div class="drawer-body"><div id="printArea"></div><div id="adminBox" class="admin-box no-print"></div></div>
 </aside>
@@ -281,7 +281,7 @@ function render() {
     <tr class="row" data-id="${esc(r.id)}">
       <td>${esc(r.date)}</td><td><b>${esc(r.fltNo)}</b></td><td>${esc(r.sector)}</td><td>${esc(r.hlNo)}</td>
       <td>${esc(catLabelOf(r))}</td><td>${esc(r.title)}</td><td>${esc(r.reporter)}</td>
-      <td class="${r.ssm === '완료' || r.ssm === '예정' ? 'ssm-y' : ''}">${esc(r.ssm)}</td><td>${r.photoCount ? '📷 ' + r.photoCount : '-'}</td>
+      <td class="${r.ssm === '예정' ? 'ssm-y' : ''}">${esc(r.ssm)}</td><td>${r.photoCount ? '📷 ' + r.photoCount : '-'}</td>
       <td>${stPill(r.status)}${(r.comments || []).length ? ` <span class="hint">💬${r.comments.length}</span>` : ''}</td>
     </tr>`).join('');
   $('#noRows').classList.toggle('hidden', list.length > 0);
@@ -386,17 +386,19 @@ const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#dBg').cla
 $('#dClose').onclick = closeDrawer; $('#dBg').onclick = closeDrawer;
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); closeDrawer(); } });
 $('#lightbox').onclick = () => $('#lightbox').classList.remove('open');
-// 타부서 송부용 PDF: 보고자·승무원(Flight Crew) 이름을 모두 비공개로 바꿔서 인쇄, 인쇄 후 화면은 원래대로
+// 타부서 송부용 PDF: 보고자·승무원(Flight Crew) 이름, 관리자 코멘트·수정 요청을 비공개로 바꿔서 인쇄, 인쇄 후 화면은 원래대로
 function hideNamesForPrint() {
   const saved = [];
   $$('table.form-table th', $('#printArea')).forEach(th => {
     const key = th.textContent.replace(/\s+/g, '');
-    if (key !== '보고자' && key !== 'FlightCrew') return;
+    if (key !== '보고자' && key !== 'FlightCrew' && key !== '관리자코멘트') return;
     const td = th.nextElementSibling; if (!td) return;
     saved.push([td, td.innerHTML]);
-    td.innerHTML = key === '보고자' ? '비공개' : '<div><b>Cockpit</b> 비공개</div><div><b>Cabin</b> 비공개</div>';
+    td.innerHTML = key === 'FlightCrew' ? '<div><b>Cockpit</b> 비공개</div><div><b>Cabin</b> 비공개</div>' : '비공개';
   });
-  return () => saved.forEach(([td, h]) => { td.innerHTML = h; });
+  // 처리 상태 표시(접수중·수정 요청·제출 완료)도 PDF에서는 숨김
+  const pills = $$('.sheet-head .pill', $('#printArea')); pills.forEach(el => { el.dataset.disp = el.style.display; el.style.display = 'none'; });
+  return () => { saved.forEach(([td, h]) => { td.innerHTML = h; }); pills.forEach(el => { el.style.display = el.dataset.disp || ''; }); };
 }
 $('#dPrint').onclick = () => {
   if ($$('.ph-load', $('#printArea')).length) return toast('사진을 모두 불러온 뒤 인쇄해 주세요');
