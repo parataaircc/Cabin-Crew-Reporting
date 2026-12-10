@@ -135,7 +135,7 @@ const lbFix = (h, r) => h.replace(/<th>STD-STA<\/th><td>[\s\S]*?<\/td><th>ATD-AT
     if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
     return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
       .replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
-      .replace('<th>Duty + Cockpit<br>/ Cabin Crew</th>', '<th>Flight Crew</th>').replace('<th>STD-STA</th>', '<th>STD-STA<br><small>(출발지-도착지)</small></th>').replace('<th>ATD-ATA</th>', '<th>ATD-ATA<br><small>(출발지-도착지)</small></th>');
+      .replace('<th>Duty + Cockpit<br>/ Cabin Crew</th>', '<th>Flight Crew</th>');
   }; })();
 // ETC 세부 구분(ETC / 제안) — 이전 버전 common.js를 쓰고 있어도 적용되도록
 (() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e) { e.subs = ['기타', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
