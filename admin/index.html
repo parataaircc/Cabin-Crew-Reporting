@@ -16,14 +16,14 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
-<title>PARATA AIR | Cabin Crew Reporting Admin</title>
+<title>PARATA AIR | WE Reports Admin</title>
 </head>
 <body class="wide">
 
 <div id="login" class="gate">
   <div class="gate-box">
     <img class="gate-logo" src="logo-navy.png" alt="PARATA AIR">
-    <div class="brand">Cabin Crew Reporting</div>
+    <div class="brand">WE Reports</div>
     <p class="lead">관계 부서 전용 조회 페이지입니다.<br>부서를 선택하고 비밀번호를 입력해 주세요.</p>
     <label class="f"><span>부서</span><select id="lTeam"></select></label>
     <label class="f"><span>비밀번호</span><input type="password" id="lPw" placeholder="부서 비밀번호"></label>
@@ -37,14 +37,14 @@
 <div id="app" class="hidden">
   <header class="topbar">
     <img class="tb-logo" src="symbol-white.png" alt="">
-    <h1>Cabin Crew Reporting <small id="teamLabel"></small></h1>
+    <h1>WE Reports <small id="teamLabel"></small></h1>
     <span class="chip demo hidden" id="demoChip">데모</span>
     <button class="icon-btn" id="pwBtn">비밀번호 변경</button>
     <button class="icon-btn" id="logout">로그아웃</button>
   </header>
   <nav class="tabs hidden" id="viewTabs">
     <button data-view="report" class="on">Cabin Report</button>
-    <button data-view="selfdev">자기계발</button>
+    <button data-view="selfdev">자기개발</button>
   </nav>
   <main id="view-report">
     <section class="card">
@@ -118,7 +118,7 @@ const needPurser = c => PURSER_CATS.includes(c);
 Object.values(CONFIG.ROUTING).forEach(rt => { rt.cc = rt.cc.filter(t => t !== 'PURSER'); });
 // 처리 상태 표시: 접수중 / 수정 요청 / 제출 완료 (common.js의 statusPill 대신 사용)
 const stPill = s => s === 'done' ? '<span class="pill done">제출 완료</span>' : s === 'revise' ? '<span class="pill revise">수정 요청</span>' : '<span class="pill wait">접수중</span>';
-// 객실지원파트 (자기계발 참조·조회 전용) — common.js 수정 없이 추가
+// 객실지원파트 (자기개발 참조·조회 전용) — common.js 수정 없이 추가
 (() => { if (!CONFIG.TEAMS.some(t => t.id === 'SUPPORT')) CONFIG.TEAMS.splice(CONFIG.TEAMS.length - 1, 0, { id: 'SUPPORT', name: '객실지원파트' });
   if (!CONFIG.SELFDEV_TEAMS.includes('SUPPORT')) CONFIG.SELFDEV_TEAMS.push('SUPPORT'); })();
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
@@ -190,7 +190,7 @@ $('#lGo').onclick = async () => {
   $('#lGo').disabled = false;
 };
 $('#lPw').addEventListener('keydown', e => e.key === 'Enter' && $('#lGo').click());
-// 비밀번호 변경 — 로그인한 부서의 비밀번호만 바꿈 (객실승무팀은 자기계발 조회 비밀번호도 함께)
+// 비밀번호 변경 — 로그인한 부서의 비밀번호만 바꿈 (객실승무팀은 자기개발 조회 비밀번호도 함께)
 $('#pwBtn').onclick = () => {
   const box = document.createElement('div');
   box.className = 'pw-modal';
@@ -214,7 +214,7 @@ $('#pwBtn').onclick = () => {
       let note = '';
       if (canSelfDev() && CONFIG.SELFDEV_API_URL) {
         try { await api('changePw', { team: auth.team, password: oldPw, newPassword: np }, 'sd'); }
-        catch (e) { note = ' (자기계발 조회 비밀번호는 바뀌지 않았습니다: ' + e.message + ')'; }
+        catch (e) { note = ' (자기개발 조회 비밀번호는 바뀌지 않았습니다: ' + e.message + ')'; }
       }
       auth.password = np; auth.at = Date.now(); sessionStorage.setItem('cr_admin', JSON.stringify(auth));
       box.remove(); toast('비밀번호를 변경했습니다' + note, note ? 'err' : 'ok');
@@ -224,7 +224,7 @@ $('#pwBtn').onclick = () => {
 // 로그아웃하면 승무원 로그인 화면(사이트 첫 화면)으로 이동
 $('#logout').onclick = () => { sessionStorage.removeItem('cr_admin'); location.href = (CONFIG.CREW_URL || '../') + '?logout=admin'; };
 
-/* ---------- 자기계발 조회 (객실승무팀 · 전체) ---------- */
+/* ---------- 자기개발 조회 (객실승무팀 · 전체) ---------- */
 let selfdev = [], sdLoaded = false;
 const canSelfDev = () => CONFIG.SELFDEV_TEAMS.includes(auth.team);
 $$('#viewTabs button').forEach(b => b.onclick = () => {
@@ -273,15 +273,15 @@ $('#sQuarter').addEventListener('change', () => { syncXlsxBtn(); loadSd(); });
 $('#sReload').onclick = loadSd;
 function openSd(id) {
   const r = selfdev.find(x => x.id === id);
-  $('#dTitle').textContent = `자기계발 · ${r.name}`;
-  $('#printArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기계발 증빙</h2></div>${stPill(r.status)}</div>
+  $('#dTitle').textContent = `자기개발 · ${r.name}`;
+  $('#printArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기개발 증빙</h2></div>${stPill(r.status)}</div>
     <table class="form-table"><tr><th>이름</th><td>${esc(r.name)}</td><th>사번</th><td>${esc(r.empNo)}</td></tr>
     <tr><th>제출일</th><td colspan="3">${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 사진 추가 ' + fmtDate(r.updatedAt) : ''}</td></tr>
     <tr><th>증빙 사진</th><td colspan="3"><div class="sheet-photos" data-photos></div></td></tr></table></div>`;
   const done = r.status === 'done';
   $('#dPrint').textContent = '인쇄 / PDF';
   if (auth.team !== 'CABIN') {
-    $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${stPill(r.status)}</h3><p class="hint" style="margin:0">${esc(teamName(auth.team))}은(는) 자기계발 <b>참조</b> 부서로 <b>조회와 PDF 저장</b>만 할 수 있습니다. 제출 완료 처리는 객실승무팀에서 합니다.</p></section>`;
+    $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${stPill(r.status)}</h3><p class="hint" style="margin:0">${esc(teamName(auth.team))}은(는) 자기개발 <b>참조</b> 부서로 <b>조회와 PDF 저장</b>만 할 수 있습니다. 제출 완료 처리는 객실승무팀에서 합니다.</p></section>`;
     openDrawer(); loadPhotos(r, 'selfdev'); return;
   }
   $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${stPill(r.status)}</h3>
@@ -302,8 +302,8 @@ async function start() {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#teamLabel').textContent = teamName(auth.team) + (isReceiverTeam() ? ' · 수신' : ' · 참조 (조회만)');
   buildCatFilter(); syncXlsxBtn();
-  if (!visibleCats().length && canSelfDev()) {   // 객실지원파트: 자기계발만 조회
-    $('#teamLabel').textContent = teamName(auth.team) + ' · 자기계발 참조 (조회만)';
+  if (!visibleCats().length && canSelfDev()) {   // 객실지원파트: 자기개발만 조회
+    $('#teamLabel').textContent = teamName(auth.team) + ' · 자기개발 참조 (조회만)';
     $('#viewTabs').classList.remove('hidden'); $('#viewTabs [data-view="report"]').classList.add('hidden');
     $('#viewTabs [data-view="selfdev"]').click(); return;
   }
@@ -540,7 +540,7 @@ function sdWorkbook(items) {
     aoa.push([]);
   });
   if (!aoa.length) aoa.push(cols, ['(제출 내역 없음)']);
-  XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, [10, 10, 11, 7, 30, 10], merges), '자기계발');
+  XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, [10, 10, 11, 7, 30, 10], merges), '자기개발');
   return wb;
 }
 function saveXlsx(wb, name) {
@@ -555,7 +555,7 @@ $('#csv').onclick = () => {
 $('#sCsv').onclick = () => {
   if (!window.XLSX) return toast('엑셀 기능을 불러오는 중입니다. 잠시 후 다시 눌러 주세요', 'err');
   const q = quarterOf('sQuarter');
-  saveXlsx(sdWorkbook(selfdev), `자기계발_${q.key.replace('-Q', '_')}${({ month: '월', quarter: '분기', year: '년' })[q.kind]}.xlsx`);
+  saveXlsx(sdWorkbook(selfdev), `자기개발_${q.key.replace('-Q', '_')}${({ month: '월', quarter: '분기', year: '년' })[q.kind]}.xlsx`);
 };
 
 if (auth) start();
