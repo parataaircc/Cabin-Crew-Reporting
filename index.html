@@ -432,6 +432,9 @@ const needPurser = c => PURSER_CATS.includes(c);
 Object.values(CONFIG.ROUTING).forEach(rt => { rt.cc = rt.cc.filter(t => t !== 'PURSER'); });
 // 처리 상태 표시: 접수중 / 수정 요청 / 제출 완료 (common.js의 statusPill 대신 사용)
 const stPill = s => s === 'done' ? '<span class="pill done">제출 완료</span>' : s === 'revise' ? '<span class="pill revise">수정 요청</span>' : '<span class="pill wait">접수중</span>';
+// 객실지원파트 (자기계발 참조·조회 전용) — common.js 수정 없이 추가
+(() => { if (!CONFIG.TEAMS.some(t => t.id === 'SUPPORT')) CONFIG.TEAMS.splice(CONFIG.TEAMS.length - 1, 0, { id: 'SUPPORT', name: '객실지원파트' });
+  if (!CONFIG.SELFDEV_TEAMS.includes('SUPPORT')) CONFIG.SELFDEV_TEAMS.push('SUPPORT'); })();
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
 (() => { const base = renderReportSheet;
   renderReportSheet = function (r, opt) {
