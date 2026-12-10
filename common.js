@@ -4,8 +4,8 @@
 
 const CONFIG = {
   // ▼ Apps Script 웹앱 URL 2개 — 비워두면 '데모 모드'(이 기기에만 저장)로 동작합니다.
-  API_URL: 'https://script.google.com/macros/s/AKfycbwHHhk_idFq3PRZflg2ztaeP7f_KKHNI10nG_FIw4q1-v4knt-_VUrDXnBfWfvxFOjWjw/exec',          // Cabin Report용 (apps-script/cabin-report)
-  SELFDEV_API_URL: 'https://script.google.com/macros/s/AKfycbxLqYkJIUZGKRkwanojXK40LkRTXuM6vRMJ4s449QUHTeCfpwCNaoFcHfS9t55BzcvyWw/exec',  // 자기계발용 (apps-script/self-dev)
+  API_URL: 'https://script.google.com/macros/s/AKfycbyDFr9IqRA1xS5xjym29Ud-CPCChZM7sISb-lziMPMKQ_Ed0GElFPiV8RuC8iZboiJk/exec',          // Cabin Report용 (apps-script/cabin-report)
+  SELFDEV_API_URL: 'https://script.google.com/macros/s/AKfycbzz-ZPYIMEe4zyc6RAcijDGKQi2GM82k7v6FFV52rSQ3GHc_bIAeCHwCa8hkpDnh1DhDA/exec',  // 자기계발용 (apps-script/self-dev)
 
   // ▼ 관리자 화면 위치 — 같은 저장소의 admin 폴더 (바꿀 필요 없음)
   ADMIN_URL: 'admin/',
