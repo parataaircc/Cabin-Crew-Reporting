@@ -251,6 +251,7 @@
 
 <style>.date-pick{cursor:pointer;min-height:44px}.date-pick::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.8;width:20px;height:20px}
 .alpha-in{width:84px!important;flex:0 0 84px;text-align:center;text-transform:uppercase}
+.g-notice{margin:8px 0 4px;padding:8px 10px;border-radius:8px;background:#fff4e5;border:1px solid #f5c37a;color:#9a3412;font-weight:600;font-size:13px}
 .std-tbl{width:100%;table-layout:auto;border-collapse:collapse;margin:6px 0 4px;font-size:12px;background:#fff}.std-tbl th,.std-tbl td{border:1px solid #d8dde8;padding:6px 7px;text-align:left;vertical-align:top}
 .std-tbl tr:first-child th{background:#1b2a5e;color:#fff;text-align:center;font-weight:600;white-space:nowrap;padding:6px 5px}.std-tbl.types tr+tr>th{background:#f1f4f9;color:#1b2a5e;width:64px;word-break:keep-all;text-align:center;vertical-align:middle}.std-tbl.types td:last-child{width:62px;word-break:keep-all}
 .std-tbl.kv th{background:#f1f4f9!important;color:#1b2a5e!important;width:72px;text-align:left!important}.std-tbl.kv td{text-align:left!important}
@@ -290,6 +291,7 @@
   ]);
   SSM_RULES[1] = '항공기 사고/준사고: 비행 종료 후 <b>즉시</b> · 의무보고 대상 안전장애: <b>24시간 이내</b> · 시간을 초과하지 않도록 하며, 부득이한 경우 전자메일(안전공용계정) 등으로 우선 보고';
   if (GUIDE['Service|LOB'] && GUIDE['Service|LOB'].types) GUIDE['Service|LOB'].types = GUIDE['Service|LOB'].types.filter(t => t.id !== 'Loss');   // LOB Loss 삭제
+  if (GUIDE['Service|LOB']) GUIDE['Service|LOB'].notice = 'LOSS 관련 Report의 경우에는 WE STANDARD로 보고하시기 바랍니다.';
   const dly = ((GUIDE.Safety || {}).types || []).find(t => t.id === 'DLY');
   if (dly) dly.items = ['Touch Down이 STA+30분 초과된 경우 작성', '지연 사유 및 절차 이행 내용', '해당 편수 특이사항 발생 여부'];
 })();
@@ -561,6 +563,7 @@ function renderGuide() {
     ${g.subDesc && g.subDesc[cat.sub] ? `<p class="g-note">${esc(g.subDesc[cat.sub])}</p>` : ''}
     ${(() => { const k = stdKey(cat.category, cat.sub), row = STD_ROW[k]; return row ? `<div class="g-label">작성 기준 · ${esc(STD_SECTION[k] || '')}</div>
       <table class="std-tbl kv">${['보고 종류', '작성 주체', '수신', '참조', '기타'].map((h, j) => `<tr><th>${h}</th><td>${nl(row[j])}</td></tr>`).join('')}</table>` : ''; })()}
+    ${g.notice ? `<p class="g-notice">※ ${esc(g.notice)}</p>` : ''}
     ${g.types ? `<table class="std-tbl types"><tr><th>구분</th><th>작성 방법</th><th>필수<br>증빙 자료</th></tr>${g.types.map((x, i) => `<tr><th>${esc(x.id)}</th><td>
       <div class="std-title"><b>제목 : ${esc(x.title)}</b><button type="button" class="btn small use-t" data-i="${i}">제목에 넣기</button></div>
       <ul>${x.items.map(y => `<li>${esc(y)}</li>`).join('')}</ul>${(x.tips || []).length ? `<ul class="std-tip">${x.tips.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : ''}</td><td>${x.evidence ? esc(x.evidence) : '–'}</td></tr>`).join('')}</table>` : ''}
