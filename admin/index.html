@@ -100,7 +100,7 @@
 <div class="lightbox" id="lightbox"><img alt=""></div>
 
 <script src="common.js"></script>
-<script src="xlsx.full.min.js" defer></script>
+<script src="xlsx-style.min.js" defer></script>
 <script>
 // 객실사무장은 참조자가 아님 (작성 안내: 기타 '객실사무장 보고 여부 CHK') — Service · VOC만 보고 여부 선택
 const PURSER_CATS = ['Service', 'VOC'];
@@ -141,7 +141,7 @@ let reports = [];
 let sortKey = 'date', sortDir = -1;
 const photoCache = {};
 
-$('#lTeam').innerHTML = ADMIN_TEAMS().map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('') ;
+$('#lTeam').innerHTML = '<option value="" disabled selected>부서를 선택하세요</option>' + ADMIN_TEAMS().slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('') ;
 const visibleCats = () => CONFIG.CATEGORIES.filter(c => { const rt = routeOf({ category: c.id }); return !auth || rt.to.includes(auth.team) || rt.cc.includes(auth.team); });
 const buildCatFilter = () => $('#fCat').innerHTML = '<option value="">전체</option>' + visibleCats().map(c =>
   `<option value="${esc(c.id)}">${esc(c.id)}</option>` + (c.subs || []).map(sb => `<option value="${esc(c.id + '|' + sb)}">　${esc(c.id)} · ${esc(sb)}</option>`).join('')).join('');
@@ -150,6 +150,7 @@ if (DEMO) $('#lHint').innerHTML += '<br><b>데모 모드</b> — 비밀번호를
 
 $('#lGo').onclick = async () => {
   const team = $('#lTeam').value, password = $('#lPw').value;
+  if (!team) return toast('부서를 선택해 주세요', 'err');
   $('#lGo').disabled = true;
   try {
     await api('adminLogin', { team, password });
@@ -385,6 +386,16 @@ function sheetFrom(aoa, widths, merges) {
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   ws['!cols'] = widths.map(w => ({ wch: w }));
   if (merges.length) ws['!merges'] = merges;
+  // '상태'가 제출 완료가 아닌 칸은 빨간 굵은 글씨
+  let col = -1;
+  aoa.forEach((row, i) => {
+    if (!row || !row.length) return;
+    const h = row.indexOf('상태');
+    if (h >= 0 && row.includes('제출일')) { col = h; return; }   // 표 머리글 줄
+    if (col < 0 || row[col] == null || row[col] === '' || row[col] === '제출 완료') return;
+    const cell = ws[XLSX.utils.encode_cell({ r: i, c: col })];
+    if (cell) cell.s = { font: { color: { rgb: 'FF0000' }, bold: true } };
+  });
   return ws;
 }
 function crWorkbook(reports) {
