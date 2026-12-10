@@ -127,11 +127,9 @@
           <div class="seg" id="propArea"><label><input type="radio" name="propArea" value="안전"><span>안전</span></label><label><input type="radio" name="propArea" value="서비스"><span>서비스</span></label><label><input type="radio" name="propArea" value="기타"><span>기타</span></label></div>
         </div>
         <div class="f full hidden" id="purField"><label class="f"><span>객실사무장 보고 여부<i>*</i></span></label>
-          <div class="seg" id="purRep"><label><input type="radio" name="purRep" value="완료"><span>완료</span></label><label><input type="radio" name="purRep" value="미완료"><span>미완료</span></label></div>
-          <div class="hint">이 보고서는 객실사무장이 참조됩니다. 해당 편 객실사무장에게 보고했는지 선택해 주세요.</div>
+          <div class="seg" id="purRep"><label><input type="radio" name="purRep" value="완료"><span>완료</span></label><label><input type="radio" name="purRep" value="예정"><span>예정</span></label></div>
         </div>
-        <label class="f full"><span>제목<i>*</i></span><input type="text" id="title" maxlength="120" required>
-          <span class="hint" id="titleHint">제목만으로 보고 내용의 주제를 알 수 있도록 명확하고 간략하게</span></label>
+        <label class="f full"><span>제목<i>*</i></span><input type="text" id="title" maxlength="120" required></label>
       </div>
     </section>
 
@@ -158,21 +156,21 @@
     </section>
 
     <section class="card">
-      <h3><span class="num">3</span>Duty + Cockpit / Cabin Crew</h3>
-      <div class="crew-block"><h4>Cockpit</h4><div id="cockpitList"></div><button class="add-btn" data-add="cockpit">+ 운항승무원 추가</button></div>
-      <div class="crew-block"><h4>Cabin Crew</h4><div id="cabinList"></div><button class="add-btn" data-add="cabin">+ 객실승무원 추가</button></div>
+      <h3><span class="num">3</span>Flight Crew</h3>
+      <div class="crew-block"><h4>Cockpit</h4><div id="cockpitList"></div><button class="add-btn" data-add="cockpit">+ 추가</button></div>
+      <div class="crew-block"><h4>Cabin Crew</h4><div id="cabinList"></div><button class="add-btn" data-add="cabin">+ 추가</button></div>
       <datalist id="dl-cockpit"></datalist><datalist id="dl-cabin"></datalist>
     </section>
 
     <section class="card">
       <h3><span class="num">4</span>내용<span style="color:var(--danger)">*</span></h3>
-      <textarea id="content" rows="9" placeholder="시간 순으로 간결하게 (서술형 X, 존칭 X, 'Duty + 승무원' 형식)&#10;- 08:08 승객 탑승 완료 및 Door Close 보고&#10;- 08:09 PIC -> Pur Call : 강풍으로 출발 대기 예정&#10;- 08:10 DP PA : 3.4.1 출발 지연&#10;승객 정보: 28K / KIM PARANG / 50대 / 남 / PETC" required></textarea>
+      <textarea id="content" rows="9" required></textarea>
       <div class="checklist hidden" id="contentChecklist"></div>
     </section>
 
     <section class="card">
       <h3><span class="num">5</span>기타 (증빙자료)</h3>
-      <textarea id="etc" rows="3" placeholder="예: 강풍으로 인한 도착 지연으로 CMPLN 승객 없음"></textarea>
+      <textarea id="etc" rows="3"></textarea>
       <div class="evidence hidden" id="evidenceNote"></div>
       <div class="photo-grid" id="PhotoGrid"></div>
       <input type="file" id="PhotoInput" accept="image/*" multiple hidden>
@@ -181,7 +179,7 @@
 
     <div class="actionbar"><div>
       <button class="btn" id="saveBtn">임시저장</button>
-      <button class="btn" id="newBtn">새로 작성</button>
+      <button class="btn" id="newBtn">작성취소</button>
       <button class="btn primary" id="submitBtn">제출</button>
     </div></div>
     </div>
@@ -334,7 +332,7 @@ function sampleHtml() {
     if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
     return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
       .replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
-      .replace('<th>STD-STA</th>', '<th>STD-STA<br><small>(현지시간)</small></th>').replace('<th>ATD-ATA</th>', '<th>ATD-ATA<br><small>(현지시간)</small></th>');
+      .replace('<th>Duty + Cockpit<br>/ Cabin Crew</th>', '<th>Flight Crew</th>').replace('<th>STD-STA</th>', '<th>STD-STA<br><small>(현지시간)</small></th>').replace('<th>ATD-ATA</th>', '<th>ATD-ATA<br><small>(현지시간)</small></th>');
   }; })();
 // ETC 세부 구분(ETC / 제안) — 이전 버전 common.js를 쓰고 있어도 적용되도록
 (() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e) { e.subs = ['기타', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
@@ -675,7 +673,7 @@ function fillForm(d) {
   $('#date').value = d.date || todayStr();
   $('#rName').value = `${profile.name} (${profile.empNo})`;
   cat = { category: d.category || '', sub: d.category === 'ETC' && (!d.subCategory || d.subCategory === 'ETC') && (d.category) ? (d.subCategory ? '기타' : '') : (d.subCategory || ''), type: '' }; applyCat();
-  $$('input[name=purRep]').forEach(x => x.checked = x.value === d.purserReport);
+  $$('input[name=purRep]').forEach(x => x.checked = x.value === (d.purserReport === '미완료' ? '예정' : d.purserReport));
   $$('input[name=propArea]').forEach(x => x.checked = x.value === d.proposalArea);
   $$('input[name=ssm]').forEach(r => r.checked = r.value === d.ssm); applySsm();
   $('#title').value = d.title || '';
@@ -696,7 +694,17 @@ function fillForm(d) {
 function resetForm() { fillForm({}); renderPhotos(); localStorage.setItem('cr_current', draftId); $('#saveState').textContent = ''; updateNet(); }
 
 $('#hlNo').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
-$('#acType').addEventListener('change', () => { $$('#cabinList .c-duty').forEach(sel => { const v = sel.value; sel.innerHTML = dutyOptions(v); }); });
+const DEFAULT_DUTY = { A330: ['L1', 'L2', 'L3', 'L4', 'R1', 'R2', 'R3', 'R4'], A320: ['L1', 'L2', 'R1', 'R2S'] };
+$('#acType').addEventListener('change', () => {
+  const list = DEFAULT_DUTY[$('#acType').value];
+  if (!list) { $$('#cabinList .c-duty').forEach(sel => { sel.innerHTML = dutyOptions(sel.value); }); return; }
+  const cur = readCrew('cabin'), byDuty = {}; cur.forEach(c => { if (c.duty && !byDuty[c.duty]) byDuty[c.duty] = c.name; });
+  const extra = cur.filter(c => c.name && !list.includes(c.duty));   // 기본 Duty 외에 이미 이름을 적은 승무원은 그대로 남김
+  $('#cabinList').innerHTML = '';
+  list.forEach(d => addCrew('cabin', d, byDuty[d] || ''));
+  extra.forEach(c => addCrew('cabin', c.duty, c.name));
+  queueSave();
+});
 ['dep', 'arr'].forEach(id => $('#' + id).addEventListener('input', e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '')));
 
 /* ---------- 임시저장 (여러 건 보관, 오프라인에서도 동작) ---------- */
@@ -797,7 +805,7 @@ function validate(r) {
   }
   if (routeOf(r).cc.includes('PURSER') && !r.purserReport) {
     $('#purRep').classList.add('invalid'); $('#purRep').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast('객실사무장 보고 여부(완료 / 미완료)를 선택해 주세요', 'err'); return false;
+    toast('객실사무장 보고 여부(완료 / 예정)를 선택해 주세요', 'err'); return false;
   }
   if (t && t.evidence && !r.photos.length && !(r.editId && r.existingPhotos)) {
     $('#PhotoGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -843,10 +851,14 @@ async function startEdit(r) {
   fillForm(d); renderPhotos(); localStorage.setItem('cr_current', key); updateNet();
   closeDetail(); goTab('write');
 }
+// 작성취소: 지금 작성 중인 내용을 지우고 홈으로 (다른 임시저장 글은 그대로)
 $('#newBtn').onclick = async () => {
-  const r = await saveNow();
-  resetForm(); scrollTo(0, 0);
-  if (!isEmpty(r)) toast('작성 중이던 보고서는 임시저장에 보관되었습니다');
+  const r = collect();
+  if (!isEmpty(r) && !confirm(r.editId ? '수정을 취소할까요? 제출한 보고서는 그대로 유지됩니다.' : '작성 중인 내용을 지우고 취소할까요?\n(지운 내용은 되돌릴 수 없습니다)')) return;
+  clearTimeout(saveTimer);
+  await IDB.del('kv', 'cr:' + r.clientId);
+  resetForm(); updateDraftBadge(); renderHistory(); showHome();
+  toast(r.editId ? '수정을 취소했습니다' : '작성을 취소했습니다');
 };
 
 /* ---------- 자기계발 (별도 백엔드로 제출) ---------- */
@@ -904,10 +916,13 @@ async function loadSent() {
   if (!navigator.onLine && !(DEMO && DEMO_SD)) return false;
   try {
     const who = { password: profile.pw, name: profile.name, empNo: profile.empNo };
-    const [a, b] = await Promise.all([api('myReports', who), api('myItems', who, 'sd')]);
-    sent = { cr: a.reports, sd: b.items, at: Date.now() };
+    // Cabin Report · 자기계발을 따로 불러와서, 한쪽이 실패해도 다른 쪽은 보이도록
+    const [a, b] = await Promise.allSettled([api('myReports', who), api('myItems', who, 'sd')]);
+    sent = { cr: a.status === 'fulfilled' ? a.value.reports : (sent.cr || []), sd: b.status === 'fulfilled' ? b.value.items : (sent.sd || []), at: Date.now() };
     localStorage.setItem('cr_sent_cache', JSON.stringify(sent));
-    return true;
+    const errs = [a.status === 'rejected' ? 'Cabin Report: ' + a.reason.message : '', b.status === 'rejected' ? '자기계발: ' + b.reason.message : ''].filter(Boolean);
+    if (errs.length) toast('제출 내역을 불러오지 못했습니다 — ' + errs.join(' / '), 'err');
+    return !errs.length;
   } catch (e) { toast('제출 내역을 불러오지 못했습니다: ' + e.message, 'err'); return false; }
 }
 $('#sentReload').onclick = async () => { await loadSent(); renderHistory(); };
