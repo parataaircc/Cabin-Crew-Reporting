@@ -52,7 +52,7 @@
   <div class="h-wrap">
     <div class="h-top"><span class="h-brand">WE Reports</span><button type="button" class="h-me" id="meChip"></button></div>
     <h2 class="h-hi">오늘도 안전 비행!</h2>
-    <p class="h-today" id="hToday"></p>
+    <div class="h-dateline"><p class="h-today" id="hToday"></p><span class="h-clock h-clock-home" id="hClock"></span></div>
     <section class="h-flt hidden" id="hFlt"></section>
     <section class="h-cal">
       <div class="h-cal-hd"><button type="button" id="calPrev" aria-label="이전 달">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="다음 달">›</button></div>
@@ -187,14 +187,12 @@
         <label class="f"><span>Sector<i>*</i></span>
           <div class="pair"><input type="text" id="dep" maxlength="3" placeholder="예: ICN" required><span class="dash">–</span><input type="text" id="arr" maxlength="3" placeholder="예: NRT" required></div>
         </label>
-        <div class="f"><span class="lb-h">STD - STA</span>
-          <div class="pair lb"><b class="lb-t">L</b><input type="time" id="std" aria-label="STD Local"><span class="dash">–</span><input type="time" id="sta" aria-label="STA Local"></div>
-          <div class="pair lb"><b class="lb-t b">B</b><input type="time" id="stdB" aria-label="STD Base"><span class="dash">–</span><input type="time" id="staB" aria-label="STA Base"></div>
-        </div>
-        <div class="f"><span class="lb-h">ATD - ATA</span>
-          <div class="pair lb"><b class="lb-t">L</b><input type="time" id="atd" aria-label="ATD Local"><span class="dash">–</span><input type="time" id="ata" aria-label="ATA Local"></div>
-          <div class="pair lb"><b class="lb-t b">B</b><input type="time" id="atdB" aria-label="ATD Base"><span class="dash">–</span><input type="time" id="ataB" aria-label="ATA Base"></div>
-        </div>
+        <label class="f"><span>STD - STA</span>
+          <div class="pair"><input type="time" id="std"><span class="dash">–</span><input type="time" id="sta"></div>
+        </label>
+        <label class="f"><span>ATD - ATA</span>
+          <div class="pair"><input type="time" id="atd"><span class="dash">–</span><input type="time" id="ata"></div>
+        </label>
       </div>
     </section>
 
@@ -447,7 +445,7 @@ const stPill = s => s === 'done' ? '<span class="pill done">제출 완료</span>
   if (!CONFIG.SELFDEV_TEAMS.includes('SUPPORT')) CONFIG.SELFDEV_TEAMS.push('SUPPORT'); })();
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
 // 시각 칸: (L) Local · (B) Base 두 줄
-const lbCell = (a, b, c, d) => { const p = (x, y) => (x || y) ? `${esc(x || '--:--')} - ${esc(y || '--:--')}` : ''; return [p(a, b) ? p(a, b) + ' <small>(L)</small>' : '', p(c, d) ? p(c, d) + ' <small>(B)</small>' : ''].filter(Boolean).join('<br>'); };
+const lbCell = (a, b, c, d) => { const p = (x, y) => (x || y) ? `${esc(x || '--:--')} - ${esc(y || '--:--')}` : ''; return (c || d) ? [p(a, b) ? p(a, b) + ' <small>(L)</small>' : '', p(c, d) + ' <small>(B)</small>'].filter(Boolean).join('<br>') : p(a, b); };
 const lbFix = (h, r) => h.replace(/<th>STD-STA<\/th><td>[\s\S]*?<\/td><th>ATD-ATA<\/th><td>[\s\S]*?<\/td>/, `<th>STD-STA</th><td>${lbCell(r.std, r.sta, r.stdB, r.staB)}</td><th>ATD-ATA</th><td>${lbCell(r.atd, r.ata, r.atdB, r.ataB)}</td>`);
 (() => { const base = renderReportSheet;
   renderReportSheet = function (r, opt) {
@@ -784,7 +782,6 @@ function collect() {
     fltNo: fltNos($('#fltNo').value),
     sector: ($('#dep').value.trim() || $('#arr').value.trim()) ? `${$('#dep').value.trim().toUpperCase()}-${$('#arr').value.trim().toUpperCase()}` : '',
     std: $('#std').value, sta: $('#sta').value, atd: $('#atd').value, ata: $('#ata').value,
-    stdB: $('#stdB').value, staB: $('#staB').value, atdB: $('#atdB').value, ataB: $('#ataB').value,
     cockpit: readCrew('cockpit'), cabin: readCrew('cabin'),
     content: $('#content').value.trim(),
     etc: $('#etc').value.trim(),
@@ -813,7 +810,7 @@ function fillForm(d) {
   $('#fltNo').value = String(d.fltNo || '').split(/[\/,\s]+/).filter(Boolean).map(n => n.replace(new RegExp('^' + CONFIG.FLIGHT_PREFIX, 'i'), '')).join(', ');
   const [dep = '', ...rest] = (d.sector || '').split('-');
   $('#dep').value = dep; $('#arr').value = rest.join('-');
-  ['std', 'sta', 'atd', 'ata', 'stdB', 'staB', 'atdB', 'ataB', 'content', 'etc'].forEach(k => $('#' + k).value = d[k] || '');
+  ['std', 'sta', 'atd', 'ata', 'content', 'etc'].forEach(k => $('#' + k).value = d[k] || '');
   $('#cockpitList').innerHTML = ''; $('#cabinList').innerHTML = '';
   (d.cockpit && d.cockpit.length ? d.cockpit : [{ duty: 'PIC' }, { duty: 'FO' }]).forEach(c => addCrew('cockpit', c.duty, c.name));
   (d.cabin && d.cabin.length ? d.cabin : [{ duty: 'L1' }, { duty: 'R1' }]).forEach(c => addCrew('cabin', c.duty, c.name));
@@ -1294,15 +1291,15 @@ function combineFlights(list) {
   const last = list[list.length - 1];
   return { date: list[0].date, fltNo: list.map(f => f.fltNo).filter(Boolean).join(', '), dep: route[0], arr: route.slice(1).join('-'),
     std: list[0].std || '', sta: last.sta || '', stdB: list[0].stdB || '', staB: last.staB || '',
-    atd: list[0].atd || '', ata: last.ata || '', atdB: list[0].atdB || '', ataB: last.ataB || '', hl: list[0].hl || '', crew: crew, done: !!last.done, all: true };
+    atd: list[0].atd || '', ata: last.ata || '', atdB: list[0].atdB || '', ataB: last.ataB || '', depL: list[0].depL || '', arrB: last.arrB || '', hl: list[0].hl || '', crew: crew, done: !!last.done, all: true };
 }
 function fmtFlight(f) { return `${f.fltNo ? fltNos(f.fltNo) : '편명 없음'} ${f.dep && f.arr ? f.dep + '→' + String(f.arr).replace(/-/g, '→') : ''}`.trim(); }
 function applyFlight(f, quiet) {
   if (f.fltNo) $('#fltNo').value = f.fltNo;
   if (f.dep) $('#dep').value = f.dep;
   if (f.arr) $('#arr').value = f.arr;
-  // STD·STA = 출발 전에 기억해 둔 예정 시각, ATD·ATA = 출발·도착 후 PDC 시각 — 모두 (L) Local · (B) Base
-  ['std', 'sta', 'stdB', 'staB', 'atd', 'ata', 'atdB', 'ataB'].forEach(k => { $('#' + k).value = f[k] || ''; });
+  // 자동 입력은 ATD·ATA만: ATD = 메모의 출발 시각 (L), ATA = 메모의 도착 시각 (B)
+  $('#atd').value = f.depL || ''; $('#ata').value = f.arrB || '';
   if (f.hl) {   // A/C Reg: 742 → HL8742, 기종도 함께
     $('#hlNo').value = f.hl; $('#hlNo').classList.remove('invalid');
     const ac = CONFIG.AIRCRAFT.find(a => a.hl === f.hl);
@@ -1412,6 +1409,8 @@ main{padding-bottom:calc(var(--bn-h) + 110px)!important}
 .h-today{font-size:14px;color:#185FA5;margin:0 0 14px;font-weight:600;min-height:20px}
 .h-flt{background:linear-gradient(135deg,#042C53,#0C447C);border-radius:20px;padding:12px 14px 6px;margin:0 0 12px;color:#fff;box-shadow:0 4px 14px rgba(4,44,83,.18)}
 .h-flt.hidden{display:none}
+.h-dateline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}.h-dateline .h-today{margin:0}
+.h-clock-home{background:rgba(255,255,255,.85)!important;color:#042C53!important;font-size:12.5px!important;padding:5px 11px!important;box-shadow:0 1px 3px rgba(4,44,83,.06)}.h-clock-home b{color:#185FA5!important}
 .h-flt-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#FAC775;letter-spacing:.3px;margin-bottom:2px}
 .h-clock{font-size:12px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(255,255,255,.12);border-radius:999px;padding:3px 9px}.h-clock b{color:#FAC775;font-weight:800}.h-clock i{font-style:normal;opacity:.5;margin:0 2px}
 .h-leg{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px}.h-leg b{font-size:17px;min-width:68px}.h-leg span{font-size:16px;font-weight:700;color:#fff}.h-leg em{margin-right:0!important}
@@ -1598,7 +1597,7 @@ function renderCal() {
   // 오늘 비행 카드 — 편마다 'Cabin Report 작성' 버튼
   const hf = $('#hFlt');
   hf.classList.toggle('hidden', !todays.length);
-  hf.innerHTML = todays.length ? `<div class="h-flt-hd"><span>✈ Today's Flight · ${todays.length} LEG</span><span class="h-clock" id="hClock"></span></div>` + todays.map((f, i) => `<div class="h-flt-row h-leg">${todays.length > 1 ? `<em>LEG ${i + 1}</em>` : ''}<b>${esc(fltNos(f.fltNo))}</b><span>${esc([f.dep, f.arr].filter(Boolean).join(' → '))}</span></div>`).join('') +
+  hf.innerHTML = todays.length ? `<div class="h-flt-hd"><span>✈ Today's Flight · ${todays.length} LEG</span></div>` + todays.map((f, i) => `<div class="h-flt-row h-leg">${todays.length > 1 ? `<em>LEG ${i + 1}</em>` : ''}<b>${esc(fltNos(f.fltNo))}</b><span>${esc([f.dep, f.arr].filter(Boolean).join(' → '))}</span></div>`).join('') +
       `<button type="button" class="h-flt-btn" id="hFltGo">Cabin Report 작성</button>` : '';
   tickClock();
   if (todays.length) $('#hFltGo').onclick = () => openDayReport(today, combineFlights(todays));
@@ -1672,7 +1671,7 @@ showHome = function () {
   $('#home').classList.remove('hidden'); $('#bnav').classList.remove('hidden'); setNav('home');
   $('#meChip').textContent = `${profile.name} (${profile.empNo})`;
   $('#meChip').onclick = null;
-  renderCal(); updateHomeStats(); loadCal();
+  renderCal(); updateHomeStats(); loadCal(); tickClock();
   scrollTo(0, 0);
 };
 { const _sa = startApp; startApp = async function () { await _sa(); $('#profileBtn').textContent = `${profile.name} (${profile.empNo})`; $('#profileBtn').onclick = null; updateHomeStats(); }; }
