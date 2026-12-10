@@ -128,6 +128,10 @@
           <div class="ssm-box hidden" id="ssmBox"><ul class="rules" id="ssmRules"></ul></div>
           <details class="ssm-criteria"><summary>SSM 작성 기준 보기 (의무 · 자율 · 비밀 보고)</summary><div id="ssmCriteria"></div></details>
         </div>
+        <div class="f full" id="natureField"><label class="f"><span>보고 성격<i>*</i></span></label>
+          <div class="seg" id="nature"><label><input type="radio" name="nature" value="특이사항" checked><span>특이사항</span></label><label><input type="radio" name="nature" value="제안"><span>제안</span></label></div>
+          <div class="hint">참조 부서에는 보고자·승무원 이름이 <b>익명</b>으로 보입니다. 단, <b>제안</b>으로 고르면 이름이 함께 보입니다.</div>
+        </div>
         <div class="f full hidden" id="purField"><label class="f"><span>객실사무장 보고<i>*</i></span></label>
           <div class="seg" id="purRep"><label><input type="radio" name="purRep" value="완료"><span>보고 완료</span></label><label><input type="radio" name="purRep" value="미완료"><span>미완료</span></label></div>
           <div class="hint">이 보고서는 객실사무장이 참조됩니다. 해당 편 객실사무장에게 보고했는지 선택해 주세요.</div>
@@ -250,6 +254,10 @@
 
 <script src="common.js"></script>
 <script>
+// ETC 세부 구분(ETC / 제안) — 이전 버전 common.js를 쓰고 있어도 적용되도록
+(() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e && !e.subs) { e.subs = ['ETC', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
+  if (typeof GUIDE !== 'undefined') { GUIDE['ETC|ETC'] = GUIDE['ETC|ETC'] || { who: '객실승무원', note: '비행 업무 관련 특이사항' }; GUIDE['ETC|제안'] = GUIDE['ETC|제안'] || { who: '객실승무원', note: '비행 업무 관련 제안 (업무 개선 · 서비스 개선 등)' }; } })();
+
 let profile = JSON.parse(localStorage.getItem('cr_profile') || 'null');
 let photos = [];          // [{name, data}]
 let draftId = null;
@@ -488,6 +496,7 @@ function renderGuide() {
   $('#evidenceNote').classList.toggle('hidden', !ev);
   $('#evidenceNote').innerHTML = ev ? `필수 증빙 자료: <b>${esc(ev)}</b> (서류는 날짜·편명이 확인되도록 촬영)` : '';
   $('#purField').classList.toggle('hidden', !routeOf({ category: cat.category }).cc.includes('PURSER'));
+  $('#natureField').classList.toggle('hidden', !routeOf({ category: cat.category }).cc.length);
 }
 
 /* ---------- 승무원 행 ---------- */
@@ -518,6 +527,7 @@ function collect() {
     date: $('#date').value,
     reporter: profile.name, empNo: profile.empNo,
     category: cat.category, subCategory: cat.sub, reportType: cat.type || '',
+    nature: cat.category === 'ETC' ? (cat.sub === '제안' ? '제안' : '특이사항') : ((($('input[name=nature]:checked') || {}).value) || '특이사항'),
     purserReport: routeOf({ category: cat.category }).cc.includes('PURSER') ? (($('input[name=purRep]:checked') || {}).value || '') : '',
     ssm: cat.category === 'Safety' ? (($('input[name=ssm]:checked') || {}).value || '') : '',
     title: $('#title').value.trim(),
@@ -544,6 +554,7 @@ function fillForm(d) {
   $('#rName').value = profile.name; $('#rEmp').value = profile.empNo;
   cat = { category: d.category || '', sub: d.subCategory || '', type: d.reportType || '' }; applyCat();
   $$('input[name=purRep]').forEach(x => x.checked = x.value === d.purserReport);
+  $$('input[name=nature]').forEach(x => x.checked = x.value === (d.nature || '특이사항'));
   $$('input[name=ssm]').forEach(r => r.checked = r.value === d.ssm); applySsm();
   $('#title').value = d.title || '';
   const known = CONFIG.AIRCRAFT.some(a => a.hl === d.hlNo);
@@ -674,7 +685,7 @@ $('#submitBtn').onclick = async () => {
   if (!validate(r)) return;
   if (!navigator.onLine && !DEMO) return toast('오프라인 상태에서는 제출할 수 없습니다. 임시저장되어 있으니 연결 후 제출해 주세요.', 'err');
   if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요. 작성 내용은 임시저장되어 있습니다.'); return logout(); }
-  if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n사진 ${r.photos.length}장\n카테고리: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}\n${routeText(r)}${r.purserReport ? '\n객실사무장 보고: ' + r.purserReport : ''}\n\n${r.editId ? '수정 내용을 제출할까요?' : '제출할까요?'}`)) return;
+  if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n사진 ${r.photos.length}장\n카테고리: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}${routeOf(r).cc.length ? `\n보고 성격: ${r.nature}${r.nature === '제안' ? ' (참조 부서에 이름 표시)' : ' (참조 부서에 익명)'}` : ''}\n${routeText(r)}${r.purserReport ? '\n객실사무장 보고: ' + r.purserReport : ''}\n\n${r.editId ? '수정 내용을 제출할까요?' : '제출할까요?'}`)) return;
   const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = r.photos.length ? '사진 업로드 중…' : '제출 중…';
   try {
     if (r.editId) await api('update', { password: profile.pw, name: profile.name, empNo: profile.empNo, id: r.editId, report: r });

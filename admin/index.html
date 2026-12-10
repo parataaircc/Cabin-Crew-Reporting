@@ -102,6 +102,10 @@
 <script src="common.js"></script>
 <script src="xlsx.full.min.js" defer></script>
 <script>
+// ETC 세부 구분(ETC / 제안) — 이전 버전 common.js를 쓰고 있어도 적용되도록
+(() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e && !e.subs) { e.subs = ['ETC', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
+  if (typeof GUIDE !== 'undefined') { GUIDE['ETC|ETC'] = GUIDE['ETC|ETC'] || { who: '객실승무원', note: '비행 업무 관련 특이사항' }; GUIDE['ETC|제안'] = GUIDE['ETC|제안'] || { who: '객실승무원', note: '비행 업무 관련 제안 (업무 개선 · 서비스 개선 등)' }; } })();
+
 const SESSION_MS = 2 * 60 * 60 * 1000;
 let auth = JSON.parse(sessionStorage.getItem('cr_admin') || 'null');
 
@@ -283,6 +287,7 @@ function renderAdminBox(r) {
   const done = r.status === 'done';
   if (!routeOf(r).to.includes(auth.team)) {
     $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${statusPill(r.status)}</h3>
+      <p class="hint" style="margin:0 0 6px">${r.anonymous ? '🔒 보고자·승무원 이름은 <b>익명</b> 처리되어 보입니다 (제안 글 제외).' : (r.nature === '제안' ? '제안 글이라 이름이 함께 보입니다.' : '')}</p>
       <p class="hint" style="margin:0">${esc(teamName(auth.team))}은(는) 이 보고서의 <b>참조</b> 부서로, <b>조회만</b> 가능합니다. 제출 완료 처리와 코멘트는 수신 부서(${esc(routeOf(r).to.map(teamName).join(', '))})에서 합니다.</p></section>`;
     return;
   }
@@ -346,9 +351,9 @@ $('#dPrint').onclick = () => {
 };
 
 /* ---------- 분기 엑셀 저장 (구글 시트와 같은 구성) ---------- */
-const CR_COLS = ['날짜', '구분', '이름', '사번', 'SSM 보고', '객실사무장 보고', '제목', 'HL No.', '승객수', 'FLT No.', 'Sector',
+const CR_COLS = ['날짜', '구분', '보고 성격', '이름', '사번', 'SSM 보고', '객실사무장 보고', '제목', 'HL No.', '승객수', 'FLT No.', 'Sector',
   'STD-STA', 'ATD-ATA', 'Cockpit', 'Cabin Crew', '내용', '기타', '사진 수', '사진 폴더', '제출일', '상태', '수신', '참조', '관리자 코멘트'];
-const CR_WIDTHS = { '날짜': 11, '구분': 14, '객실사무장 보고': 12, '수신': 12, '참조': 24, '제출일': 11, '상태': 10, '관리자 코멘트': 40, '이름': 9, '사번': 9, 'SSM 보고': 8, '제목': 30, 'HL No.': 9, '승객수': 7, 'FLT No.': 9, 'Sector': 10,
+const CR_WIDTHS = { '보고 성격': 9, '날짜': 11, '구분': 14, '객실사무장 보고': 12, '수신': 12, '참조': 24, '제출일': 11, '상태': 10, '관리자 코멘트': 40, '이름': 9, '사번': 9, 'SSM 보고': 8, '제목': 30, 'HL No.': 9, '승객수': 7, 'FLT No.': 9, 'Sector': 10,
   'STD-STA': 13, 'ATD-ATA': 13, 'Cockpit': 20, 'Cabin Crew': 26, '내용': 50, '기타': 30, '사진 수': 7, '사진 폴더': 30 };
 const fmtYMDHM = v => { if (!v) return ''; const d = new Date(v); const z = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
@@ -357,7 +362,7 @@ function crRow(r, cols) {
   const pair = (a, b) => (a || b) ? `${a || '--:--'} - ${b || '--:--'}` : '';
   const cm = (r.comments || []).map(c => `[${c.team} ${fmtDate(c.at)}] ${c.text}`).join('\n');
   const rt = routeOf(r);
-  const v = { '날짜': r.date, '구분': r.reportType || '', '객실사무장 보고': r.purserReport || '', '수신': rt.to.map(teamName).join(', '), '참조': rt.cc.map(teamName).join(', '), '이름': r.reporter, '사번': r.empNo, 'SSM 보고': r.ssm, '제목': r.title, 'HL No.': r.hlNo,
+  const v = { '날짜': r.date, '구분': r.reportType || '', '보고 성격': r.nature || '특이사항', '객실사무장 보고': r.purserReport || '', '수신': rt.to.map(teamName).join(', '), '참조': rt.cc.map(teamName).join(', '), '이름': r.reporter, '사번': r.empNo, 'SSM 보고': r.ssm, '제목': r.title, 'HL No.': r.hlNo,
     '승객수': r.pax, 'FLT No.': r.fltNo, 'Sector': r.sector, 'STD-STA': pair(r.std, r.sta), 'ATD-ATA': pair(r.atd, r.ata),
     'Cockpit': crew(r.cockpit), 'Cabin Crew': crew(r.cabin), '내용': r.content, '기타': r.etc, '사진 수': r.photoCount,
     '사진 폴더': r.folderUrl || '', '제출일': fmtDate(r.submittedAt), '상태': r.status === 'done' ? '제출 완료' : '제출', '관리자 코멘트': cm };
@@ -378,7 +383,7 @@ function crWorkbook(reports) {
     const aoa = [], merges = [];
     if (c.subs) {
       c.subs.forEach(sb => {
-        const list = rows.filter(r => r.subCategory === sb);
+        const list = rows.filter(r => (r.subCategory || c.subs[0]) === sb);
         merges.push({ s: { r: aoa.length, c: 0 }, e: { r: aoa.length, c: cols.length - 1 } });
         aoa.push([`■ ${c.id} · ${sb}  (${list.length}건)`]);
         aoa.push(cols);
