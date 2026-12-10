@@ -12,6 +12,8 @@
 .pw-modal{position:fixed;inset:0;z-index:200;background:rgba(8,20,45,.55);display:flex;align-items:center;justify-content:center;padding:20px}
 .pw-card{background:#fff;border-radius:14px;max-width:380px;width:100%;padding:18px}.pw-card h3{margin:0 0 10px;color:var(--navy,#08265e)}.pw-card label.f{margin-bottom:8px}
 .pw-btns{display:flex;gap:8px;margin-top:12px}.pw-btns .btn{flex:1}
+
+.vid-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #e7edf5}.vid-row small{color:#6b7684}.vid-slot video{margin:6px 0}
 </style>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-192.png">
@@ -111,6 +113,7 @@
 
 <script src="common.js"></script>
 <script src="xlsx-style.min.js" defer></script>
+<script src="exceljs.min.js" defer></script>
 <script>
 // 객실사무장은 참조자가 아님 (작성 안내: 기타 '객실사무장 보고 여부 CHK') — Service · VOC만 보고 여부 선택
 const PURSER_CATS = ['Service', 'VOC'];
@@ -430,7 +433,31 @@ async function adminAction(action, payload, okMsg) {
   } catch (e) { toast(e.message, 'err'); }
 }
 function openDrawer() { $('#drawer').classList.add('open'); $('#dBg').classList.add('open'); }
+// 동영상 (Cabin Report) — 눌러서 재생
+const videoCache = {};
+function showVideos(r) {
+  const old = $('#vidAdmin'); if (old) old.remove();
+  const list = r.videos || [];
+  if (!list.length) return;
+  const box = document.createElement('section');
+  box.id = 'vidAdmin'; box.className = 'card no-print';
+  box.innerHTML = `<h3>🎬 동영상 ${list.length}개</h3>` + list.map((v, i) => `<div class="vid-row"><span>${esc(v.name)} <small>${(v.size / 1048576).toFixed(1)}MB</small></span><button class="btn small" data-vplay="${i}">재생</button></div><div class="vid-slot" data-vslot="${i}"></div>`).join('');
+  $('#printArea').after(box);
+  $$('[data-vplay]', box).forEach(b => b.onclick = async () => {
+    const v = list[+b.dataset.vplay], slot = $(`[data-vslot="${b.dataset.vplay}"]`, box);
+    b.disabled = true; b.textContent = '불러오는 중…';
+    try {
+      if (!videoCache[v.id]) {
+        const d = (await api('videoGet', { team: auth.team, password: auth.password, reportId: r.id, fileId: v.id }, 'cr')).data;
+        videoCache[v.id] = URL.createObjectURL(await (await fetch(d)).blob());
+      }
+      slot.innerHTML = `<video controls playsinline src="${videoCache[v.id]}" style="width:100%;max-height:420px;border-radius:10px;background:#000"></video><a class="btn small" download="${esc(v.name)}" href="${videoCache[v.id]}">내려받기</a>`;
+      b.remove();
+    } catch (e) { b.disabled = false; b.textContent = '재생'; toast('동영상을 불러오지 못했습니다: ' + e.message, 'err'); }
+  });
+}
 async function loadPhotos(r, kind) {
+  if (kind !== 'selfdev') showVideos(r); else { const o = $('#vidAdmin'); if (o) o.remove(); }
   const box = $('[data-photos]', $('#printArea'));
   box.innerHTML = (r.photos || []).map(p => `<div class="ph-load" data-f="${esc(p.id)}">사진 불러오는 중…</div>`).join('');
   for (const p of r.photos || []) {
@@ -472,9 +499,9 @@ $('#dPrint').onclick = () => {
 
 /* ---------- 분기 엑셀 저장 (구글 시트와 같은 구성) ---------- */
 const CR_COLS = ['날짜', '제안 분야', '이름', '사번', 'SSM 보고', '객실사무장 보고 여부', '제목', '기종', 'HL No.', '승객수', 'FLT No.', 'Sector',
-  'STD-STA', 'ATD-ATA', 'Cockpit', 'Cabin Crew', '내용', '기타', '사진 수', '사진 폴더', '제출일', '상태', '수신', '참조', '관리자 코멘트'];
+  'STD-STA', 'ATD-ATA', 'Cockpit', 'Cabin Crew', '내용', '기타', '사진 수', '동영상', '제출일', '상태', '수신', '참조', '관리자 코멘트'];
 const CR_WIDTHS = { '제안 분야': 9, '날짜': 11, '구분': 14, '객실사무장 보고 여부': 12, '수신': 12, '참조': 24, '제출일': 11, '상태': 10, '관리자 코멘트': 40, '이름': 9, '사번': 9, 'SSM 보고': 8, '제목': 30, '기종': 7, 'HL No.': 9, '승객수': 7, 'FLT No.': 9, 'Sector': 10,
-  'STD-STA': 13, 'ATD-ATA': 13, 'Cockpit': 20, 'Cabin Crew': 26, '내용': 50, '기타': 30, '사진 수': 7, '사진 폴더': 30 };
+  'STD-STA': 13, 'ATD-ATA': 13, 'Cockpit': 20, 'Cabin Crew': 26, '내용': 50, '기타': 30, '사진 수': 7, '동영상': 8 };
 const fmtYMDHM = v => { if (!v) return ''; const d = new Date(v); const z = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
 function crRow(r, cols) {
@@ -485,7 +512,7 @@ function crRow(r, cols) {
   const v = { '날짜': r.date, '구분': r.reportType || '', '제안 분야': r.proposalArea || '', '객실사무장 보고 여부': r.purserReport || '', '수신': rt.to.map(teamName).join(', '), '참조': rt.cc.map(teamName).join(', '), '이름': r.reporter, '사번': r.empNo, 'SSM 보고': r.ssm, '제목': r.title, '기종': r.acType || '', 'HL No.': r.hlNo,
     '승객수': r.pax, 'FLT No.': r.fltNo, 'Sector': r.sector, 'STD-STA': pair(r.std, r.sta), 'ATD-ATA': pair(r.atd, r.ata),
     'Cockpit': crew(r.cockpit), 'Cabin Crew': crew(r.cabin), '내용': r.content, '기타': r.etc, '사진 수': r.photoCount,
-    '사진 폴더': r.folderUrl || '', '제출일': fmtDate(r.submittedAt), '상태': r.status === 'done' ? '제출 완료' : r.status === 'revise' ? '수정 요청' : '접수중', '관리자 코멘트': cm };
+    '동영상': (r.videos || []).length ? (r.videos || []).length + '개' : '', '제출일': fmtDate(r.submittedAt), '상태': r.status === 'done' ? '제출 완료' : r.status === 'revise' ? '수정 요청' : '접수중', '관리자 코멘트': cm };
   return cols.map(c => v[c] ?? '');
 }
 function sheetFrom(aoa, widths, merges) {
@@ -504,12 +531,17 @@ function sheetFrom(aoa, widths, merges) {
   });
   return ws;
 }
+// 엑셀 사진 칸: [{ sheet, row(0부터), col(0부터), id }]
+let xlsxPics = [];
 function crWorkbook(reports) {
-  const wb = XLSX.utils.book_new();
+  const wb = XLSX.utils.book_new(); xlsxPics = [];
   visibleCats().forEach(c => {
-    const cols = CR_COLS.filter(x => (x !== 'SSM 보고' || c.id === 'Safety') && (x !== '객실사무장 보고 여부' || needPurser(c.id)) && (x !== '구분' || c.id !== 'ETC') && (x !== '제안 분야' || c.id === 'ETC'));
+    const base = CR_COLS.filter(x => (x !== 'SSM 보고' || c.id === 'Safety') && (x !== '객실사무장 보고 여부' || needPurser(c.id)) && (x !== '구분' || c.id !== 'ETC') && (x !== '제안 분야' || c.id === 'ETC'));
     const rows = reports.filter(r => r.category === c.id)
       .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.submittedAt).localeCompare(String(b.submittedAt)));
+    const NP = rows.reduce((n, r) => Math.max(n, (r.photos || []).length), 0);
+    const cols = base.concat(Array.from({ length: NP }, (_, i) => '사진 ' + (i + 1)));
+    const crRowP = r => { (r.photos || []).forEach((p, i) => xlsxPics.push({ sheet: c.id, row: aoa.length, col: base.length + i, id: p.id })); return crRow(r, base); };
     const aoa = [], merges = [];
     const sections = c.subs ? c.subs.map(sb => [sb, rows.filter(r => (r.subCategory || c.subs[0]) === sb)]) : [];
     if (sections.length) {
@@ -517,16 +549,18 @@ function crWorkbook(reports) {
         merges.push({ s: { r: aoa.length, c: 0 }, e: { r: aoa.length, c: cols.length - 1 } });
         aoa.push([`■ ${c.id} · ${sb}  (${list.length}건)`]);
         aoa.push(cols);
-        list.length ? list.forEach(r => aoa.push(crRow(r, cols))) : aoa.push(['(없음)']);
+        list.length ? list.forEach(r => aoa.push(crRowP(r))) : aoa.push(['(없음)']);
         aoa.push([]);
       });
-    } else { aoa.push(cols); rows.forEach(r => aoa.push(crRow(r, cols))); }
-    XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, cols.map(x => CR_WIDTHS[x]), merges), c.id);
+    } else { aoa.push(cols); rows.forEach(r => aoa.push(crRowP(r))); }
+    XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, cols.map(x => CR_WIDTHS[x] || 15), merges), c.id);
   });
   return wb;
 }
 function sdWorkbook(items) {
-  const wb = XLSX.utils.book_new(), cols = ['이름', '사번', '제출일', '사진 수', '사진 폴더', '상태'];
+  const wb = XLSX.utils.book_new(), base = ['이름', '사번', '제출일', '사진 수', '상태']; xlsxPics = [];
+  const NP = items.reduce((n, r) => Math.max(n, (r.photos || []).length), 0);
+  const cols = base.concat(Array.from({ length: NP }, (_, i) => '사진 ' + (i + 1)));
   const byMonth = {};
   items.forEach(r => { const m = localDate(r.submittedAt).slice(0, 7); (byMonth[m] = byMonth[m] || []).push(r); });
   const aoa = [], merges = [];
@@ -536,26 +570,53 @@ function sdWorkbook(items) {
     merges.push({ s: { r: aoa.length, c: 0 }, e: { r: aoa.length, c: cols.length - 1 } });
     aoa.push([`■ ${y}년 ${+mm}월  (${list.length}건 · ${new Set(list.map(r => r.empNo)).size}명)`]);
     aoa.push(cols);
-    list.forEach(r => aoa.push([r.name, r.empNo, fmtDate(r.submittedAt), r.photoCount, r.folderUrl || '', r.status === 'done' ? '제출 완료' : '접수중']));
+    list.forEach(r => { (r.photos || []).forEach((p, i) => xlsxPics.push({ sheet: '자기개발', row: aoa.length, col: base.length + i, id: p.id })); aoa.push([r.name, r.empNo, fmtDate(r.submittedAt), r.photoCount, r.status === 'done' ? '제출 완료' : '접수중']); });
     aoa.push([]);
   });
   if (!aoa.length) aoa.push(cols, ['(제출 내역 없음)']);
-  XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, [10, 10, 11, 7, 30, 10], merges), '자기개발');
+  XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, [10, 10, 11, 7, 10].concat(Array(NP).fill(15)), merges), '자기개발');
   return wb;
 }
-function saveXlsx(wb, name) {
+// 엑셀 저장 — 사진 칸에 미리보기 사진을 넣어서 저장 (ExcelJS)
+async function saveXlsx(wb, name, items, target) {
   if (!window.XLSX) return toast('엑셀 기능을 불러오는 중입니다. 잠시 후 다시 눌러 주세요', 'err');
-  XLSX.writeFile(wb, name);
+  const pics = xlsxPics.slice();
+  if (!pics.length || !window.ExcelJS) { if (pics.length) toast('사진 기능을 불러오지 못해 사진 없이 저장합니다', 'err'); return XLSX.writeFile(wb, name); }
+  try {
+    toast(`엑셀에 사진 넣는 중… (사진 ${pics.length}장)`);
+    const ids = [...new Set(items.filter(r => (r.photos || []).length).map(r => r.id))], thumbs = {};
+    for (let i = 0; i < ids.length; i += 40) {
+      const res = await api('thumbs', { team: auth.team, password: auth.password, reportIds: ids.slice(i, i + 40) }, target);
+      Object.assign(thumbs, res.thumbs || {});
+    }
+    const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+    const ej = new ExcelJS.Workbook(); await ej.xlsx.load(buf);
+    const rowsDone = {}, dims = {};
+    await Promise.all(Object.keys(thumbs).map(id => new Promise(res => { const im = new Image(); im.onload = () => { dims[id] = [im.naturalWidth, im.naturalHeight]; res(); }; im.onerror = res; im.src = thumbs[id]; })));
+    pics.forEach(pc => {
+      const t = thumbs[pc.id]; if (!t) return;
+      const [iw, ih] = dims[pc.id] || [1, 1], k = 96 / Math.max(iw, ih);
+      const m = t.match(/^data:image\/(png|jpe?g|gif);base64,(.+)$/i); if (!m) return;
+      const ws = ej.getWorksheet(pc.sheet); if (!ws) return;
+      const img = ej.addImage({ base64: m[2], extension: m[1].toLowerCase().replace('jpg', 'jpeg') });
+      ws.addImage(img, { tl: { col: pc.col + 0.08, row: pc.row + 0.08 }, ext: { width: Math.round(iw * k), height: Math.round(ih * k) }, editAs: 'oneCell' });
+      const rk = pc.sheet + ':' + pc.row; if (!rowsDone[rk]) { ws.getRow(pc.row + 1).height = 78; rowsDone[rk] = 1; }
+    });
+    const out = await ej.xlsx.writeBuffer();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast('엑셀을 저장했습니다', 'ok');
+  } catch (e) { toast('사진을 넣지 못해 사진 없이 저장합니다: ' + e.message, 'err'); XLSX.writeFile(wb, name); }
 }
 $('#csv').onclick = () => {
   if (!window.XLSX) return toast('엑셀 기능을 불러오는 중입니다. 잠시 후 다시 눌러 주세요', 'err');
   const q = quarterOf('fQuarter');
-  saveXlsx(crWorkbook(reports), `CabinReport_${q.key.replace('-Q', '_')}${({ month: '월', quarter: '분기', year: '년' })[q.kind]}.xlsx`);
+  saveXlsx(crWorkbook(reports), `CabinReport_${q.key.replace('-Q', '_')}${({ month: '월', quarter: '분기', year: '년' })[q.kind]}.xlsx`, reports, 'cr');
 };
 $('#sCsv').onclick = () => {
   if (!window.XLSX) return toast('엑셀 기능을 불러오는 중입니다. 잠시 후 다시 눌러 주세요', 'err');
   const q = quarterOf('sQuarter');
-  saveXlsx(sdWorkbook(selfdev), `자기개발_${q.key.replace('-Q', '_')}${({ month: '월', quarter: '분기', year: '년' })[q.kind]}.xlsx`);
+  saveXlsx(sdWorkbook(selfdev), `자기개발_${q.key.replace('-Q', '_')}${({ month: '월', quarter: '분기', year: '년' })[q.kind]}.xlsx`, selfdev, 'sd');
 };
 
 if (auth) start();
