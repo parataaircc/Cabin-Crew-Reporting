@@ -125,12 +125,17 @@ const stPill = s => s === 'done' ? '<span class="pill done">제출 완료</span>
 (() => { if (!CONFIG.TEAMS.some(t => t.id === 'SUPPORT')) CONFIG.TEAMS.splice(CONFIG.TEAMS.length - 1, 0, { id: 'SUPPORT', name: '객실지원파트' });
   if (!CONFIG.SELFDEV_TEAMS.includes('SUPPORT')) CONFIG.SELFDEV_TEAMS.push('SUPPORT'); })();
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
+// Cabin Duty 순서
+const CABIN_ORDER = ['L1', 'L2', 'L3', 'L4', 'R1', 'R2', 'R2S', 'R2A', 'R3', 'R4', 'GL', 'GR'];
+const sortCabin = list => (list || []).map((c, i) => [c, i]).sort((a, b) => { const x = CABIN_ORDER.indexOf(String(a[0].duty || '').toUpperCase()), y = CABIN_ORDER.indexOf(String(b[0].duty || '').toUpperCase()); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || a[1] - b[1]; }).map(p => p[0]);
 // 시각 칸: (L) Local · (B) Base 두 줄
 const lbCell = (a, b, c, d) => { const p = (x, y) => (x || y) ? `${esc(x || '--:--')} - ${esc(y || '--:--')}` : ''; return (c || d) ? [p(a, b) ? p(a, b) + ' <small>(L)</small>' : '', p(c, d) + ' <small>(B)</small>'].filter(Boolean).join('<br>') : p(a, b); };
-const lbFix = (h, r) => h.replace(/<th>STD-STA<\/th><td>[\s\S]*?<\/td><th>ATD-ATA<\/th><td>[\s\S]*?<\/td>/, `<th>STD-STA</th><td>${lbCell(r.std, r.sta, r.stdB, r.staB)}</td><th>ATD-ATA</th><td>${lbCell(r.atd, r.ata, r.atdB, r.ataB)}</td>`);
+// LEG별 시각이 있으면 'WE513 14:45 - 16:35' 줄로
+const legCell = (r, k1, k2, fb) => (r.legTimes && r.legTimes.length > 1) ? r.legTimes.map(l => `<b>${esc(l.flt)}</b> ${(l[k1] || l[k2]) ? esc(l[k1] || '--:--') + ' - ' + esc(l[k2] || '--:--') : '-'}`).join('<br>') : fb;
+const lbFix = (h, r) => h.replace(/<th>STD-STA<\/th><td>[\s\S]*?<\/td><th>ATD-ATA<\/th><td>[\s\S]*?<\/td>/, `<th>STD-STA<br><small>(Local Time)</small></th><td>${legCell(r, 'std', 'sta', lbCell(r.std, r.sta, r.stdB, r.staB))}</td><th>ATD-ATA<br><small>(Local Time)</small></th><td>${legCell(r, 'atd', 'ata', lbCell(r.atd, r.ata, r.atdB, r.ataB))}</td>`);
 (() => { const base = renderReportSheet;
   renderReportSheet = function (r, opt) {
-    let h = lbFix(base(r, opt), r).replace(statusPill(r.status), stPill(r.status))
+    let h = lbFix(base(Object.assign({}, r, { cabin: sortCabin(r.cabin) }), opt), r).replace(statusPill(r.status), stPill(r.status))
       .replace('<div class="sheet">', '<div class="sheet cr-sheet"><img class="sheet-wm" src="logo-navy.png" alt="" aria-hidden="true">');
     if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
     return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
@@ -513,8 +518,8 @@ function crRow(r, cols) {
   const cm = (r.comments || []).map(c => `[${c.team} ${fmtDate(c.at)}] ${c.text}`).join('\n');
   const rt = routeOf(r);
   const v = { '날짜': r.date, '구분': r.reportType || '', '제안 분야': r.proposalArea || '', '객실사무장 보고 여부': r.purserReport || '', '수신': rt.to.map(teamName).join(', '), '참조': rt.cc.map(teamName).join(', '), '이름': r.reporter, '사번': r.empNo, 'SSM 보고': r.ssm, '제목': r.title, '기종': r.acType || '', 'HL No.': r.hlNo,
-    '승객수': r.pax, 'FLT No.': r.fltNo, 'Sector': r.sector, 'STD-STA': (r.stdB || r.staB) ? [pair(r.std, r.sta) && pair(r.std, r.sta) + ' (L)', pair(r.stdB, r.staB) + ' (B)'].filter(Boolean).join('\n') : pair(r.std, r.sta), 'ATD-ATA': (r.atdB || r.ataB) ? [pair(r.atd, r.ata) && pair(r.atd, r.ata) + ' (L)', pair(r.atdB, r.ataB) + ' (B)'].filter(Boolean).join('\n') : pair(r.atd, r.ata),
-    'Cockpit': crew(r.cockpit), 'Cabin Crew': crew(r.cabin), '내용': r.content, '기타': r.etc, '사진 수': r.photoCount,
+    '승객수': r.pax, 'FLT No.': r.fltNo, 'Sector': r.sector, 'STD-STA': (r.legTimes && r.legTimes.length > 1) ? r.legTimes.map(l => l.flt + ' ' + pair(l.std, l.sta)).join('\n') : (r.stdB || r.staB) ? [pair(r.std, r.sta) && pair(r.std, r.sta) + ' (L)', pair(r.stdB, r.staB) + ' (B)'].filter(Boolean).join('\n') : pair(r.std, r.sta), 'ATD-ATA': (r.legTimes && r.legTimes.length > 1) ? r.legTimes.map(l => l.flt + ' ' + pair(l.atd, l.ata)).join('\n') : (r.atdB || r.ataB) ? [pair(r.atd, r.ata) && pair(r.atd, r.ata) + ' (L)', pair(r.atdB, r.ataB) + ' (B)'].filter(Boolean).join('\n') : pair(r.atd, r.ata),
+    'Cockpit': crew(r.cockpit), 'Cabin Crew': crew(sortCabin(r.cabin)), '내용': r.content, '기타': r.etc, '사진 수': r.photoCount,
     '동영상': (r.videos || []).length ? (r.videos || []).length + '개' : '', '제출일': fmtDate(r.submittedAt), '상태': r.status === 'done' ? '제출 완료' : r.status === 'revise' ? '수정 요청' : '접수중', '관리자 코멘트': cm };
   return cols.map(c => v[c] ?? '');
 }
