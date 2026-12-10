@@ -1209,6 +1209,7 @@ init();
 .cal-box .cal-link{background:none;border:0;color:#185fa5;font-weight:700;text-decoration:underline;padding:6px 0;font-size:13px;cursor:pointer}
 .cal-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .cal-chip{border:1px solid #9fc2e6;background:#fff;color:#0c447c;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;min-height:42px;cursor:pointer}
+.cal-tip{font-size:12.5px;color:#5f6b7a;margin-top:4px}.leg-chip em{font-style:normal;font-size:11px;font-weight:800;border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-right:7px;opacity:.8}.leg-chip .ck{font-style:normal;margin-left:8px;display:none}.leg-chip.on .ck{display:inline}
 .cal-chip.on{background:#0c447c;color:#fff;border-color:#0c447c}
 .cal-card h3{color:var(--navy,#1b2a5e)!important}
 .cal-card ol{margin:8px 0 10px;padding-left:20px;line-height:1.65;font-size:14px}
@@ -1300,14 +1301,15 @@ function applyFlight(f, quiet) {
     const ac = CONFIG.AIRCRAFT.find(a => a.hl === f.hl);
     if (ac && !$('#acType').value) { $('#acType').value = ac.type.slice(0, 4); $('#acType').dispatchEvent(new Event('change')); }
   }
-  if (f.crew && f.crew.length) {   // Flight Crew: PIC·FO → Cockpit, DP·CC → Cabin (Cabin Duty는 직접 선택)
+  const names = l => l.map(c => c.name).filter(Boolean).sort().join('|');
+  const curNames = names(readCrew('cockpit').concat(readCrew('cabin')));
+  if (f.crew && f.crew.length && names(f.crew) !== curNames) {   // Flight Crew: PIC·FO → Cockpit, DP·CC → Cabin (Cabin Duty는 직접 선택) — 같은 사람들이면 고른 Duty 유지
     $('#cockpitList').innerHTML = ''; $('#cabinList').innerHTML = '';
     f.crew.filter(c => c.kind === 'cockpit').forEach(c => addCrew('cockpit', c.duty || '', c.name));
     f.crew.filter(c => c.kind !== 'cockpit').forEach(c => addCrew('cabin', '', c.name));
   }
   ['fltNo', 'dep', 'arr'].forEach(id => $('#' + id).classList.remove('invalid'));
   queueSave();
-  $$('#calSug .cal-chip').forEach(c => c.classList.toggle('on', c.dataset.k === fmtFlight(f)));
   if (!quiet) toast(`${fmtFlight(f)} 편을 입력했습니다`);
 }
 async function calSuggest(force) {
@@ -1331,13 +1333,24 @@ async function calSuggest(force) {
     const fl = uniqFl(r.flights);
     if (!fl.length) return show(`<div class="cal-box"><div class="cal-hd"><span>📅 ${esc(day)} 캘린더에 비행 일정이 없습니다</span><button type="button" class="cal-link" id="calRe">다시 불러오기</button></div></div>`), ($('#calRe').onclick = () => calSuggest(true));
     const empty = !$('#fltNo').value.trim() && !$('#dep').value.trim() && !$('#arr').value.trim();
-    const opts = fl.length > 1 ? [combineFlights(fl)] : fl;   // 연속 비행은 하나로만
-    show(`<div class="cal-box"><div class="cal-hd"><b>📅 ${esc(day)} 내 비행${fl.length > 1 ? ' ' + fl.length + '편' : ''}</b><button type="button" class="cal-link" id="calRe">다시 불러오기</button></div>
-      <div class="cal-chips">${opts.map((f, i) => `<button type="button" class="cal-chip" data-i="${i}" data-k="${esc(fmtFlight(f))}">${esc(fmtFlight(f))}</button>`).join('')}</div></div>`);
+    // LEG별로 나눠서 보여 주고, 하나만 또는 여러 개 골라서 보고서 하나로
+    const curNos = new Set(String($('#fltNo').value).toUpperCase().split(/[\/,\s]+/).map(n => n.replace(/^(WE|PTA)/, '').replace(/^0+(?=\d)/, '')).filter(Boolean));
+    let sel = fl.map(f => curNos.has(String(f.fltNo)));
+    if (!sel.some(Boolean)) sel = fl.map(() => true);
+    show(`<div class="cal-box"><div class="cal-hd"><b>📅 ${esc(day)} 내 비행${fl.length > 1 ? ' ' + fl.length + ' LEG' : ''}</b><button type="button" class="cal-link" id="calRe">다시 불러오기</button></div>
+      ${fl.length > 1 ? '<div class="cal-tip">보고할 편을 눌러 고르세요 · 여러 개 선택 가능</div>' : ''}
+      <div class="cal-chips">${fl.map((f, i) => `<button type="button" class="cal-chip leg-chip" data-i="${i}">${fl.length > 1 ? `<em>LEG ${i + 1}</em>` : ''}${esc(fmtFlight(f))}<i class="ck">✓</i></button>`).join('')}</div></div>`);
     $('#calRe').onclick = () => calSuggest(true);
-    $$('#calSug .cal-chip').forEach(c => c.onclick = () => applyFlight(opts[+c.dataset.i]));
-    const cur = fmtFlight({ fltNo: $('#fltNo').value.trim(), dep: $('#dep').value.trim(), arr: $('#arr').value.trim() });
-    $$('#calSug .cal-chip').forEach(c => c.classList.toggle('on', c.dataset.k === cur));
+    const paint = () => $$('#calSug .cal-chip').forEach(c => c.classList.toggle('on', !!sel[+c.dataset.i]));
+    const applySel = quiet => applyFlight(combineFlights(fl.filter((_, i) => sel[i])), quiet);
+    $$('#calSug .cal-chip').forEach(c => c.onclick = () => {
+      const i = +c.dataset.i;
+      sel[i] = !sel[i];
+      if (!sel.some(Boolean)) { sel[i] = true; return toast('보고할 편을 하나 이상 골라 주세요', 'err'); }
+      paint(); applySel(true);
+    });
+    paint();
+    const opts = [combineFlights(fl)];
     const onForm = !$('#app').classList.contains('hidden') && !$('#tab-write').classList.contains('hidden');   // 작성 화면을 보고 있을 때만 자동 입력
     if (empty && onForm) { applyFlight(opts[0], true); toast(`캘린더에서 ${fmtFlight(opts[0])} 편을 불러왔습니다`); }
   } catch (e) {
@@ -1427,6 +1440,7 @@ main{padding-bottom:calc(var(--bn-h) + 110px)!important}
 /* 전달사항 */
 .pill.msg{background:#E6F1FB;color:#0C447C}
 .day-card h3{color:var(--ink)!important;margin-bottom:10px}.day-flt{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #e7edf5}.day-flt .grow{flex:1}.day-flt b{display:block;font-size:16px;color:var(--ink)}.day-flt small{color:#5f6b7a;font-size:12.5px}.day-flt .btn{flex:none;padding:10px 12px;font-size:13.5px}
+.raw-link{display:block;margin:10px auto 0;font-size:12.5px;color:#5f6b7a}.raw-card{max-width:560px}.raw-card h3{color:var(--ink)!important}.raw-pre{white-space:pre-wrap;word-break:break-all;font-size:12px;line-height:1.5;background:#f4f6fa;border-radius:10px;padding:10px;max-height:55vh;overflow:auto;margin:0}
 .cal-who{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e7edf5;padding-bottom:8px;margin-bottom:10px;font-size:14px;color:var(--ink)}
 @media (max-width:360px){.h-hi{font-size:23px}.bnav button{font-size:10px}.h-day{height:40px}.h-day .n{width:26px;height:26px;line-height:26px;font-size:13px}}
 </style>
@@ -1606,12 +1620,25 @@ function showDayFlights(day, list) {
   box.className = 'revise-modal';
   box.innerHTML = `<div class="revise-card day-card"><h3>${M}월 ${D}일 (${dow}) 내 비행${an ? ' <span style="font-size:15px">' + an[0] + '</span>' : ''}</h3>
     ${list.map((f, i) => `<div class="day-flt"><div class="grow"><b>${list.length > 1 ? `<em class="leg">LEG ${i + 1}</em>` : ''}${esc(fltNos(f.fltNo))} <span class="rt">${esc([f.dep, f.arr].filter(Boolean).join(' → '))}</span></b></div></div>`).join('')}
-    <div class="st-row"><button class="btn" data-c="close">닫기</button><button class="btn primary" data-c="go">Cabin Report 작성</button></div></div>`;
+    <div class="st-row"><button class="btn" data-c="close">닫기</button><button class="btn primary" data-c="go">Cabin Report 작성</button></div>
+    <button type="button" class="cal-link raw-link" data-c="raw">캘린더 원문 보기 (확인·문의용)</button></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
   box.addEventListener('click', e => { if (e.target === box) close(); });
   $('[data-c=close]', box).onclick = close;
   $('[data-c=go]', box).onclick = () => { close(); openDayReport(day, combineFlights(list)); };
+  $('[data-c=raw]', box).onclick = () => { close(); showCalRaw(day); };
+}
+// 캘린더 원문 (PDC가 보내 주는 내용 그대로) — 자동 입력이 안 될 때 확인용
+async function showCalRaw(day) {
+  if (!navigator.onLine) return toast('인터넷에 연결된 상태에서 확인할 수 있습니다', 'err');
+  const box = document.createElement('div');
+  box.className = 'revise-modal';
+  box.innerHTML = `<div class="revise-card raw-card"><h3>${esc(day)} 캘린더 원문</h3><p class="hint" style="margin:0 0 8px">PDC 캘린더가 보내 주는 내용 그대로입니다. 자동 입력이 안 되면 이 화면을 캡처해서 객실승무팀에 보내 주세요. (전화번호 등은 가려 주세요)</p><pre class="raw-pre">불러오는 중…</pre><div class="st-row"><button class="btn" data-c="close">닫기</button></div></div>`;
+  document.body.appendChild(box);
+  $('[data-c=close]', box).onclick = () => box.remove();
+  try { const r = await api('calRaw', { ...calWho(), date: day }); $('.raw-pre', box).textContent = r.text || '(내용 없음)'; }
+  catch (e) { $('.raw-pre', box).textContent = '불러오지 못했습니다: ' + e.message; }
 }
 async function openDayReport(day, flight) {
   const cur = await saveNow();
