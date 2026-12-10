@@ -1,5 +1,5 @@
 // Cabin Report service worker — 앱 화면은 오프라인에서도 열리게 캐시, 데이터 요청은 항상 네트워크
-const CACHE = 'ccr-crew-v33';
+const CACHE = 'ccr-crew-v34';
 const ASSETS = ['./', 'index.html', 'style.css', 'common.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'logo-navy.png', 'symbol-white.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

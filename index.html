@@ -187,11 +187,11 @@
         <label class="f"><span>Sector<i>*</i></span>
           <div class="pair"><input type="text" id="dep" maxlength="3" placeholder="예: ICN" required><span class="dash">–</span><input type="text" id="arr" maxlength="3" placeholder="예: NRT" required></div>
         </label>
-        <div class="f"><span class="lb-h">STD(출발지) - STA(도착지)</span>
+        <div class="f"><span class="lb-h">STD - STA</span>
           <div class="pair lb"><b class="lb-t">L</b><input type="time" id="std" aria-label="STD Local"><span class="dash">–</span><input type="time" id="sta" aria-label="STA Local"></div>
           <div class="pair lb"><b class="lb-t b">B</b><input type="time" id="stdB" aria-label="STD Base"><span class="dash">–</span><input type="time" id="staB" aria-label="STA Base"></div>
         </div>
-        <div class="f"><span class="lb-h">ATD(출발지) - ATA(도착지)</span>
+        <div class="f"><span class="lb-h">ATD - ATA</span>
           <div class="pair lb"><b class="lb-t">L</b><input type="time" id="atd" aria-label="ATD Local"><span class="dash">–</span><input type="time" id="ata" aria-label="ATA Local"></div>
           <div class="pair lb"><b class="lb-t b">B</b><input type="time" id="atdB" aria-label="ATD Base"><span class="dash">–</span><input type="time" id="ataB" aria-label="ATA Base"></div>
         </div>
@@ -456,7 +456,7 @@ const lbFix = (h, r) => h.replace(/<th>STD-STA<\/th><td>[\s\S]*?<\/td><th>ATD-AT
     if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
     return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
       .replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
-      .replace('<th>Duty + Cockpit<br>/ Cabin Crew</th>', '<th>Flight Crew</th>').replace('<th>STD-STA</th>', '<th>STD-STA<br><small>(출발지-도착지)</small></th>').replace('<th>ATD-ATA</th>', '<th>ATD-ATA<br><small>(출발지-도착지)</small></th>');
+      .replace('<th>Duty + Cockpit<br>/ Cabin Crew</th>', '<th>Flight Crew</th>');
   }; })();
 // ETC 세부 구분(ETC / 제안) — 이전 버전 common.js를 쓰고 있어도 적용되도록
 (() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e) { e.subs = ['기타', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
