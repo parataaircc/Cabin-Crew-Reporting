@@ -187,12 +187,13 @@
         <label class="f"><span>Sector<i>*</i></span>
           <div class="pair"><input type="text" id="dep" maxlength="3" placeholder="예: ICN" required><span class="dash">–</span><input type="text" id="arr" maxlength="3" placeholder="예: NRT" required></div>
         </label>
-        <label class="f"><span>STD - STA</span>
+        <label class="f one-time"><span>STD - STA <small class="lt-tag">Local Time</small></span>
           <div class="pair"><input type="time" id="std"><span class="dash">–</span><input type="time" id="sta"></div>
         </label>
-        <label class="f"><span>ATD - ATA</span>
+        <label class="f one-time"><span>ATD - ATA <small class="lt-tag">Local Time</small></span>
           <div class="pair"><input type="time" id="atd"><span class="dash">–</span><input type="time" id="ata"></div>
         </label>
+        <div class="f full hidden" id="legTimes"></div>
       </div>
     </section>
 
@@ -444,12 +445,17 @@ const stPill = s => s === 'done' ? '<span class="pill done">제출 완료</span>
 (() => { if (!CONFIG.TEAMS.some(t => t.id === 'SUPPORT')) CONFIG.TEAMS.splice(CONFIG.TEAMS.length - 1, 0, { id: 'SUPPORT', name: '객실지원파트' });
   if (!CONFIG.SELFDEV_TEAMS.includes('SUPPORT')) CONFIG.SELFDEV_TEAMS.push('SUPPORT'); })();
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
+// Cabin Duty 순서
+const CABIN_ORDER = ['L1', 'L2', 'L3', 'L4', 'R1', 'R2', 'R2S', 'R2A', 'R3', 'R4', 'GL', 'GR'];
+const sortCabin = list => (list || []).map((c, i) => [c, i]).sort((a, b) => { const x = CABIN_ORDER.indexOf(String(a[0].duty || '').toUpperCase()), y = CABIN_ORDER.indexOf(String(b[0].duty || '').toUpperCase()); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || a[1] - b[1]; }).map(p => p[0]);
 // 시각 칸: (L) Local · (B) Base 두 줄
 const lbCell = (a, b, c, d) => { const p = (x, y) => (x || y) ? `${esc(x || '--:--')} - ${esc(y || '--:--')}` : ''; return (c || d) ? [p(a, b) ? p(a, b) + ' <small>(L)</small>' : '', p(c, d) + ' <small>(B)</small>'].filter(Boolean).join('<br>') : p(a, b); };
-const lbFix = (h, r) => h.replace(/<th>STD-STA<\/th><td>[\s\S]*?<\/td><th>ATD-ATA<\/th><td>[\s\S]*?<\/td>/, `<th>STD-STA</th><td>${lbCell(r.std, r.sta, r.stdB, r.staB)}</td><th>ATD-ATA</th><td>${lbCell(r.atd, r.ata, r.atdB, r.ataB)}</td>`);
+// LEG별 시각이 있으면 'WE513 14:45 - 16:35' 줄로
+const legCell = (r, k1, k2, fb) => (r.legTimes && r.legTimes.length > 1) ? r.legTimes.map(l => `<b>${esc(l.flt)}</b> ${(l[k1] || l[k2]) ? esc(l[k1] || '--:--') + ' - ' + esc(l[k2] || '--:--') : '-'}`).join('<br>') : fb;
+const lbFix = (h, r) => h.replace(/<th>STD-STA<\/th><td>[\s\S]*?<\/td><th>ATD-ATA<\/th><td>[\s\S]*?<\/td>/, `<th>STD-STA<br><small>(Local Time)</small></th><td>${legCell(r, 'std', 'sta', lbCell(r.std, r.sta, r.stdB, r.staB))}</td><th>ATD-ATA<br><small>(Local Time)</small></th><td>${legCell(r, 'atd', 'ata', lbCell(r.atd, r.ata, r.atdB, r.ataB))}</td>`);
 (() => { const base = renderReportSheet;
   renderReportSheet = function (r, opt) {
-    let h = lbFix(base(r, opt), r).replace(statusPill(r.status), stPill(r.status))
+    let h = lbFix(base(Object.assign({}, r, { cabin: sortCabin(r.cabin) }), opt), r).replace(statusPill(r.status), stPill(r.status))
       .replace('<div class="sheet">', '<div class="sheet cr-sheet"><img class="sheet-wm" src="logo-navy.png" alt="" aria-hidden="true">').replace(/<tr><th>수신 · 참조<\/th>[\s\S]*?<\/tr>/, '');
     if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
     return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
@@ -781,8 +787,8 @@ function collect() {
     pax: $('#pax').value,
     fltNo: fltNos($('#fltNo').value),
     sector: ($('#dep').value.trim() || $('#arr').value.trim()) ? `${$('#dep').value.trim().toUpperCase()}-${$('#arr').value.trim().toUpperCase()}` : '',
-    std: $('#std').value, sta: $('#sta').value, atd: $('#atd').value, ata: $('#ata').value,
-    cockpit: readCrew('cockpit'), cabin: readCrew('cabin'),
+    ...timesOut(),
+    cockpit: readCrew('cockpit'), cabin: sortCabin(readCrew('cabin')),   // Cabin: L1·L2·L3·L4·R1·R2·R2A·R3·R4·GL·GR 순서
     content: $('#content').value.trim(),
     etc: $('#etc').value.trim(),
     photos,
@@ -811,6 +817,7 @@ function fillForm(d) {
   const [dep = '', ...rest] = (d.sector || '').split('-');
   $('#dep').value = dep; $('#arr').value = rest.join('-');
   ['std', 'sta', 'atd', 'ata', 'content', 'etc'].forEach(k => $('#' + k).value = d[k] || '');
+  setLegTimes(d.legTimes && d.legTimes.length > 1 ? d.legTimes : null);
   $('#cockpitList').innerHTML = ''; $('#cabinList').innerHTML = '';
   (d.cockpit && d.cockpit.length ? d.cockpit : [{ duty: 'PIC' }, { duty: 'FO' }]).forEach(c => addCrew('cockpit', c.duty, c.name));
   (d.cabin && d.cabin.length ? d.cabin : [{ duty: 'L1' }, { duty: 'R1' }]).forEach(c => addCrew('cabin', c.duty, c.name));
@@ -964,8 +971,17 @@ function validate(r) {
     toast(`필수 증빙 자료(${t.evidence}) 사진을 1장 이상 첨부해 주세요`, 'err'); return false;
   }
   if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('필수 항목을 확인해 주세요', 'err'); return false; }
+  // Flight Crew: 이름을 적은 승무원은 Duty도 선택 (보고서에 'L1 이루온'처럼 Duty가 이름 앞에 붙음)
+  const noDuty = $$('#cockpitList .crew-row, #cabinList .crew-row').filter(row => row.querySelector('.c-name').value.trim() && !row.querySelector('.c-duty').value.trim());
+  if (noDuty.length) {
+    noDuty.forEach(row => row.querySelector('.c-duty').classList.add('invalid'));
+    noDuty[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('Flight Crew의 Duty를 선택해 주세요 (' + noDuty.map(row => row.querySelector('.c-name').value.trim()).join(', ') + ')', 'err');
+    return false;
+  }
   return true;
 }
+document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('c-duty')) e.target.classList.remove('invalid'); });
 $('#purRep').addEventListener('change', () => $('#purRep').classList.remove('invalid'));
 $('#ssm').addEventListener('change', () => { $('#ssm').classList.remove('invalid'); applySsm(); });
 function applySsm() { const v = ($('input[name=ssm]:checked') || {}).value; $('#ssmBox').classList.toggle('hidden', !(v === '완료' || v === '예정')); }
@@ -1276,6 +1292,22 @@ function openCalModal() {
   };
 }
 let calReq = 0;
+// LEG별 시각 (LEG 2개 이상 선택했을 때)
+let legTimes = null;
+function setLegTimes(list) {
+  legTimes = list && list.length > 1 ? list : null;
+  $$('.one-time').forEach(el => el.classList.toggle('hidden', !!legTimes));
+  const box = $('#legTimes'); box.classList.toggle('hidden', !legTimes);
+  if (!legTimes) { box.innerHTML = ''; return; }
+  const row = (k1, k2) => legTimes.map((l, i) => `<div class="pair lt-row"><b class="lt-leg">LEG ${i + 1}<small>${esc(l.flt)}</small></b><input type="time" data-i="${i}" data-k="${k1}" value="${esc(l[k1] || '')}"><span class="dash">–</span><input type="time" data-i="${i}" data-k="${k2}" value="${esc(l[k2] || '')}"></div>`).join('');
+  box.innerHTML = `<span class="lt-h">STD - STA <small class="lt-tag">Local Time</small></span>${row('std', 'sta')}<span class="lt-h">ATD - ATA <small class="lt-tag">Local Time</small></span>${row('atd', 'ata')}`;
+  $$('input', box).forEach(inp => inp.addEventListener('input', () => { legTimes[+inp.dataset.i][inp.dataset.k] = inp.value; }));
+}
+function timesOut() {
+  if (!legTimes) return { std: $('#std').value, sta: $('#sta').value, atd: $('#atd').value, ata: $('#ata').value, legTimes: [] };
+  const L = legTimes, last = L[L.length - 1];
+  return { std: L[0].std || '', sta: last.sta || '', atd: L[0].atd || '', ata: last.ata || '', legTimes: L.map(l => ({ flt: l.flt, sector: l.sector, std: l.std || '', sta: l.sta || '', atd: l.atd || '', ata: l.ata || '' })) };
+}
 // 편명: '513, 514' / 'WE513/WE514' → 'WE513, WE514'
 function fltNos(v) {
   return String(v || '').toUpperCase().split(/[\/,\s]+/).map(n => n.replace(/^(WE|PTA)/, '').replace(/^0+(?=\d)/, '')).filter(Boolean).map(n => CONFIG.FLIGHT_PREFIX + n).join(', ');
@@ -1291,7 +1323,7 @@ function combineFlights(list) {
   const last = list[list.length - 1];
   return { date: list[0].date, fltNo: list.map(f => f.fltNo).filter(Boolean).join(', '), dep: route[0], arr: route.slice(1).join('-'),
     std: list[0].std || '', sta: last.sta || '', stdB: list[0].stdB || '', staB: last.staB || '',
-    atd: list[0].atd || '', ata: last.ata || '', atdB: list[0].atdB || '', ataB: last.ataB || '', depL: list[0].depL || '', arrB: last.arrB || '', hl: list[0].hl || '', crew: crew, done: !!last.done, all: true };
+    atd: list[0].atd || '', ata: last.ata || '', atdB: list[0].atdB || '', ataB: last.ataB || '', depL: list[0].depL || list[0].std || '', arrB: last.arrB || last.staB || last.sta || '', legs: list, hl: list[0].hl || '', crew: crew, done: !!last.done, all: true };
 }
 function fmtFlight(f) { return `${f.fltNo ? fltNos(f.fltNo) : '편명 없음'} ${f.dep && f.arr ? f.dep + '→' + String(f.arr).replace(/-/g, '→') : ''}`.trim(); }
 function applyFlight(f, quiet) {
@@ -1299,7 +1331,17 @@ function applyFlight(f, quiet) {
   if (f.dep) $('#dep').value = f.dep;
   if (f.arr) $('#arr').value = f.arr;
   // 자동 입력은 ATD·ATA만: ATD = 메모의 출발 시각 (L), ATA = 메모의 도착 시각 (B)
-  $('#atd').value = f.depL || ''; $('#ata').value = f.arrB || '';
+  const tA = x => x.depL || x.atd || x.std || '', tB = x => x.arrB || x.ataB || x.staB || x.ata || x.sta || '';
+  if (f.legs && f.legs.length > 1) {   // 여러 LEG → LEG별 STD-STA · ATD-ATA
+    const old = legTimes || [];
+    setLegTimes(f.legs.map(l => { const o = old.find(x => x.flt === fltNos(l.fltNo)) || {}; return { flt: fltNos(l.fltNo), sector: l.dep + '-' + l.arr, std: o.std || l.std || '', sta: o.sta || l.sta || '', atd: o.atd || tA(l), ata: o.ata || tB(l) }; }));
+  } else {
+    setLegTimes(null);
+    if (f.std && !$('#std').value) $('#std').value = f.std;   // 출발 전에 기억해 둔 예정 시각이 있으면
+    if (f.sta && !$('#sta').value) $('#sta').value = f.sta;
+    if (tA(f)) $('#atd').value = tA(f);
+    if (tB(f)) $('#ata').value = tB(f);
+  }
   if (f.hl) {   // A/C Reg: 742 → HL8742, 기종도 함께
     $('#hlNo').value = f.hl; $('#hlNo').classList.remove('invalid');
     const ac = CONFIG.AIRCRAFT.find(a => a.hl === f.hl);
@@ -1354,6 +1396,9 @@ async function calSuggest(force) {
       paint(); applySel(true);
     });
     paint();
+    // 이미 편명이 들어가 있어도 시각·HL·승무원이 비어 있으면 최신 캘린더 내용으로 채우기
+    const onForm0 = !$('#app').classList.contains('hidden') && !$('#tab-write').classList.contains('hidden');
+    if (onForm0 && curNos.size && (!$('#atd').value || !$('#ata').value || !$('#hlNo').value)) applySel(true);
     const opts = [combineFlights(fl)];
     const onForm = !$('#app').classList.contains('hidden') && !$('#tab-write').classList.contains('hidden');   // 작성 화면을 보고 있을 때만 자동 입력
     if (empty && onForm) { applyFlight(opts[0], true); toast(`캘린더에서 ${fmtFlight(opts[0])} 편을 불러왔습니다`); }
@@ -1448,6 +1493,8 @@ main{padding-bottom:calc(var(--bn-h) + 110px)!important}
 .day-card h3{color:var(--ink)!important;margin-bottom:10px}.day-flt{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #e7edf5}.day-flt .grow{flex:1}.day-flt b{display:block;font-size:16px;color:var(--ink)}.day-flt small{color:#5f6b7a;font-size:12.5px}.day-flt .btn{flex:none;padding:10px 12px;font-size:13.5px}
 .raw-link{display:block;margin:10px auto 0;font-size:12.5px;color:#5f6b7a}.raw-card{max-width:560px}.raw-card h3{color:var(--ink)!important}.raw-pre{white-space:pre-wrap;word-break:break-all;font-size:12px;line-height:1.5;background:#f4f6fa;border-radius:10px;padding:10px;max-height:55vh;overflow:auto;margin:0}
 .lb-h{display:block;font-size:13px;font-weight:600;color:var(--muted,#6b7684);margin-bottom:6px}.pair.lb{align-items:center;margin-bottom:6px}.lb-t{flex:none;width:26px;height:26px;border-radius:7px;background:#E6F1FB;color:#0C447C;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-right:6px}.lb-t.b{background:#FAEEDA;color:#854F0B}
+.lt-tag{font-size:11px;font-weight:700;color:#185FA5;background:#E6F1FB;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.lt-h{display:block;font-size:13px;font-weight:600;color:var(--muted,#6b7684);margin:4px 0 6px}.lt-row{align-items:center;margin-bottom:6px;display:flex;gap:6px}.lt-row input{flex:1 1 0;min-width:0}.lt-leg{flex:none;width:62px;font-size:12px;color:#0C447C;line-height:1.2}.lt-leg small{display:block;font-weight:600;color:#5f6b7a;font-size:11px}
 .cal-who{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e7edf5;padding-bottom:8px;margin-bottom:10px;font-size:14px;color:var(--ink)}
 @media (max-width:360px){.h-hi{font-size:23px}.bnav button{font-size:10px}.h-day{height:40px}.h-day .n{width:26px;height:26px;line-height:26px;font-size:13px}}
 </style>
@@ -1568,7 +1615,7 @@ const annivOf = k => {
 
 /* --- 홈 달력: 캘린더 연동 시 비행 있는 날에 ✈ --- */
 let calMon = ymd(new Date()).slice(0, 7);
-const calKey = () => 'cr_calm2_' + (profile && profile.empNo);
+const calKey = () => 'cr_calm3_' + (profile && profile.empNo);
 function calCache() { try { return JSON.parse(localStorage.getItem(calKey()) || '{}'); } catch (e) { return {}; } }
 // 같은 날 같은 편은 한 번만
 function uniqFl(list) { const seen = {}; return (list || []).filter(f => { const k = [f.date, String(f.fltNo).replace(/^0+/, ''), f.dep, f.arr].join('|'); if (seen[k]) return false; seen[k] = 1; return true; }); }
