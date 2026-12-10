@@ -60,7 +60,7 @@
       <a class="big-btn" data-go="selfdev" href="#"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span class="tx"><b>자기계발</b><small>증빙 사진 제출</small></span><span class="badge hidden" id="sdHomeBadge">임시저장</span></a>
     </div>
     <a class="home-link" data-go="drafts" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>임시저장 <small>제출 전 항목</small></span><span class="badge hidden" id="homeDraftBadge"></span><span class="chev">›</span></a>
-    <a class="home-link" data-go="sent" href="#"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>제출 내역 <small>최근 2주</small></span><span class="chev">›</span></a>
+    <a class="home-link" data-go="sent" href="#"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>제출 내역 <small>최근 2주</small><span class="bang hidden" id="homeBang">!</span></span><span class="chev">›</span></a>
     <div class="home-foot">제출은 온라인에서만 가능하며, 오프라인에서는 이 기기에 임시저장됩니다.<br>Ver.1.0</div>
   </div>
 </div>
@@ -78,7 +78,7 @@
     <button data-tab="write" class="on">Cabin Report</button>
     <button data-tab="selfdev">자기계발</button>
     <button data-tab="drafts">임시저장<span class="badge hidden" id="draftBadge"></span></button>
-    <button data-tab="sent">제출 내역</button>
+    <button data-tab="sent">제출 내역<span class="bang hidden" id="sentBang">!</span></button>
   </nav>
 
   <!-- 작성 -->
@@ -336,6 +336,17 @@ button,a,.cat-btn,.seg label{touch-action:manipulation}
 .g-sample{margin-top:10px}.g-sample summary{cursor:pointer;font-weight:600;font-size:13px;color:#1b2a5e}
 .sample-tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}.sample-tbl th,.sample-tbl td{border:1px solid #d8dde8;padding:5px 7px;text-align:left;vertical-align:top}
 .sample-tbl th{background:#f1f4f9;white-space:nowrap;width:1%}
+.pill.revise{background:#fde2e2;color:#c53030;font-weight:700}
+.bang{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e53e3e;color:#fff;font-size:12px;font-weight:800;margin-left:5px;vertical-align:middle;line-height:1}
+.revise-line{margin-top:4px;color:#c53030;font-size:13px;font-weight:600}
+.revise-box{margin-top:12px;padding:10px 12px;border:1px solid #f5a3a3;background:#fff5f5;border-radius:10px;color:#9b2c2c}.revise-box small{color:#9b2c2c;opacity:.8}
+.revise-modal{position:fixed;inset:0;z-index:200;background:rgba(8,20,45,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.revise-card{background:#fff;border-radius:14px;max-width:440px;width:100%;max-height:80vh;overflow:auto;padding:18px}.revise-card h3{margin:0 0 6px;color:#c53030;font-size:17px}
+.revise-item{border:1px solid #f1d0d0;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}.revise-item .t{font-weight:700}.revise-item .meta{font-size:12.5px;color:var(--muted)}
+.st-row{display:flex;gap:8px;margin-top:12px}.st-row .btn{flex:1}
+.cr-sheet{position:relative;overflow:hidden}
+.sheet-wm{position:absolute;left:50%;top:50%;width:72%;max-width:520px;transform:translate(-50%,-50%) rotate(-18deg);opacity:.06;pointer-events:none;z-index:3;user-select:none}
+@media print{.sheet-wm{opacity:.07;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 <script src="common.js"></script>
 <script>
@@ -417,10 +428,13 @@ function sampleHtml() {
 const PURSER_CATS = ['Service', 'VOC'];
 const needPurser = c => PURSER_CATS.includes(c);
 Object.values(CONFIG.ROUTING).forEach(rt => { rt.cc = rt.cc.filter(t => t !== 'PURSER'); });
+// 처리 상태 표시: 접수중 / 수정 요청 / 제출 완료 (common.js의 statusPill 대신 사용)
+const stPill = s => s === 'done' ? '<span class="pill done">제출 완료</span>' : s === 'revise' ? '<span class="pill revise">수정 요청</span>' : '<span class="pill wait">접수중</span>';
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
 (() => { const base = renderReportSheet;
   renderReportSheet = function (r, opt) {
-    let h = base(r, opt).replace(/<tr><th>수신 · 참조<\/th>[\s\S]*?<\/tr>/, '');
+    let h = base(r, opt).replace(statusPill(r.status), stPill(r.status))
+      .replace('<div class="sheet">', '<div class="sheet cr-sheet"><img class="sheet-wm" src="logo-navy.png" alt="" aria-hidden="true">').replace(/<tr><th>수신 · 참조<\/th>[\s\S]*?<\/tr>/, '');
     if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
     return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
       .replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
@@ -610,7 +624,7 @@ async function startApp() {
   fillForm(d || {}); renderPhotos();
   await loadSd();
   updateNet(); renderHistory();
-  loadSent().then(ok => ok && renderHistory());
+  loadSent().then(ok => { if (ok) renderHistory(); showReviseAlert(); });
 }
 
 /* ---------- 탭 ---------- */
@@ -621,7 +635,7 @@ $$('.tabs button').forEach(b => b.onclick = () => {
   if (b.dataset.tab === 'sent') loadSent().then(ok => ok && renderHistory());
   scrollTo(0, 0);
 });
-const goTab = t => $(`.tabs button[data-tab="${t}"]`).click();
+const goTab = t => { $('#home').classList.add('hidden'); $('#app').classList.remove('hidden'); $(`.tabs button[data-tab="${t}"]`).click(); };
 
 /* ---------- 카테고리 선택 ---------- */
 let cat = { category: '', sub: '', type: '' };
@@ -1044,22 +1058,51 @@ async function renderHistory() {
 
   // 제출 내역 — 최근 2주 (서버 기준)
   const recent = x => Date.now() - new Date(x.submittedAt).getTime() < 14 * 864e5;
-  const crList = (sent.cr || []).filter(recent).sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
+  const crList = (sent.cr || []).filter(r => r.status === 'revise' || recent(r)).sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
   const sdList = (sent.sd || []).filter(recent).sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
   const cmt = r => (r.comments || []).length ? ` · <b style="color:var(--accent)">코멘트 ${r.comments.length}</b>` : '';
   $('#sentCR').innerHTML = crList.map(r => `
     <div class="item clickable" data-view="${esc(r.id)}"><div class="grow"><div class="t">${esc(r.title)}</div>
       <div class="meta">${esc([catLabelOf(r), r.date, [r.fltNo, r.sector].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}${cmt(r)}</div>
-      <div class="meta">제출일 ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 수정 ' + fmtDate(r.updatedAt) : ''}</div></div>
-      ${statusPill(r.status)}</div>`).join('') || '<div class="empty">최근 2주 동안 제출한 Cabin Report가 없습니다</div>';
+      <div class="meta">제출일 ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 수정 ' + fmtDate(r.updatedAt) : ''}</div>
+      ${r.status === 'revise' ? `<div class="revise-line">❗ 수정 요청: ${esc(r.reviseMsg || '')}</div>` : ''}</div>
+      ${stPill(r.status)}</div>`).join('') || '<div class="empty">최근 2주 동안 제출한 Cabin Report가 없습니다</div>';
   $('#sentSD').innerHTML = sdList.map(r => `
     <div class="item clickable" data-sdview="${esc(r.id)}"><div class="grow"><div class="t">자기계발 증빙 · 사진 ${r.photoCount}장</div>
       <div class="meta">제출일 ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 사진 추가 ' + fmtDate(r.updatedAt) : ''}</div></div>
-      ${statusPill(r.status)}</div>`).join('') || '<div class="empty">최근 2주 동안 제출한 자기계발이 없습니다</div>';
+      ${stPill(r.status)}</div>`).join('') || '<div class="empty">최근 2주 동안 제출한 자기계발이 없습니다</div>';
   $$('[data-view]').forEach(el => el.onclick = () => viewSent(crList.find(r => r.id === el.dataset.view)));
   $$('[data-sdview]').forEach(el => el.onclick = () => viewSdSent(sdList.find(r => r.id === el.dataset.sdview)));
+  markRevise();
   $('#sentNote').innerHTML = (!navigator.onLine && sent.at ? `<b>오프라인</b> · ${fmtSaved(sent.at)}에 불러온 내역입니다. ` : '') +
     '내가 제출한 내역 중 <b>최근 2주</b>만 표시됩니다. 관리자가 <b>제출 완료</b> 처리하기 전까지 수정할 수 있습니다.';
+}
+
+/* 수정 요청 — 제출 내역 탭·홈에 ! 표시, 로그인 시 팝업 */
+const reviseList = () => (sent.cr || []).filter(r => r.status === 'revise');
+function markRevise() {
+  const n = reviseList().length;
+  ['#sentBang', '#homeBang'].forEach(q => { const el = $(q); if (el) el.classList.toggle('hidden', !n); });
+}
+function showReviseAlert() {
+  markRevise();
+  const list = reviseList();
+  const key = 'cr_revise_seen_' + (profile && profile.authAt);
+  if (!list.length || sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, '1');   // 로그인할 때마다 한 번
+  const box = document.createElement('div');
+  box.className = 'revise-modal';
+  box.innerHTML = `<div class="revise-card"><h3>❗ 수정 요청이 있습니다 (${list.length}건)</h3>
+    <p class="hint" style="margin:0 0 10px">객실승무팀에서 아래 보고서의 수정을 요청했습니다. 내용을 확인하고 수정해서 다시 제출해 주세요.</p>
+    ${list.map(r => `<div class="revise-item" data-rv="${esc(r.id)}"><div class="t">${esc(r.title)}</div>
+      <div class="meta">${esc([catLabelOf(r), r.date, r.fltNo].filter(Boolean).join(' · '))}</div>
+      <div class="revise-line">${esc(r.reviseMsg || '')}</div></div>`).join('')}
+    <div class="st-row"><button class="btn" id="rvClose">나중에</button><button class="btn primary" id="rvGo">확인하러 가기</button></div></div>`;
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  $('#rvClose', box).onclick = close;
+  $('#rvGo', box).onclick = () => { close(); goTab('sent'); };
+  $$('[data-rv]', box).forEach(el => el.onclick = () => { close(); goTab('sent'); viewSent(list.find(r => r.id === el.dataset.rv)); });
 }
 
 /* 제출한 Cabin Report 보기 + 수정 */
@@ -1069,7 +1112,8 @@ function viewSent(r) {
   $('#detailArea').innerHTML = renderReportSheet(r);
   $('#detailActions').innerHTML = r.status === 'done'
     ? '<div class="lock-note">관리자가 <b>제출 완료</b> 처리한 보고서라 수정할 수 없습니다.</div>'
-    : '<div style="margin-top:12px"><button class="btn primary" style="width:100%" id="editBtn">이 보고서 수정하기</button></div>';
+    : (r.status === 'revise' ? `<div class="revise-box"><b>❗ 수정 요청</b> <small>${fmtDate(r.reviseAt)} ${esc(r.reviseBy || '')}</small><div>${esc(r.reviseMsg || '')}</div></div>` : '') +
+      `<div style="margin-top:12px"><button class="btn primary" style="width:100%" id="editBtn">${r.status === 'revise' ? '수정해서 다시 제출하기' : '이 보고서 수정하기'}</button></div>`;
   if ($('#editBtn')) $('#editBtn').onclick = () => startEdit(r);
   $('#drawer').classList.add('open'); $('#dBg').classList.add('open');
 }
@@ -1077,7 +1121,7 @@ function viewSent(r) {
 function viewSdSent(r) {
   if (!r) return;
   $('#dTitle').textContent = '자기계발 증빙';
-  $('#detailArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기계발 증빙</h2></div>${statusPill(r.status)}</div>
+  $('#detailArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기계발 증빙</h2></div>${stPill(r.status)}</div>
     <table class="form-table"><tr><th>이름</th><td>${esc(r.name)}</td><th>사번</th><td>${esc(r.empNo)}</td></tr>
     <tr><th>제출일</th><td colspan="3">${fmtDate(r.submittedAt)}</td></tr><tr><th>증빙 사진</th><td colspan="3">${r.photoCount}장</td></tr></table></div>`;
   $('#detailActions').innerHTML = r.status === 'done'

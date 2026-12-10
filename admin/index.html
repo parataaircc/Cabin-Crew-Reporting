@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08265e">
-<style>.gate select{min-height:44px;border-radius:9px;padding:10px 11px;width:100%}</style>
+<style>.gate select{min-height:44px;border-radius:9px;padding:10px 11px;width:100%}.pill.revise{background:#fde2e2;color:#c53030;font-weight:700}
+.st-btns{display:flex;gap:8px}.st-btns .btn{flex:1}.warn-btn{background:#fff5f5;border-color:#f5a3a3;color:#c53030}
+.cr-sheet{position:relative;overflow:hidden}
+.sheet-wm{position:absolute;left:50%;top:50%;width:72%;max-width:520px;transform:translate(-50%,-50%) rotate(-18deg);opacity:.06;pointer-events:none;z-index:3;user-select:none}
+@media print{.sheet-wm{opacity:.07;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
@@ -42,7 +47,7 @@
         <label class="f span2"><span>분기</span><select id="fQuarter"></select></label>
         <label class="f"><span>카테고리</span><select id="fCat"></select></label>
         <label class="f"><span>SSM 보고 (Safety)</span><select id="fSsm"><option value="">전체</option><option>완료</option><option>예정</option><option>해당 없음</option></select></label>
-        <label class="f"><span>상태</span><select id="fStatus"><option value="">전체</option><option value="submitted">제출 · 확인 전</option><option value="done">제출 완료</option></select></label>
+        <label class="f"><span>상태</span><select id="fStatus"><option value="">전체</option><option value="submitted">접수중</option><option value="revise">수정 요청</option><option value="done">제출 완료</option></select></label>
         <label class="f span2"><span>검색 (제목·내용·편명·HL·보고자)</span><input type="search" id="fQ" placeholder="예: WE701, 기내식, HL8709"></label>
       </div>
       <div class="stat" id="stat"></div>
@@ -93,7 +98,7 @@
   <div class="drawer-top">
     <button class="btn small" id="dClose">← 닫기</button>
     <div class="grow" id="dTitle"></div>
-    <button class="btn small accent" id="dPrint">인쇄 / PDF</button>
+    <button class="btn small accent" id="dPrint" title="보고자·승무원 이름은 비공개로 인쇄됩니다">인쇄 / PDF (이름 비공개)</button>
   </div>
   <div class="drawer-body"><div id="printArea"></div><div id="adminBox" class="admin-box no-print"></div></div>
 </aside>
@@ -106,10 +111,13 @@
 const PURSER_CATS = ['Service', 'VOC'];
 const needPurser = c => PURSER_CATS.includes(c);
 Object.values(CONFIG.ROUTING).forEach(rt => { rt.cc = rt.cc.filter(t => t !== 'PURSER'); });
+// 처리 상태 표시: 접수중 / 수정 요청 / 제출 완료 (common.js의 statusPill 대신 사용)
+const stPill = s => s === 'done' ? '<span class="pill done">제출 완료</span>' : s === 'revise' ? '<span class="pill revise">수정 요청</span>' : '<span class="pill wait">접수중</span>';
 // 보고서 화면 문구 보정 — 객실사무장 보고 여부 · 기종 · 현지시간 (common.js 수정 없이 적용)
 (() => { const base = renderReportSheet;
   renderReportSheet = function (r, opt) {
-    let h = base(r, opt);
+    let h = base(r, opt).replace(statusPill(r.status), stPill(r.status))
+      .replace('<div class="sheet">', '<div class="sheet cr-sheet"><img class="sheet-wm" src="logo-navy.png" alt="" aria-hidden="true">');
     if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
     return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
       .replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
@@ -200,7 +208,7 @@ function renderSd() {
   $('#sRows').innerHTML = group
     ? byPerson(list).map(p => `<tr class="row" data-q="${esc(p.empNo)}"><td><b>${esc(p.name)}</b></td><td>${esc(p.empNo)}</td><td>${p.count}</td><td>${p.photos}</td><td>${fmtDate(p.last)}</td></tr>`).join('')
     : list.map(r => `<tr class="row" data-id="${esc(r.id)}"><td>${fmtDate(r.submittedAt)}</td><td><b>${esc(r.name)}</b></td>
-        <td>${esc(r.empNo)}</td><td>📷 ${r.photoCount}</td><td>${statusPill(r.status)}</td></tr>`).join('');
+        <td>${esc(r.empNo)}</td><td>📷 ${r.photoCount}</td><td>${stPill(r.status)}</td></tr>`).join('');
   $('#sNoRows').classList.toggle('hidden', list.length > 0);
   const sdDone = list.filter(r => r.status === 'done').length;
   $('#sStat').innerHTML = `<span>총 <b>${list.length}</b>건</span><span>제출 인원 <b>${new Set(list.map(r => r.empNo)).size}</b>명</span><span>제출 완료 <b>${sdDone}</b> · 확인 전 <b>${list.length - sdDone}</b></span>`;
@@ -213,12 +221,12 @@ $('#sReload').onclick = loadSd;
 function openSd(id) {
   const r = selfdev.find(x => x.id === id);
   $('#dTitle').textContent = `자기계발 · ${r.name}`;
-  $('#printArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기계발 증빙</h2></div>${statusPill(r.status)}</div>
+  $('#printArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기계발 증빙</h2></div>${stPill(r.status)}</div>
     <table class="form-table"><tr><th>이름</th><td>${esc(r.name)}</td><th>사번</th><td>${esc(r.empNo)}</td></tr>
     <tr><th>제출일</th><td colspan="3">${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 사진 추가 ' + fmtDate(r.updatedAt) : ''}</td></tr>
     <tr><th>증빙 사진</th><td colspan="3"><div class="sheet-photos" data-photos></div></td></tr></table></div>`;
   const done = r.status === 'done';
-  $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${statusPill(r.status)}</h3>
+  $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${stPill(r.status)}</h3>
     <p class="hint" style="margin:0 0 10px">${done ? fmtDate(r.doneAt) + ' 제출 완료 처리 · 승무원은 사진을 더 추가할 수 없습니다.' : '제출 완료 처리하면 승무원이 사진을 더 추가할 수 없습니다.'}</p>
     <button class="btn ${done ? '' : 'primary'}" id="sdStatusBtn" style="width:100%">${done ? '제출 완료 취소' : '제출 완료 처리'}</button></section>`;
   $('#sdStatusBtn').onclick = async () => {
@@ -272,7 +280,7 @@ function render() {
       <td>${esc(r.date)}</td><td><b>${esc(r.fltNo)}</b></td><td>${esc(r.sector)}</td><td>${esc(r.hlNo)}</td>
       <td>${esc(catLabelOf(r))}</td><td>${esc(r.title)}</td><td>${esc(r.reporter)}</td>
       <td class="${r.ssm === '완료' || r.ssm === '예정' ? 'ssm-y' : ''}">${esc(r.ssm)}</td><td>${r.photoCount ? '📷 ' + r.photoCount : '-'}</td>
-      <td>${statusPill(r.status)}${(r.comments || []).length ? ` <span class="hint">💬${r.comments.length}</span>` : ''}</td>
+      <td>${stPill(r.status)}${(r.comments || []).length ? ` <span class="hint">💬${r.comments.length}</span>` : ''}</td>
     </tr>`).join('');
   $('#noRows').classList.toggle('hidden', list.length > 0);
   const ssmY = list.filter(r => r.ssm === '완료' || r.ssm === '예정').length;
@@ -300,16 +308,20 @@ const isReceiverTeam = () => Object.values(CONFIG.ROUTING).some(rt => rt.to.incl
 function renderAdminBox(r) {
   const done = r.status === 'done';
   if (!routeOf(r).to.includes(auth.team)) {
-    $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${statusPill(r.status)}</h3>
+    $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${stPill(r.status)}</h3>
       <p class="hint" style="margin:0 0 6px">${r.anonymous ? '🔒 보고자·승무원 이름은 <b>익명</b> 처리되어 보입니다.' : ''}</p>
       <p class="hint" style="margin:0">${esc(teamName(auth.team))}은(는) 이 보고서의 <b>참조</b> 부서로, <b>조회만</b> 가능합니다. 제출 완료 처리와 코멘트는 수신 부서(${esc(routeOf(r).to.map(teamName).join(', '))})에서 합니다.</p></section>`;
     return;
   }
   $('#adminBox').innerHTML = `
     <section class="card">
-      <h3>처리 상태 ${statusPill(r.status)}</h3>
-      <p class="hint" style="margin:0 0 10px">${done ? `${fmtDate(r.doneAt)} ${esc(r.doneBy || '')} 제출 완료 처리 · 승무원은 더 이상 수정할 수 없습니다.` : '제출 완료 처리하면 승무원이 이 보고서를 더 이상 수정할 수 없습니다.'}</p>
-      <button class="btn ${done ? '' : 'primary'}" id="statusBtn" style="width:100%">${done ? '제출 완료 취소 (승무원 수정 허용)' : '제출 완료 처리'}</button>
+      <h3>처리 상태 ${stPill(r.status)}</h3>
+      <p class="hint" style="margin:0 0 10px">${done ? `${fmtDate(r.doneAt)} ${esc(r.doneBy || '')} 제출 완료 처리 · 승무원은 더 이상 수정할 수 없습니다.` : r.status === 'revise' ? `${fmtDate(r.reviseAt)} 수정 요청 · 승무원이 고쳐서 다시 제출하면 '접수중'으로 바뀝니다.<br><b>요청 내용:</b> ${esc(r.reviseMsg || '')}` : '제출 완료 처리하면 승무원이 이 보고서를 더 이상 수정할 수 없습니다.'}</p>
+      <div class="st-btns"><button class="btn ${done ? '' : 'primary'}" id="statusBtn">${done ? '제출 완료 취소 (승무원 수정 허용)' : '제출 완료 처리'}</button>${done ? '' : '<button class="btn warn-btn" id="reviseOpen">수정 요청</button>'}</div>
+      <div id="reviseBox" class="hidden" style="margin-top:10px">
+        <textarea id="reviseText" placeholder="승무원이 수정해야 할 내용을 적어 주세요 (승무원 로그인 시 팝업으로 보입니다)"></textarea>
+        <button class="btn warn-btn" id="reviseBtn" style="margin-top:8px;width:100%">수정 요청 보내기</button>
+      </div>
     </section>
     <section class="card">
       <h3>관리자 코멘트 <span class="hint" style="margin:0;font-weight:400">· 승무원 '제출 내역'에서 함께 보입니다</span></h3>
@@ -320,10 +332,23 @@ function renderAdminBox(r) {
     if (!confirm(done ? '제출 완료를 취소할까요? 승무원이 다시 수정할 수 있게 됩니다.' : '제출 완료 처리할까요? 승무원은 이 보고서를 더 이상 수정할 수 없습니다.')) return;
     await adminAction('setStatus', { id: r.id, status: done ? 'submitted' : 'done' }, done ? '제출 완료를 취소했습니다' : '제출 완료 처리했습니다');
   };
+  if ($('#reviseOpen')) $('#reviseOpen').onclick = () => { $('#reviseBox').classList.toggle('hidden'); $('#reviseText').focus(); };
+  if ($('#reviseBtn')) $('#reviseBtn').onclick = async () => {
+    const b = $('#reviseBtn'); if (b.disabled) return;
+    const text = $('#reviseText').value.trim();
+    if (!text) return toast('수정 요청 내용을 입력해 주세요', 'err');
+    b.disabled = true; b.textContent = '보내는 중…';
+    await adminAction('setStatus', { id: r.id, status: 'revise', text }, '수정 요청을 보냈습니다');
+    if (document.body.contains(b)) { b.disabled = false; b.textContent = '수정 요청 보내기'; }
+  };
   $('#cmtBtn').onclick = async () => {
+    const b = $('#cmtBtn'); if (b.disabled) return;   // 두 번 눌러도 한 번만 등록
     const text = $('#cmtText').value.trim();
     if (!text) return toast('코멘트를 입력해 주세요', 'err');
-    await adminAction('comment', { id: r.id, text }, '코멘트를 등록했습니다');
+    b.disabled = true; const label = b.textContent; b.textContent = '등록 중…';
+    const cid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    await adminAction('comment', { id: r.id, text, cid }, '코멘트를 등록했습니다');
+    if (document.body.contains(b)) { b.disabled = false; b.textContent = label; }
   };
 }
 async function adminAction(action, payload, okMsg) {
@@ -359,8 +384,23 @@ const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#dBg').cla
 $('#dClose').onclick = closeDrawer; $('#dBg').onclick = closeDrawer;
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); closeDrawer(); } });
 $('#lightbox').onclick = () => $('#lightbox').classList.remove('open');
+// 타부서 송부용 PDF: 보고자·승무원(Flight Crew) 이름을 모두 비공개로 바꿔서 인쇄, 인쇄 후 화면은 원래대로
+function hideNamesForPrint() {
+  const saved = [];
+  $$('table.form-table th', $('#printArea')).forEach(th => {
+    const key = th.textContent.replace(/\s+/g, '');
+    if (key !== '보고자' && key !== 'FlightCrew') return;
+    const td = th.nextElementSibling; if (!td) return;
+    saved.push([td, td.innerHTML]);
+    td.innerHTML = key === '보고자' ? '비공개' : '<div><b>Cockpit</b> 비공개</div><div><b>Cabin</b> 비공개</div>';
+  });
+  return () => saved.forEach(([td, h]) => { td.innerHTML = h; });
+}
 $('#dPrint').onclick = () => {
   if ($$('.ph-load', $('#printArea')).length) return toast('사진을 모두 불러온 뒤 인쇄해 주세요');
+  const restore = hideNamesForPrint();
+  let done = false; const back = () => { if (!done) { done = true; restore(); } };
+  addEventListener('afterprint', back, { once: true });
   window.print();
 };
 
@@ -379,7 +419,7 @@ function crRow(r, cols) {
   const v = { '날짜': r.date, '구분': r.reportType || '', '제안 분야': r.proposalArea || '', '객실사무장 보고 여부': r.purserReport || '', '수신': rt.to.map(teamName).join(', '), '참조': rt.cc.map(teamName).join(', '), '이름': r.reporter, '사번': r.empNo, 'SSM 보고': r.ssm, '제목': r.title, '기종': r.acType || '', 'HL No.': r.hlNo,
     '승객수': r.pax, 'FLT No.': r.fltNo, 'Sector': r.sector, 'STD-STA': pair(r.std, r.sta), 'ATD-ATA': pair(r.atd, r.ata),
     'Cockpit': crew(r.cockpit), 'Cabin Crew': crew(r.cabin), '내용': r.content, '기타': r.etc, '사진 수': r.photoCount,
-    '사진 폴더': r.folderUrl || '', '제출일': fmtDate(r.submittedAt), '상태': r.status === 'done' ? '제출 완료' : '제출', '관리자 코멘트': cm };
+    '사진 폴더': r.folderUrl || '', '제출일': fmtDate(r.submittedAt), '상태': r.status === 'done' ? '제출 완료' : r.status === 'revise' ? '수정 요청' : '접수중', '관리자 코멘트': cm };
   return cols.map(c => v[c] ?? '');
 }
 function sheetFrom(aoa, widths, merges) {
@@ -430,7 +470,7 @@ function sdWorkbook(items) {
     merges.push({ s: { r: aoa.length, c: 0 }, e: { r: aoa.length, c: cols.length - 1 } });
     aoa.push([`■ ${y}년 ${+mm}월  (${list.length}건 · ${new Set(list.map(r => r.empNo)).size}명)`]);
     aoa.push(cols);
-    list.forEach(r => aoa.push([r.name, r.empNo, fmtDate(r.submittedAt), r.photoCount, r.folderUrl || '', r.status === 'done' ? '제출 완료' : '제출']));
+    list.forEach(r => aoa.push([r.name, r.empNo, fmtDate(r.submittedAt), r.photoCount, r.folderUrl || '', r.status === 'done' ? '제출 완료' : '접수중']));
     aoa.push([]);
   });
   if (!aoa.length) aoa.push(cols, ['(제출 내역 없음)']);
