@@ -38,6 +38,7 @@
 
 <div id="app" class="hidden">
   <header class="topbar">
+    <button class="icon-btn" id="backBtn" aria-label="뒤로">‹ 뒤로</button>
     <img class="tb-logo" src="symbol-white.png" alt="">
     <h1>WE Reports <small id="teamLabel"></small></h1>
     <span class="chip demo hidden" id="demoChip">데모</span>
@@ -47,7 +48,37 @@
   <nav class="tabs hidden" id="viewTabs">
     <button data-view="report" class="on">Cabin Report</button>
     <button data-view="selfdev">자기개발</button>
+    <button data-view="med" class="hidden">물품신청</button>
   </nav>
+  <main id="view-med" class="hidden">
+    <section class="card">
+      <div class="mc-tabs" id="mCats"><button type="button" data-cat="med" class="on">💊 메디컬</button><button type="button" data-cat="sup">🧰 상시기용품</button></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 8px">
+        <h3 style="margin:0;flex:1" id="mTitle">메디컬 신청</h3>
+        <select id="mBoard"></select>
+        <select id="mStatus"><option value="open">처리 전 (신청·수령 완료)</option><option value="">전체</option><option value="requested">신청</option><option value="received">수령 완료</option><option value="done">보충 완료</option></select>
+        <button class="btn small btn-reload" id="mReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button>
+      </div>
+      <p class="hint" style="margin:0 0 8px">승무원 게시판에는 '신청' 상태만 보입니다(수령 완료하면 사라짐). 기종(A330/A320)은 관리자 화면에만 표시됩니다. 보충이 끝나면 '보충 완료'를 눌러 주세요.</p>
+      <div id="mList"></div>
+    </section>
+    <section class="card">
+      <h3 id="mItemsTitle">약품 목록</h3>
+      <p class="hint" style="margin:0 0 6px">한 줄에 하나씩 · 승무원 화면에는 가나다순으로 보이고, 맨 아래에 '기타(직접 입력)'가 자동으로 붙습니다.</p>
+      <textarea id="mItems" rows="8"></textarea>
+      <button class="btn accent" id="mItemsSave" style="margin-top:8px;width:100%">목록 저장</button>
+    </section>
+    <section class="card">
+      <h3>게시판 관리 <span class="hint" style="margin:0;font-weight:400">· 메디컬·상시기용품 공통 · 항공기가 늘면 추가하세요</span></h3>
+      <div id="mBoards"></div>
+      <div class="mb-add">
+        <select id="mbKind"><option value="aircraft">항공기</option><option value="office">사무실</option></select>
+        <input id="mbName" placeholder="예: HL8800 / 제주사무실">
+        <select id="mbType"><option value="A330">A330 (FWD/AFT 구분)</option><option value="A320">A320</option></select>
+        <button class="btn small" id="mbAdd">+ 게시판 추가</button>
+      </div>
+    </section>
+  </main>
   <main id="view-report">
     <section class="card">
       <div class="filters">
@@ -59,7 +90,7 @@
       </div>
       <div class="stat" id="stat"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn small" id="reload">새로고침</button>
+        <button class="btn small btn-reload" id="reload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button>
         <button class="btn small accent" id="csv">분기 엑셀 저장 (.xlsx)</button>
       </div>
     </section>
@@ -86,7 +117,7 @@
       </div>
       <div class="stat" id="sStat"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn small" id="sReload">새로고침</button>
+        <button class="btn small btn-reload" id="sReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button>
         <button class="btn small accent" id="sCsv">분기 엑셀 저장 (.xlsx)</button>
       </div>
     </section>
@@ -112,8 +143,6 @@
 <div class="lightbox" id="lightbox"><img alt=""></div>
 
 <script src="common.js"></script>
-<script src="xlsx-style.min.js" defer></script>
-<script src="exceljs.min.js" defer></script>
 <script>
 // 객실사무장은 참조자가 아님 (작성 안내: 기타 '객실사무장 보고 여부 CHK') — Service · VOC만 보고 여부 선택
 const PURSER_CATS = ['Service', 'VOC'];
@@ -242,6 +271,8 @@ $$('#viewTabs button').forEach(b => b.onclick = () => {
   $$('#viewTabs button').forEach(x => x.classList.toggle('on', x === b));
   $('#view-report').classList.toggle('hidden', b.dataset.view !== 'report');
   $('#view-selfdev').classList.toggle('hidden', b.dataset.view !== 'selfdev');
+  $('#view-med').classList.toggle('hidden', b.dataset.view !== 'med');
+  if (b.dataset.view === 'med') loadMed();
   if (b.dataset.view === 'selfdev' && !sdLoaded) loadSd();
 });
 async function loadSd() {
@@ -311,14 +342,17 @@ function openSd(id) {
 }
 async function start() {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-  $('#teamLabel').textContent = teamName(auth.team) + (isReceiverTeam() ? ' · 수신' : ' · 참조 (조회만)');
+  $('#teamLabel').textContent = teamName(auth.team) + (isReceiverTeam() ? ' · 수신' : ' · 참조');
   buildCatFilter(); syncXlsxBtn();
   if (!visibleCats().length && canSelfDev()) {   // 객실지원파트: 자기개발만 조회
-    $('#teamLabel').textContent = teamName(auth.team) + ' · 자기개발 참조 (조회만)';
+    $('#teamLabel').textContent = teamName(auth.team) + ' · 자기개발 참조';
     $('#viewTabs').classList.remove('hidden'); $('#viewTabs [data-view="report"]').classList.add('hidden');
     $('#viewTabs [data-view="selfdev"]').click(); return;
   }
-  $('#viewTabs').classList.toggle('hidden', !canSelfDev());
+  const canMed = CONFIG.MED_TEAMS ? CONFIG.MED_TEAMS.includes(auth.team) : auth.team === 'CABIN';
+  $('#viewTabs [data-view="med"]').classList.toggle('hidden', !canMed);
+  $('#viewTabs [data-view="selfdev"]').classList.toggle('hidden', !canSelfDev());
+  $('#viewTabs').classList.toggle('hidden', !canSelfDev() && !canMed);
   await load();
 }
 async function load() {
@@ -382,10 +416,16 @@ async function openDetail(id) {
 const isReceiverTeam = () => Object.values(CONFIG.ROUTING).some(rt => rt.to.includes(auth.team));
 function renderAdminBox(r) {
   const done = r.status === 'done';
-  if (!routeOf(r).to.includes(auth.team)) {
+  if (!routeOf(r).to.includes(auth.team)) {   // 참조 부서: 상태는 보기만, 코멘트는 작성 가능 (다른 부서 코멘트는 비공개)
     $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${stPill(r.status)}</h3>
-      <p class="hint" style="margin:0 0 6px">${r.anonymous ? '🔒 보고자·승무원 이름은 <b>익명</b> 처리되어 보입니다.' : ''}</p>
-      <p class="hint" style="margin:0">${esc(teamName(auth.team))}은(는) 이 보고서의 <b>참조</b> 부서로, <b>조회만</b> 가능합니다. 제출 완료 처리와 코멘트는 수신 부서(${esc(routeOf(r).to.map(teamName).join(', '))})에서 합니다.</p></section>`;
+      <p class="hint" style="margin:0 0 6px">${r.anonymous ? '🔒 보고자·승무원 이름은 <b>비공개</b>입니다.' : ''}</p>
+      <p class="hint" style="margin:0">${esc(teamName(auth.team))}은(는) 이 보고서의 <b>참조</b> 부서입니다. 제출 완료·수정 요청은 수신 부서(${esc(routeOf(r).to.map(teamName).join(', '))})에서 합니다.</p></section>
+      <section class="card">
+      <h3>관리자 코멘트 <span class="hint" style="margin:0;font-weight:400">· 승무원 '제출 내역'에 전달사항으로 보입니다 · 다른 부서의 코멘트는 비공개</span></h3>
+      <textarea id="cmtText" placeholder="보고서에 대한 확인 내용, 추가 요청 사항 등을 남겨 주세요"></textarea>
+      <button class="btn accent" id="cmtBtn" style="margin-top:8px;width:100%">코멘트 등록 (${esc(teamName(auth.team))})</button>
+    </section>`;
+    bindComment(r);
     return;
   }
   $('#adminBox').innerHTML = `
@@ -416,6 +456,9 @@ function renderAdminBox(r) {
     await adminAction('setStatus', { id: r.id, status: 'revise', text }, '수정 요청을 보냈습니다');
     if (document.body.contains(b)) { b.disabled = false; b.textContent = '수정 요청 보내기'; }
   };
+  bindComment(r);
+}
+function bindComment(r) {
   $('#cmtBtn').onclick = async () => {
     const b = $('#cmtBtn'); if (b.disabled) return;   // 두 번 눌러도 한 번만 등록
     const text = $('#cmtText').value.trim();
@@ -440,7 +483,15 @@ async function adminAction(action, payload, okMsg) {
     renderAdminBox(res.report); $('.drawer-body').scrollTop = scroll;
   } catch (e) { toast(e.message, 'err'); }
 }
-function openDrawer() { $('#drawer').classList.add('open'); $('#dBg').classList.add('open'); }
+function openDrawer() { $('#drawer').classList.add('open'); $('#dBg').classList.add('open'); try { history.pushState({ d: 1 }, ''); } catch (e) {} }
+// 뒤로: 보고서 상세가 열려 있으면 닫고, 아니면 관리자 화면에서 나가기 (휴대폰 뒤로가기 버튼도 같음)
+function goBackAdmin() {
+  if ($('#drawer').classList.contains('open')) { closeDrawer(); return true; }
+  if (confirm('관리자 화면에서 나갈까요? (로그아웃됩니다)')) { sessionStorage.removeItem('cr_admin'); location.href = (CONFIG.CREW_URL || '../') + '?logout=admin'; }
+  return false;
+}
+$('#backBtn').onclick = () => { if ($('#drawer').classList.contains('open')) history.back(); else goBackAdmin(); };
+window.addEventListener('popstate', () => { if ($('#drawer').classList.contains('open')) closeDrawer(); });
 // 동영상 (Cabin Report) — 눌러서 재생
 const videoCache = {};
 function showVideos(r) {
@@ -480,7 +531,8 @@ async function loadPhotos(r, kind) {
   }
 }
 const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#dBg').classList.remove('open'); };
-$('#dClose').onclick = closeDrawer; $('#dBg').onclick = closeDrawer;
+const closeByBack = () => { if (history.state && history.state.d) history.back(); else closeDrawer(); };
+$('#dClose').onclick = closeByBack; $('#dBg').onclick = closeByBack;
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); closeDrawer(); } });
 $('#lightbox').onclick = () => $('#lightbox').classList.remove('open');
 // 타부서 송부용 PDF: 보고자·승무원(Flight Crew) 이름, 관리자 코멘트·수정 요청을 비공개로 바꿔서 인쇄, 인쇄 후 화면은 원래대로
@@ -616,18 +668,94 @@ async function saveXlsx(wb, name, items, target) {
     toast('엑셀을 저장했습니다', 'ok');
   } catch (e) { toast('사진을 넣지 못해 사진 없이 저장합니다: ' + e.message, 'err'); XLSX.writeFile(wb, name); }
 }
-$('#csv').onclick = () => {
-  if (!window.XLSX) return toast('엑셀 기능을 불러오는 중입니다. 잠시 후 다시 눌러 주세요', 'err');
+// 엑셀 기능(약 1.4MB)은 엑셀 저장을 누를 때만 불러옴 — 관리자 화면이 빨리 열리도록
+const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error(src + '를 불러오지 못했습니다')); document.head.appendChild(el); });
+let xlsxLoading = null;
+function loadXlsxLibs() {
+  if (window.XLSX && window.ExcelJS) return Promise.resolve();
+  if (!xlsxLoading) { toast('엑셀 기능을 불러오는 중…'); xlsxLoading = Promise.all([window.XLSX ? 0 : loadScript('xlsx-style.min.js'), window.ExcelJS ? 0 : loadScript('exceljs.min.js').catch(() => 0)]).finally(() => { xlsxLoading = null; }); }
+  return xlsxLoading;
+}
+$('#csv').onclick = async () => {
+  try { await loadXlsxLibs(); } catch (e) { return toast(e.message, 'err'); }
   const q = quarterOf('fQuarter');
   saveXlsx(crWorkbook(reports), `CabinReport_${q.key.replace('-Q', '_')}${({ month: '월', quarter: '분기', year: '년' })[q.kind]}.xlsx`, reports, 'cr');
 };
-$('#sCsv').onclick = () => {
-  if (!window.XLSX) return toast('엑셀 기능을 불러오는 중입니다. 잠시 후 다시 눌러 주세요', 'err');
+$('#sCsv').onclick = async () => {
+  try { await loadXlsxLibs(); } catch (e) { return toast(e.message, 'err'); }
   const q = quarterOf('sQuarter');
   saveXlsx(sdWorkbook(selfdev), `자기개발_${q.key.replace('-Q', '_')}${({ month: '월', quarter: '분기', year: '년' })[q.kind]}.xlsx`, selfdev, 'sd');
 };
 
 if (auth) start();
 </script>
+
+<script>
+/* ===== 메디컬 (객실승무팀) ===== */
+let med = { boards: [], items: { med: [], sup: [] }, requests: [] }, mCat = 'med';
+const MCN = { med: ['메디컬', '약품'], sup: ['상시기용품', '물품'] };
+$$('#mCats [data-cat]').forEach(b => b.onclick = () => { mCat = b.dataset.cat; $$('#mCats [data-cat]').forEach(x => x.classList.toggle('on', x === b)); renderMed(); });
+const MST = { requested: ['신청', 'm-req'], received: ['수령 완료', 'm-rcv'], done: ['보충 완료', 'm-done'] };
+const medDT = iso => iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+async function loadMed() {
+  $('#mList').innerHTML = '<p class="hint">불러오는 중…</p>';
+  try { med = await api('medAdmin', { team: auth.team, password: auth.password }); renderMed(); }
+  catch (e) { $('#mList').innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
+}
+function renderMed() {
+  const vis = med.boards.filter(b => !b.hidden), cur = $('#mBoard').value;
+  const REQ = med.requests.filter(r => (r.cat || 'med') === mCat);
+  $('#mTitle').textContent = MCN[mCat][0] + ' 신청'; $('#mItemsTitle').textContent = MCN[mCat][0] + ' ' + MCN[mCat][1] + ' 목록';
+  const openN = id => REQ.filter(r => r.board === id && r.status !== 'done').length;
+  $('#mBoard').innerHTML = '<option value="">전체 게시판</option>' + vis.map(b => `<option value="${esc(b.id)}">${esc(b.name)}${b.type ? ' (' + b.type + ')' : ''} · 처리 전 ${openN(b.id)}</option>`).join('');
+  $('#mBoard').value = cur;
+  const bf = $('#mBoard').value, sf = $('#mStatus').value;
+  const list = REQ.filter(r => (!bf || r.board === bf) && (sf === 'open' ? r.status !== 'done' : !sf || r.status === sf));
+  $('#mList').innerHTML = list.length ? list.map(r => `<div class="m-card"><div class="m-top"><b>${esc(r.boardName)}</b>${(med.boards.find(x => x.id === r.board) || {}).type ? `<span class="m-type">${esc(med.boards.find(x => x.id === r.board).type)}</span>` : ''}${r.pos ? `<span class="m-pos">${esc(r.pos)}</span>` : ''}<span class="m-st ${MST[r.status][1]}">${MST[r.status][0]}</span><span class="grow"></span><small>${esc(r.by)} · ${medDT(r.at)}</small></div>
+    <ul class="m-items">${r.items.map(x => `<li>${esc(x.name)}${x.qty ? ` <b>${esc(x.qty)}</b>` : ''}</li>`).join('')}</ul>${r.note ? `<p class="m-note">${esc(r.note)}</p>` : ''}
+    <div class="m-foot"><small>${r.receivedAt ? `수령 ${esc(r.receivedBy)} ${medDT(r.receivedAt)}` : ''}${r.doneAt ? ` · 보충 ${esc(r.doneBy || '')} ${medDT(r.doneAt)}` : ''}</small>
+    <button class="btn small ${r.status === 'done' ? '' : 'primary'}" data-mdone="${esc(r.id)}" data-undo="${r.status === 'done' ? 1 : ''}">${r.status === 'done' ? '보충 완료 취소' : '보충 완료'}</button></div></div>`).join('') : '<p class="hint">해당하는 신청이 없습니다</p>';
+  $$('[data-mdone]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { const res = await api('medDone', { team: auth.team, password: auth.password, id: b.dataset.mdone, undo: !!b.dataset.undo }); const i = med.requests.findIndex(x => x.id === res.request.id); med.requests[i] = res.request; renderMed(); toast(b.dataset.undo ? '보충 완료를 취소했습니다' : '보충 완료 처리했습니다', 'ok'); }
+    catch (e) { toast(e.message, 'err'); b.disabled = false; }
+  });
+  // 게시판 관리
+  $('#mBoards').innerHTML = vis.map((b, i) => `<div class="mb-row"><span class="mb-kind">${b.kind === 'office' ? '사무실' : '항공기'}</span><input value="${esc(b.name)}" data-bn="${esc(b.id)}"><span class="mb-type">${b.type ? esc(b.type) + (b.type === 'A330' ? ' · FWD/AFT' : '') : ''}</span><button class="btn small" data-bdel="${esc(b.id)}">숨기기</button></div>`).join('') +
+    '<button class="btn small" id="mbSave" style="margin-top:6px">이름 변경 저장</button>';
+  const saveBoards = async list => { try { const r = await api('medBoards', { team: auth.team, password: auth.password, boards: list }); med.boards = r.boards; renderMed(); toast('게시판을 저장했습니다', 'ok'); } catch (e) { toast(e.message, 'err'); } };
+  $('#mbSave').onclick = () => saveBoards(vis.map(b => ({ ...b, name: ($(`[data-bn="${CSS.escape(b.id)}"]`).value || b.name).trim() })));
+  $$('[data-bdel]').forEach(b => b.onclick = () => { if (confirm('이 게시판을 숨길까요? 신청 기록은 남아 있습니다.')) saveBoards(vis.filter(x => x.id !== b.dataset.bdel)); });
+  $('#mItems').value = (med.items[mCat] || []).join('\n');
+}
+$('#mBoard').onchange = renderMed; $('#mStatus').onchange = renderMed; $('#mReload').onclick = loadMed;
+$('#mbKind').onchange = () => { $('#mbType').classList.toggle('hidden', $('#mbKind').value === 'office'); };
+$('#mbAdd').onclick = async () => {
+  const name = $('#mbName').value.trim().toUpperCase().replace(/^(\d{4})$/, 'HL$1');
+  if (!name) return toast('게시판 이름을 입력해 주세요 (예: HL8800)', 'err');
+  const kind = $('#mbKind').value, vis = med.boards.filter(b => !b.hidden);
+  const old = med.boards.find(b => b.name === name || b.id === name);
+  const list = old ? vis.concat([{ ...old, hidden: false, type: kind === 'office' ? '' : $('#mbType').value }]) : vis.concat([{ name: kind === 'office' ? $('#mbName').value.trim() : name, kind, type: kind === 'office' ? '' : $('#mbType').value }]);
+  try { const r = await api('medBoards', { team: auth.team, password: auth.password, boards: list }); med.boards = r.boards; $('#mbName').value = ''; renderMed(); toast('게시판을 추가했습니다', 'ok'); } catch (e) { toast(e.message, 'err'); }
+};
+$('#mItemsSave').onclick = async () => {
+  try { const r = await api('medItems', { team: auth.team, password: auth.password, cat: mCat, items: $('#mItems').value.split('\n') }); med.items[r.cat] = r.items; renderMed(); toast(`${MCN[r.cat][0]} 목록을 저장했습니다 (${r.items.length}개)`, 'ok'); } catch (e) { toast(e.message, 'err'); }
+};
+</script>
+<style>
+.m-card{border:1px solid #e3e8ef;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.m-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.m-top .grow{flex:1}.m-top small{color:#6b7684}
+.m-pos{font-size:11px;font-weight:800;background:#FAEEDA;color:#854F0B;border-radius:6px;padding:1px 7px}
+.m-st{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px}.m-req{background:#FCEBEB;color:#A32D2D}.m-rcv{background:#E6F1FB;color:#0C447C}.m-done{background:#eef0f3;color:#5f6b7a}
+.m-items{margin:6px 0;padding-left:18px}.m-items li{margin:2px 0}.m-note{margin:4px 0;color:#444;font-size:13.5px;white-space:pre-wrap}
+.m-foot{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}.m-foot small{color:#6b7684}
+.mb-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mb-row input{flex:1;min-width:0}.mb-kind{font-size:12px;font-weight:700;color:#0C447C;width:44px}.mb-type{font-size:12px;color:#6b7684;width:110px}
+.mb-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #eef0f3}.mb-add input{flex:1;min-width:140px}
+#mBoard,#mStatus{min-height:38px;width:auto;flex:0 1 auto}
+.mb-add select{width:auto}
+#view-med .mc-tabs{display:flex;gap:6px;background:#f2f5f9;border-radius:14px;padding:4px}#view-med .mc-tabs button{flex:1;border:0;background:none;border-radius:10px;min-height:40px;font-weight:800;color:#5f6b7a;cursor:pointer;font-size:15px}#view-med .mc-tabs button.on{background:#042C53;color:#fff}
+.m-type{font-size:11px;font-weight:700;color:#5f6b7a;border:1px solid #dfe5ec;border-radius:6px;padding:1px 6px}
+.ic-reload{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}.btn-reload{display:inline-flex!important;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px!important}.btn-reload:active .ic-reload{transform:rotate(180deg);transition:transform .25s}
+</style>
 </body>
 </html>
