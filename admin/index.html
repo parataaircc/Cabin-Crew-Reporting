@@ -53,16 +53,9 @@
   </nav>
   <main id="view-station" class="hidden">
     <section class="card">
-      <div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><h3 style="margin:0;flex:1">Station INFO</h3><button class="btn small accent" id="stNew">+ 스테이션 추가</button></div>
-      <p class="hint" style="margin:0 0 8px">승무원 앱 홈 'Station INFO'에 보이는 내용입니다. 저장하면 바로 반영됩니다. (전화번호·인터넷 주소는 승무원 화면에서 눌러서 바로 연결돼요)</p>
-      <div id="stList"></div>
-    </section>
-    <section class="card hidden" id="stForm">
-      <h3 id="stFormTitle">스테이션 추가</h3>
-      <div class="st-row"><label>공항 코드<input id="stCode" maxlength="4" placeholder="예: KIX" autocomplete="off" style="text-transform:uppercase"></label>
-        <label style="flex:1">공항 · 도시명<input id="stName" maxlength="80" placeholder="예: 오사카 간사이 국제공항"></label></div>
-      <label class="st-lbl">내용<textarea id="stBody" rows="14" placeholder="예)&#10;■ 공항 정보&#10;터미널: T1&#10;&#10;■ 호텔&#10;○○호텔 / +81-6-0000-0000&#10;&#10;■ 이동&#10;공항 → 호텔 셔틀 약 40분&#10;&#10;■ 비상 연락처&#10;지점장 +81-90-0000-0000"></textarea></label>
-      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="stDel">삭제</button><span style="flex:1"></span><button class="btn" id="stCancel">취소</button><button class="btn primary" id="stSave">저장</button></div>
+      <div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><h3 style="margin:0;flex:1">Station INFO (PDF)</h3><button class="btn small btn-reload" id="stReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
+      <p class="hint" style="margin:0 0 10px">국가별로 PDF 1개씩 올립니다. 새 PDF를 올리면 기존 파일을 바꾸고 승무원 앱에 바로 반영됩니다(앱에 자동 저장되어 오프라인에서도 열림). PDF 책갈피가 있으면 앱에서 목차로 보입니다. · 최대 30MB</p>
+      <div id="stRows"></div>
     </section>
   </main>
   <main id="view-med" class="hidden">
@@ -88,7 +81,7 @@
       <div id="mBoards"></div>
       <div class="mb-add">
         <select id="mbKind"><option value="aircraft">항공기</option><option value="office">사무실</option></select>
-        <input id="mbName" placeholder="예: HL8800 / 제주사무실">
+        <input id="mbName" placeholder="ex: HL8800 / 제주사무실">
         <select id="mbType"><option value="A330">A330 (FWD/AFT 구분)</option><option value="A320">A320</option></select>
         <button class="btn small" id="mbAdd">+ 게시판 추가</button>
       </div>
@@ -101,7 +94,7 @@
         <label class="f"><span>카테고리</span><select id="fCat"></select></label>
         <label class="f"><span>SSM 보고 (Safety)</span><select id="fSsm"><option value="">전체</option><option>완료</option><option>예정</option><option>해당 없음</option></select></label>
         <label class="f"><span>상태</span><select id="fStatus"><option value="">전체</option><option value="submitted">접수중</option><option value="revise">수정 요청</option><option value="done">제출 완료</option></select></label>
-        <label class="f span2"><span>검색 (제목·내용·편명·HL·보고자)</span><input type="search" id="fQ" placeholder="예: WE701, 기내식, HL8709"></label>
+        <label class="f span2"><span>검색 (제목·내용·편명·HL·보고자)</span><input type="search" id="fQ" placeholder="ex: WE701, 기내식, HL8709"></label>
       </div>
       <div class="stat" id="stat"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -127,7 +120,7 @@
     <section class="card">
       <div class="filters">
         <label class="f span2"><span>기간 (분기 · 월)</span><select id="sQuarter"></select></label>
-        <label class="f span2"><span>검색 (이름·사번)</span><input type="search" id="sQ" placeholder="예: 홍길동, 123456"></label>
+        <label class="f span2"><span>검색 (이름·사번)</span><input type="search" id="sQ" placeholder="ex: 홍길동, 123456"></label>
         <label class="f span2"><span>보기</span><select id="sGroup"><option value="">제출 건별</option><option value="person">사람별 합계</option></select></label>
       </div>
       <div class="stat" id="sStat"></div>
@@ -294,7 +287,7 @@ $$('#viewTabs button').forEach(b => b.onclick = () => {
   if (b.dataset.view === 'selfdev' && !sdLoaded) loadSd();
 });
 async function loadSd() {
-  $('#sRows').innerHTML = '<tr><td colspan="5" class="empty">불러오는 중…</td></tr>';
+  $('#sRows').innerHTML = '<tr><td colspan="5" class="empty">Loading...</td></tr>';
   const q = quarterOf('sQuarter');
   try { selfdev = (await api('list', { team: auth.team, password: auth.password, from: q.from, to: q.to }, 'sd')).items; sdLoaded = true; renderSd(); }
   catch (e) { toast(e.message, 'err'); $('#sRows').innerHTML = ''; }
@@ -377,7 +370,7 @@ async function start() {
 }
 async function load() {
   if (Date.now() - auth.at > SESSION_MS) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); sessionStorage.removeItem('cr_admin'); return setTimeout(() => location.reload(), 1200); }
-  $('#rows').innerHTML = '<tr><td colspan="10" class="empty">불러오는 중…</td></tr>';
+  $('#rows').innerHTML = '<tr><td colspan="10" class="empty">Loading...</td></tr>';
   try {
     const q = quarterOf('fQuarter');
     const res = await api('list', { team: auth.team, password: auth.password, from: q.from, to: q.to });
@@ -526,7 +519,7 @@ function showVideos(r) {
   $('#printArea').after(box);
   $$('[data-vplay]', box).forEach(b => b.onclick = async () => {
     const v = list[+b.dataset.vplay], slot = $(`[data-vslot="${b.dataset.vplay}"]`, box);
-    b.disabled = true; b.textContent = '불러오는 중…';
+    b.disabled = true; b.textContent = 'Loading...';
     try {
       if (!videoCache[v.id]) {
         const d = (await api('videoGet', { team: auth.team, password: auth.password, reportId: r.id, fileId: v.id }, 'cr')).data;
@@ -540,7 +533,7 @@ function showVideos(r) {
 async function loadPhotos(r, kind) {
   if (kind !== 'selfdev') showVideos(r); else { const o = $('#vidAdmin'); if (o) o.remove(); }
   const box = $('[data-photos]', $('#printArea'));
-  box.innerHTML = (r.photos || []).map(p => `<div class="ph-load" data-f="${esc(p.id)}">사진 불러오는 중…</div>`).join('');
+  box.innerHTML = (r.photos || []).map(p => `<div class="ph-load" data-f="${esc(p.id)}">사진 Loading...</div>`).join('');
   for (const p of r.photos || []) {
     const ph = $(`[data-f="${CSS.escape(p.id)}"]`, box);
     try {
@@ -695,7 +688,7 @@ const loadScript = src => new Promise((res, rej) => { const el = document.create
 let xlsxLoading = null;
 function loadXlsxLibs() {
   if (window.XLSX && window.ExcelJS) return Promise.resolve();
-  if (!xlsxLoading) { toast('엑셀 기능을 불러오는 중…'); xlsxLoading = Promise.all([window.XLSX ? 0 : loadScript('xlsx-style.min.js'), window.ExcelJS ? 0 : loadScript('exceljs.min.js').catch(() => 0)]).finally(() => { xlsxLoading = null; }); }
+  if (!xlsxLoading) { toast('엑셀 기능을 Loading...'); xlsxLoading = Promise.all([window.XLSX ? 0 : loadScript('xlsx-style.min.js'), window.ExcelJS ? 0 : loadScript('exceljs.min.js').catch(() => 0)]).finally(() => { xlsxLoading = null; }); }
   return xlsxLoading;
 }
 $('#csv').onclick = async () => {
@@ -720,7 +713,7 @@ $$('#mCats [data-cat]').forEach(b => b.onclick = () => { mCat = b.dataset.cat; $
 const MST = { requested: ['신청', 'm-req'], received: ['수령 완료', 'm-rcv'], done: ['보충 완료', 'm-done'] };
 const medDT = iso => iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
 async function loadMed() {
-  $('#mList').innerHTML = '<p class="hint">불러오는 중…</p>';
+  $('#mList').innerHTML = '<p class="hint">Loading...</p>';
   try { med = await api('medAdmin', { team: auth.team, password: auth.password }); renderMed(); }
   catch (e) { $('#mList').innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
 }
@@ -755,7 +748,7 @@ $('#mBoard').onchange = renderMed; $('#mStatus').onchange = renderMed; $('#mRelo
 $('#mbKind').onchange = () => { $('#mbType').classList.toggle('hidden', $('#mbKind').value === 'office'); };
 $('#mbAdd').onclick = async () => {
   const name = $('#mbName').value.trim().toUpperCase().replace(/^(\d{4})$/, 'HL$1');
-  if (!name) return toast('게시판 이름을 입력해 주세요 (예: HL8800)', 'err');
+  if (!name) return toast('게시판 이름을 입력해 주세요 (ex: HL8800)', 'err');
   const kind = $('#mbKind').value, vis = med.boards.filter(b => !b.hidden);
   const old = med.boards.find(b => b.name === name || b.id === name);
   if (!confirm(`'${name}' 게시판을 추가할까요?`)) return;
@@ -783,51 +776,61 @@ $('#mItemsSave').onclick = async () => {
 .ic-reload{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}.btn-reload{display:inline-flex!important;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px!important}.btn-reload:active .ic-reload{transform:rotate(180deg);transition:transform .25s}
 </style>
 <script>
-/* ---------- Station INFO 관리 (객실승무팀) ---------- */
-let stations = [], stEdit = null;
+/* ---------- Station INFO PDF 관리 (객실승무팀) — 국가별(KOR·JPN·CHN·VNM·USA) · 1.5MB씩 나눠 올림 ---------- */
+const ST_CATS = ['KOR', 'JPN', 'CHN', 'VNM', 'USA'];
 const stDT = iso => iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+const stMB = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + 'MB';
+let stAll = {};
 async function loadStations() {
-  $('#stList').innerHTML = '<p class="hint">불러오는 중…</p>';
-  try { stations = (await api('stationAdmin', { team: auth.team, password: auth.password })).stations || []; renderStations(); }
-  catch (e) { $('#stList').innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
+  $('#stRows').innerHTML = '<p class="hint">Loading...</p>';
+  try { stAll = (await api('stPdfInfo', { team: auth.team, password: auth.password })).pdfs || {}; drawStRows(); }
+  catch (e) { $('#stRows').innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
 }
-function renderStations() {
-  $('#stList').innerHTML = stations.length ? stations.map(x => `<div class="st-a-item" data-c="${esc(x.code)}"><b>${esc(x.code)}</b><span>${esc(x.name || '')}</span><small>${stDT(x.updatedAt)}${x.updatedBy ? ' · ' + esc(x.updatedBy) : ''}</small><button class="btn small">수정</button></div>`).join('')
-    : '<p class="hint" style="text-align:center;padding:16px 0">등록된 스테이션이 없습니다. [+ 스테이션 추가]를 눌러 주세요.</p>';
-  $$('#stList [data-c]').forEach(el => el.onclick = () => stOpen(stations.find(x => x.code === el.dataset.c)));
+function drawStRows() {
+  $('#stRows').innerHTML = ST_CATS.map(c => { const m = stAll[c]; return `<div class="st-row2" data-c="${c}">
+    <div class="st-hd2"><b>${c}</b>${m ? `<span>📄 ${esc(m.name)} · ${stMB(m.size)} · ${stDT(m.at)}${m.by ? ' · ' + esc(m.by) : ''}</span>` : '<span class="none">No data</span>'}</div>
+    <div class="st-up"><input type="file" accept="application/pdf,.pdf"><button class="btn primary small" data-up>PDF 올리기</button>${m ? '<button class="btn small" data-del>삭제</button>' : ''}</div>
+    <div class="st-prog hidden"><div><i></i></div><span></span></div></div>`; }).join('');
+  $$('#stRows .st-row2').forEach(row => {
+    const c = row.dataset.c;
+    row.querySelector('[data-up]').onclick = () => stUpload(c, row);
+    const d = row.querySelector('[data-del]'); if (d) d.onclick = () => stDelete(c);
+  });
 }
-function stOpen(x) {
-  stEdit = x || null;
-  $('#stFormTitle').textContent = x ? `${x.code} 수정` : '스테이션 추가';
-  $('#stCode').value = x ? x.code : ''; $('#stName').value = x ? x.name : ''; $('#stBody').value = x ? x.body : '';
-  $('#stDel').classList.toggle('hidden', !x);
-  $('#stForm').classList.remove('hidden'); $('#stForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); $(x ? '#stBody' : '#stCode').focus();
-}
-$('#stNew').onclick = () => stOpen(null);
-$('#stCancel').onclick = () => { $('#stForm').classList.add('hidden'); stEdit = null; };
-$('#stSave').onclick = async () => {
-  const code = $('#stCode').value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{3,4}$/.test(code)) return toast('공항 코드는 영문 3~4자로 입력해 주세요 (예: KIX)', 'err');
-  if (!confirm(`${code} 스테이션 정보를 저장할까요?\n저장하면 승무원 앱에 바로 반영됩니다.`)) return;
-  const b = $('#stSave'); b.disabled = true;
+$('#stReload').onclick = loadStations;
+async function stUpload(c, row) {
+  const f = row.querySelector('input[type=file]').files[0];
+  if (!f) return toast('PDF 파일을 선택해 주세요', 'err');
+  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return toast('PDF 파일만 올릴 수 있습니다', 'err');
+  if (f.size > 30 * 1048576) return toast('PDF는 30MB까지 올릴 수 있습니다', 'err');
+  if (!confirm(`[${c}] ${f.name} (${stMB(f.size)})\n\n이 PDF로 ${c} Station INFO를 바꿀까요?\n승무원 앱에 바로 반영됩니다.`)) return;
+  const btn = row.querySelector('[data-up]'), pg = row.querySelector('.st-prog'); btn.disabled = true;
+  const prog = p => { pg.classList.remove('hidden'); pg.querySelector('i').style.width = Math.round(p * 100) + '%'; pg.querySelector('span').textContent = Math.round(p * 100) + '%'; };
   try {
-    await api('stationSave', { team: auth.team, password: auth.password, code, oldCode: stEdit ? stEdit.code : '', name: $('#stName').value.trim(), body: $('#stBody').value });
-    toast('저장했습니다', 'ok'); $('#stForm').classList.add('hidden'); stEdit = null; await loadStations();
-  } catch (e) { toast(e.message, 'err'); }
-  b.disabled = false;
-};
-$('#stDel').onclick = async () => {
-  if (!stEdit || !confirm(`${stEdit.code} 스테이션을 삭제할까요?\n승무원 앱에서도 사라집니다.`)) return;
-  try { await api('stationDel', { team: auth.team, password: auth.password, code: stEdit.code }); toast('삭제했습니다', 'ok'); $('#stForm').classList.add('hidden'); stEdit = null; await loadStations(); }
+    const who = { team: auth.team, password: auth.password, cat: c };
+    const st = await api('stUpBegin', Object.assign({ size: f.size, name: f.name }, who));
+    const PART = st.part || 1500000, n = Math.ceil(f.size / PART), buf = new Uint8Array(await f.arrayBuffer());
+    for (let i = 0; i < n; i++) {
+      const sl = buf.subarray(i * PART, Math.min(f.size, (i + 1) * PART)); let bin = '';
+      for (let j = 0; j < sl.length; j += 0x8000) bin += String.fromCharCode.apply(null, sl.subarray(j, j + 0x8000));
+      await api('stUpPart', Object.assign({ id: st.id, i, data: btoa(bin) }, who)); prog((i + 1) / (n + 1));
+    }
+    const r = await api('stUpEnd', Object.assign({ id: st.id, n, name: f.name }, who)); prog(1);
+    stAll[c] = r.pdf; toast(`${c} Station INFO PDF를 올렸습니다`, 'ok'); setTimeout(drawStRows, 600);
+  } catch (e) { toast('올리지 못했습니다: ' + e.message, 'err'); btn.disabled = false; }
+}
+async function stDelete(c) {
+  if (!confirm(`${c} Station INFO PDF를 삭제할까요?\n승무원 앱에서도 볼 수 없게 됩니다.`)) return;
+  try { await api('stPdfDel', { team: auth.team, password: auth.password, cat: c }); stAll[c] = null; drawStRows(); toast('삭제했습니다', 'ok'); }
   catch (e) { toast(e.message, 'err'); }
-};
+}
 </script>
 <style>
-.st-a-item{display:flex;align-items:center;gap:12px;border:1px solid #e3e8ef;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff;cursor:pointer}
-.st-a-item b{font-size:17px;color:#042C53;flex:0 0 52px}.st-a-item span{flex:1;font-weight:600}.st-a-item small{color:#8a96a3;font-size:12px}
-.st-row{display:flex;gap:10px;flex-wrap:wrap}.st-row label,.st-lbl{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px;color:#3d5168}
-.st-row input{min-width:90px}.st-lbl{margin-top:10px}.st-lbl textarea{font:inherit;font-size:14.5px;line-height:1.6;font-weight:400}
-#stCode{width:90px}
+.st-row2{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.st-hd2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.st-hd2 b{font-size:17px;color:#042C53;letter-spacing:1px;min-width:44px}.st-hd2 span{color:#5f7186;font-size:13px}.st-hd2 .none{color:#9aa5b1}
+.st-cur{display:flex;flex-direction:column;gap:4px;border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;background:#f7fafe;margin-bottom:12px}.st-cur b{color:#042C53}.st-cur span{color:#6b7684;font-size:13px}
+.st-up{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.st-up input{flex:1;min-width:200px}
+.st-prog{display:flex;align-items:center;gap:10px;margin-top:10px}.st-prog>div{flex:1;height:8px;background:#e6edf5;border-radius:99px;overflow:hidden}.st-prog i{display:block;height:100%;width:0;background:#185FA5;transition:width .2s}.st-prog span{font-size:12.5px;color:#5f7186;min-width:38px;text-align:right}.st-prog.hidden{display:none}
 </style>
 </body>
 </html>
