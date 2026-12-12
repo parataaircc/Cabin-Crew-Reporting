@@ -1,5 +1,5 @@
 // Cabin Report service worker — 앱 화면은 오프라인에서도 열리게 캐시, 데이터 요청은 항상 네트워크
-const CACHE = 'ccr-crew-v165';
+const CACHE = 'ccr-crew-v187';
 const DOCS_CACHE = 'we-docs';   // 문서(Cabin Crew Notice · WE: Together · 작성 안내) — 앱을 업데이트해도 지우지 않음 → 오프라인에서도 보임
 const ASSETS = ['./', 'index.html', 'style.css', 'common.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'logo-navy.png', 'symbol-white.png', 'symbol-navy.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname.indexOf('/admin/') >= 0) return;   // 관리자 화면은 서비스워커를 거치지 않음 (홈 화면 앱에서도 빠르게)
   // 문서 그림 묶음·작성 안내 그림: 저장된 것 먼저 (오프라인에서도 바로)
-  if (/\/(docs|guide)\//.test(url.pathname) && !/index\.json$/.test(url.pathname)) {
+  if (/\/(docs|guide|pdfjs)\//.test(url.pathname) && !/index\.json$/.test(url.pathname)) {
     e.respondWith(caches.open(DOCS_CACHE).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(res => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
     return;
   }

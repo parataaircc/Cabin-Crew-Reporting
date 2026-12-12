@@ -25,17 +25,17 @@
     <div id="crewFields">
     <div class="who hidden" id="sWho"></div>
     <div id="sIdFields">
-      <label class="f"><span>Name</span><input type="text" id="sName" autocomplete="off" placeholder="예: 김파랑A"></label>
+      <label class="f"><span>Name</span><input type="text" id="sName" autocomplete="off" placeholder="ex: 김파랑A"></label>
       <label class="f"><span>Emp. No.</span><input type="text" id="sEmp" inputmode="numeric" placeholder="Emp. No."></label>
     </div>
     </div>
     <div id="adminFields" class="hidden">
       <label class="f"><span>Dept.</span><select id="aTeam"></select></label>
     </div>
-    <label class="f"><span id="sPwLabel">Date of Birth</span><input type="password" id="sPw" placeholder="생년월일 6자리 (예: 950307)" inputmode="numeric" maxlength="10" enterkeyhint="go"></label>
+    <label class="f"><span id="sPwLabel">Date of Birth</span><input type="password" id="sPw" placeholder="6 digits (ex: 950307)" inputmode="numeric" maxlength="10" enterkeyhint="go"></label>
     <button class="btn-enter" id="sGo">Enter</button>
     <a class="mode-link" id="modeLink" href="#">Admin Login ›</a>
-    <div class="note" id="sHint">접속 인증은 2시간 동안 유지됩니다.</div>
+    <div class="note" id="sHint">Sign-in stays active for 2 hours.</div>
   </div>
 </div>
 
@@ -92,12 +92,12 @@
 
   <!-- 작성 -->
   <main id="tab-write">
-    <div class="offline-banner hidden">오프라인 상태입니다 · 작성 내용은 이 기기에 임시저장되며, 인터넷이 연결되면 제출할 수 있습니다.</div>
+    <div class="offline-banner hidden">Offline Mode: Only draft saving is permitted.</div>
     <div class="savestate" id="saveState"></div>
 
     <!-- 1단계: 카테고리 선택 -->
     <div id="catIntro">
-    <a class="pdf-link" href="cabin-report-guide.pdf" target="_blank" rel="noopener">📄 Cabin Report 작성 안내.pdf</a>
+    <a class="pdf-link" href="cabin-report-guide.pdf" target="_blank" rel="noopener">📄 Cabin Report Guide</a>
     <div class="crg-wrap">
       <div class="crg-title">Report Types</div>
       <div class="crg-scroll">
@@ -183,14 +183,14 @@
       <h3><span class="num">2</span>Flight Info</h3>
       <div class="grid">
         <label class="f"><span>HL No.<i>*</i></span>
-          <div class="ac-pair"><select id="acType" hidden><option value="">기종</option><option>A330</option><option>A320</option></select><input type="text" id="hlNo" placeholder="예: HL8709" autocapitalize="characters" required></div>
+          <div class="ac-pair"><select id="acType" hidden><option value="">기종</option><option>A330</option><option>A320</option></select><input type="text" id="hlNo" placeholder="ex: HL8709" autocapitalize="characters" required></div>
         </label>
-        <label class="f"><span>PAX</span><input type="text" id="pax" placeholder="예: 260 + 2 INFT"></label>
+        <label class="f"><span>PAX</span><input type="text" id="pax" placeholder="ex: 260 + 2 INFT"></label>
         <label class="f" id="fltField"><span>FLT No.<i>*</i></span>
-          <div class="prefix"><b>WE</b><input type="text" id="fltNo" inputmode="numeric" maxlength="5" placeholder="예: 6503" required></div>
+          <div class="prefix"><b>WE</b><input type="text" id="fltNo" inputmode="numeric" maxlength="5" placeholder="ex: 6503" required></div>
         </label>
         <label class="f" id="secField"><span>Sector<i>*</i></span>
-          <div class="pair"><input type="text" id="dep" maxlength="3" placeholder="예: ICN" required><span class="dash">–</span><input type="text" id="arr" maxlength="3" placeholder="예: NRT" required></div>
+          <div class="pair"><input type="text" id="dep" maxlength="3" placeholder="ex: ICN" required><span class="dash">–</span><input type="text" id="arr" maxlength="3" placeholder="ex: NRT" required></div>
         </label>
         <div class="f full one-time tz-grid">
           <label class="tz-f"><span>STD <small class="lt-tag" data-tz="dep">Local Time</small></span><input type="time" id="std"></label>
@@ -226,7 +226,7 @@
       <div class="vid-box"><div id="vidList"></div>
         <label class="photo-add vid-add" for="VideoInput"><b>🎬</b>Add Video</label>
         <input type="file" id="VideoInput" accept="video/*" multiple hidden>
-        <div class="hint">동영상은 1개당 25MB까지 · 개수 제한 없음 · 제출할 때 함께 올라갑니다</div><div class="hint big-file">📎 대용량 파일 첨부의 경우 (예: 동영상) <b>객실승무팀(공용) Mail</b>로 접수하세요.</div></div>
+        <div class="hint">동영상은 1개당 25MB만 가능</div><div class="hint big-file">📎 대용량 파일 첨부의 경우 <b>객실승무팀(공용)</b>으로 문의하시기 바랍니다.</div></div>
     </section>
 
     <div class="actionbar"><div>
@@ -239,7 +239,7 @@
 
   <!-- 자기개발 -->
   <main id="tab-selfdev" class="hidden">
-    <div class="offline-banner hidden">오프라인 상태입니다 · 첨부한 사진은 이 기기에 임시저장되며, 인터넷이 연결되면 제출할 수 있습니다.</div>
+    <div class="offline-banner hidden">Offline Mode: Only draft saving is permitted.</div>
     <div class="savestate" id="sdSaveState"></div>
     <div class="edit-banner hidden" id="sdAddBanner"><b>제출한 자기개발에 사진을 추가하고 있습니다</b><button class="btn small" id="sdAddCancel" type="button">Cancel</button></div>
     <section class="card">
@@ -248,11 +248,10 @@
         <label class="f"><span>Name</span><input type="text" id="sdName" readonly></label>
         <label class="f"><span>Emp. No.</span><input type="text" id="sdEmp" readonly></label>
       </div>
-      <div class="hint">로그인한 정보로 자동 입력됩니다. 다른 사람이면 로그아웃 후 다시 로그인해 주세요.</div>
     </section>
     <section class="card">
       <h3><span class="num">2</span>Title<span style="color:var(--danger)">*</span></h3>
-      <input type="text" id="sdTitle" class="sd-title" maxlength="100" placeholder="예: OPIc" autocomplete="off">
+      <input type="text" id="sdTitle" class="sd-title" maxlength="100" placeholder="ex: OPIc" autocomplete="off">
     </section>
     <section class="card">
       <h3><span class="num">3</span>Evidence<span style="color:var(--danger)">*</span></h3>
@@ -269,7 +268,6 @@
 
   <!-- 임시저장 -->
   <main id="tab-drafts" class="hidden">
-    <p class="hint" style="margin:0 2px 10px">제출 전 내용은 이 기기에만 보관됩니다. 온라인에서 '이어서 작성' 후 제출해 주세요.</p>
     <section class="card">
       <h3 class="dr-h">List</h3>
       <div id="draftListCR"></div>
@@ -301,7 +299,6 @@
       <div class="h-cal-hd"><button type="button" id="calPrev" aria-label="Previous month">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="Next month">›</button></div>
       <div class="h-cal-grid" id="calGrid"></div>
     </section>
-    <section class="cv-legend" id="cvLegend" aria-label="표시 안내"></section>
   </main>
   <main id="tab-med" class="hidden">
     <div class="mc-tabs" id="medCats"><button type="button" data-cat="med">💊 Medical</button><button type="button" data-cat="sup">🧰 Item</button></div>
@@ -312,7 +309,7 @@
     </section>
   </main>
   <main id="tab-sent" class="hidden">
-    <div style="display:flex;align-items:center;gap:8px;margin:0 2px 10px"><p class="hint" style="margin:0;flex:1" id="sentNote"><b>최근 2주</b>만 표시됩니다.</p><button class="btn small btn-reload" id="sentReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
+    <div style="display:flex;align-items:center;gap:8px;margin:0 2px 10px"><p class="hint" style="margin:0;flex:1" id="sentNote">Only the past <b>2 weeks</b> are displayed.</p><button class="btn small btn-reload" id="sentReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
     <section class="card">
       <h3 class="dr-h st-h"><span>List</span><span>Status</span></h3>
       <div id="sentCR"></div>
@@ -410,13 +407,13 @@ button,a,.cat-btn,.seg label{touch-action:manipulation}
     '주관적 판단 또는 감정이 개입되지 않도록 하며, 육하원칙에 의거하여 정확한 사실만 작성',
     '서술형으로 작성하지 않으며, 주요 내용을 명확하고 간결하게 작성',
     'CCOM / CCSM / CCAM에 의거하여 정확한 약어 및 용어 사용',
-    '존칭을 사용하지 않으며, 내용 란에는 "Duty + 승무원" 형식으로 기재 (예: L1 승무원)',
+    '존칭을 사용하지 않으며, 내용 란에는 "Duty + 승무원" 형식으로 기재 (ex: L1 승무원)',
     '최신 Cabin Report 양식을 사용하여 작성',
-    '제목만으로 보고 내용의 주제를 알 수 있도록 명확하고 간략하게 작성 — Cabin Report 제목에는 날짜·편명 없이 작성 (예: Meal Code EA 이물질 발견 건). 메일/Word 파일 제목에만 날짜·편명 포함 (예: 20XX.XX.XX WE0000편 Meal Code EA 이물질 발견 건)',
+    '제목만으로 보고 내용의 주제를 알 수 있도록 명확하고 간략하게 작성 — Cabin Report 제목에는 날짜·편명 없이 작성 (ex: Meal Code EA 이물질 발견 건). 메일/Word 파일 제목에만 날짜·편명 포함 (ex: 20XX.XX.XX WE0000편 Meal Code EA 이물질 발견 건)',
     '보고 내용에 적합한 카테고리 [Safety / Service / VOC / ETC] 지정',
-    '보고 내용을 증빙할 수 있는 자료(사진 등) 첨부 (예: LOSS 상품 사진, 예약 내역 등) — 서류는 날짜·편명이 확인되도록 촬영',
-    '대용량 파일 첨부의 경우 (예: 동영상) 객실승무팀(공용) Mail로 접수',
-    '승객 정보는 PM 기반으로 승객 성명, 좌석번호, 특이사항 등 기재 (예: 28K / KIM PARANG / 50대 / 남 / PETC 승객) — 성명은 PM상 표기 그대로',
+    '보고 내용을 증빙할 수 있는 자료(사진 등) 첨부 (ex: LOSS 상품 사진, 예약 내역 등) — 서류는 날짜·편명이 확인되도록 촬영',
+    '대용량 파일 첨부의 경우 객실승무팀(공용)으로 문의하시기 바랍니다.',
+    '승객 정보는 PM 기반으로 승객 성명, 좌석번호, 특이사항 등 기재 (ex: 28K / KIM PARANG / 50대 / 남 / PETC 승객) — 성명은 PM상 표기 그대로',
     '추가 조치가 필요할 경우 관련 부서에서 E-mail로 회신하며, 작성자는 회신 내용 확인 후 필요 시 후속 조치 이행'
   ]);
   set(DEADLINE_RULES, [
@@ -543,7 +540,7 @@ function showGate(switchUser = false) {
   const known = profile && profile.name && !switchUser;
   $('#sIdFields').classList.toggle('hidden', !!known);
   $('#sWho').classList.toggle('hidden', !known);
-  if (known) $('#sWho').innerHTML = `${esc(profile.name)} (${esc(profile.empNo)}) 님 <a id="sSwitch">다른 사람으로 로그인</a>`;
+  if (known) $('#sWho').innerHTML = `${esc(profile.name)} (${esc(profile.empNo)}) <a id="sSwitch">Not you? Switch</a>`;
   if (known) $('#sSwitch').onclick = () => showGate(true);
   if (switchUser) { $('#sName').value = ''; $('#sEmp').value = ''; }
   adminMode = false; applyMode();
@@ -559,8 +556,8 @@ function applyMode() {
   const admin = isAdminMode();
   $('#crewFields').classList.toggle('hidden', admin);
   $('#adminFields').classList.toggle('hidden', !admin);
-  $('#sLead').innerHTML = admin ? '관리자 전용 로그인입니다.<br>부서를 선택하고 비밀번호를 입력해 주세요.' : ''; $('#sLead').classList.toggle('hidden', !admin);
-  $('#sPw').placeholder = admin ? '관리자 비밀번호' : '생년월일 6자리 (예: 950307)';
+  $('#sLead').innerHTML = admin ? 'Admin only.<br>Select your department and enter the password.' : ''; $('#sLead').classList.toggle('hidden', !admin);
+  $('#sPw').placeholder = admin ? 'Admin password' : '6 digits (ex: 950307)';
   $('#sPwLabel').textContent = admin ? 'Password' : 'Date of Birth';
   $('#sPw').inputMode = admin ? 'text' : 'numeric'; $('#sPw').maxLength = admin ? 40 : 10;
   $('#sHint').classList.toggle('hidden', admin);
@@ -568,7 +565,7 @@ function applyMode() {
   $('#modeLink').textContent = admin ? '‹ Crew Login' : 'Admin Login ›';
   $('#sPw').value = ''; $('#sPw').focus();
 }
-$('#aTeam').innerHTML = '<option value="" disabled selected>부서를 선택하세요</option>' + ADMIN_TEAMS().slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+$('#aTeam').innerHTML = '<option value="" disabled selected>Select department</option>' + ADMIN_TEAMS().slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
 // 이름 + 동명이인 알파벳을 한 칸에 (예: 김파랑A) — 공백 제거, 알파벳은 대문자로
 const fixName = v => String(v || '').replace(/\s+/g, '').replace(/[a-z]$/, c => c.toUpperCase());
 // 이름 칸에 '김크루A'처럼 붙여 쓰면 알파벳 칸으로 옮김
@@ -585,7 +582,7 @@ async function adminLogin() {
   if (!$('#aTeam').value) return toast('부서를 선택해 주세요', 'err');
   if (!password) return toast('관리자 비밀번호를 입력해 주세요', 'err');
   if (!adminUrl()) return toast('관리자 주소가 아직 설정되지 않았습니다 (common.js의 ADMIN_URL)', 'err');
-  const btn = $('#sGo'); btn.disabled = true; btn.textContent = '확인 중…';
+  const btn = $('#sGo'); btn.disabled = true; btn.textContent = 'Checking…';
   try {
     const team = $('#aTeam').value;
     const auth = { team, password, at: Date.now() };
@@ -602,8 +599,8 @@ $('#sGo').onclick = async () => {
   let empNo = idVisible ? $('#sEmp').value.trim() : profile.empNo;
   const pw = $('#sPw').value.replace(/\D/g, '');
   if (!name || !empNo || !pw) return toast(idVisible ? '이름·사번·생년월일을 모두 입력해 주세요' : '생년월일을 입력해 주세요', 'err');
-  if (pw.length !== 6 && pw.length !== 8) return toast('생년월일은 6자리(예: 950307)로 입력해 주세요', 'err');
-  const btn = $('#sGo'); btn.disabled = true; btn.textContent = '확인 중…';
+  if (pw.length !== 6 && pw.length !== 8) return toast('생년월일은 6자리(ex: 950307)로 입력해 주세요', 'err');
+  const btn = $('#sGo'); btn.disabled = true; btn.textContent = 'Checking…';
   let calFlag = !!(profile && profile.empNo === empNo && profile.cal);   // 오프라인이면 이 기기에 기억된 연동 상태 그대로
   try {
     let offlineIn = !navigator.onLine;
@@ -791,7 +788,7 @@ function renderGuide() {
     if ($('#title').value.trim() && !confirm('지금 입력한 제목을 제목 양식으로 바꿀까요?')) return;
     putTitle(titleTpl);
   };
-  $('#title').placeholder = titleTpl ? '예: ' + titleTpl : '';
+  $('#title').placeholder = titleTpl ? 'ex: ' + titleTpl : '';
   $('#contentChecklist').classList.toggle('hidden', !items);
   $('#contentChecklist').innerHTML = items ? '<b>내용에 포함할 항목</b><ul>' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
   $('#evidenceNote').classList.toggle('hidden', !ev);
@@ -811,7 +808,7 @@ function addCrew(kind, duty = '', name = '') {
   const row = document.createElement('div');
   row.className = 'crew-row';
   row.innerHTML = `${kind === 'cabin' ? `<select class="c-duty">${dutyOptions(duty)}</select>` : `<input type="text" list="dl-${kind}" placeholder="Duty" value="${esc(duty)}" class="c-duty">`}
-    <input type="text" placeholder="${kind === 'cockpit' ? '예: 김크루A' : '예: 김파랑A'}" value="${esc(name)}" class="c-name">
+    <input type="text" placeholder="${kind === 'cockpit' ? 'ex: 김크루A' : 'ex: 김파랑A'}" value="${esc(name)}" class="c-name">
     <button type="button" title="삭제">✕</button>`;
   row.querySelector('.c-name').addEventListener('blur', e => { e.target.value = fixName(e.target.value); });
   row.querySelector('button').onclick = () => { row.remove(); queueSave(); };
@@ -963,7 +960,7 @@ function photoBox(prefix, getArr, onChange) {
     const arr = getArr();
     grid.innerHTML = arr.map((p, i) => `<div class="photo"><img src="${p.data}" alt="${esc(p.name)}"><button data-del="${i}" title="삭제">✕</button></div>`).join('')
       + (arr.length < CONFIG.MAX_PHOTOS ? `<label class="photo-add" for="${input.id}"><b>＋</b>Add Photo</label>` : '');
-    hint.textContent = prefix === 'sd' ? `${arr.length} / ${CONFIG.MAX_PHOTOS}장` : `${arr.length} / ${CONFIG.MAX_PHOTOS}장 · 카메라 촬영 또는 앨범 선택 · 업로드 전 자동으로 용량을 줄입니다.`;
+    hint.textContent = `${arr.length} / ${CONFIG.MAX_PHOTOS} Photos`;
     $$('[data-del]', grid).forEach(btn => btn.onclick = () => { arr.splice(+btn.dataset.del, 1); render(); onChange(); });
     $$('img', grid).forEach(im => im.onclick = () => openLightbox(im.src));
   }
@@ -1140,7 +1137,7 @@ $('#sdSave').onclick = async () => {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') return; if (typeof saveNow === 'function' && saveTimer) { clearTimeout(saveTimer); saveNow(); } if (window._sdT) { clearTimeout(window._sdT); saveSd(); } });
 $('#sdSubmit').onclick = async () => {
   sd.title = $('#sdTitle').value.trim();
-  if (!sd.addId && !sd.title) { $('#sdTitle').focus(); return toast('제목을 입력해 주세요 (예: OPIc)', 'err'); }
+  if (!sd.addId && !sd.title) { $('#sdTitle').focus(); return toast('제목을 입력해 주세요 (ex: OPIc)', 'err'); }
   if (!sd.photos.length) return toast('증빙 자료를 1장 이상 첨부해 주세요', 'err');
   if (!navigator.onLine && !DEMO_SD) return toast('오프라인 상태에서는 제출할 수 없습니다. 사진은 임시저장되어 있으니 연결 후 제출해 주세요.', 'err');
   if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요. 사진은 임시저장되어 있습니다.'); return logout(); }
@@ -1182,18 +1179,18 @@ async function renderHistory() {
   const drafts = await listDrafts();
   $('#draftListCR').innerHTML = drafts.map(d => `
     <div class="item"><div class="grow"><div class="t">${d.editId ? '<span class="pill sd">수정 중</span> ' : ''}${esc(d.title || '(제목 없음)')}${d.clientId === draftId ? ' <span class="pill wait">작성 중</span>' : ''}</div>
-      <div class="meta">${esc([catLabelOf(d), d.date, [d.fltNo, d.sector].filter(Boolean).join(' ')].filter(Boolean).join(' · '))} · 사진 ${d.photos.length}장</div>
+      <div class="meta">${esc([catLabelOf(d), d.date, [d.fltNo, d.sector].filter(Boolean).join(' ')].filter(Boolean).join(' · '))} · ${d.photos.length} ${(d.photos.length) === 1 ? 'Photo' : 'Photos'}</div>
       <div class="meta">임시저장 ${fmtSaved(d.savedAt)}</div></div>
       <div style="display:flex;flex-direction:column;gap:6px">
         <button class="btn small accent" data-open="${esc(d.clientId)}">Continue</button>
         <button class="btn small" data-delete="${esc(d.clientId)}">Delete</button></div></div>`).join('')
-    || '<div class="empty">임시저장된 Cabin Report가 없습니다</div>';
+    || '<div class="empty">No drafts yet.</div>';
   // 임시저장 — 자기개발
   $('#draftListSD').innerHTML = sd.photos.length || (sd.title || '').trim() ? `
     <div class="item"><div class="grow"><div class="t">${sd.addId ? '<span class="pill sd">자료 추가 중</span> ' : ''}${esc(sd.title || '(제목 없음)')}</div>
-      <div class="meta">증빙 자료 ${sd.photos.length}장 · 제출 전</div></div>
+      <div class="meta">${sd.photos.length} ${(sd.photos.length) === 1 ? 'Photo' : 'Photos'} · 제출 전</div></div>
       <button class="btn small accent" data-sd>Continue</button></div>`
-    : '<div class="empty">임시저장된 자기개발이 없습니다</div>';
+    : '<div class="empty">No drafts yet.</div>';
   $$('[data-open]').forEach(b => b.onclick = () => openDraft(b.dataset.open));
   $$('[data-delete]').forEach(b => b.onclick = () => deleteDraft(b.dataset.delete));
   $$('[data-sd]').forEach(b => b.onclick = () => goTab('selfdev'));
@@ -1210,15 +1207,15 @@ async function renderHistory() {
       <div class="meta">${esc([catLabelOf(r), r.date, [r.fltNo, r.sector].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}${cmt(r)}</div>
       <div class="meta">제출일 ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 수정 ' + fmtDate(r.updatedAt) : ''}</div>
       ${r.status === 'revise' ? `<div class="revise-line">❗ 수정 요청: ${esc(r.reviseMsg || '')}</div>` : ''}</div>
-      ${stPill(r.status)}</div>`).join('') || '<div class="empty">최근 2주 동안 제출한 Cabin Report가 없습니다</div>';
+      ${stPill(r.status)}</div>`).join('') || '<div class="empty">No data</div>';
   $('#sentSD').innerHTML = sdList.map(r => `
     <div class="item clickable" data-sdview="${esc(r.id)}"><div class="grow"><div class="t">${esc(r.title || '자기개발 증빙')}</div>
-      <div class="meta">증빙 자료 ${r.photoCount}장 · 제출일 ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 자료 추가 ' + fmtDate(r.updatedAt) : ''}</div></div>
-      ${stPill(r.status)}</div>`).join('') || `<div class="empty">${thisYear}년에 제출한 자기개발이 없습니다</div>`;
+      <div class="meta">${r.photoCount} ${(r.photoCount) === 1 ? 'Photo' : 'Photos'} · 제출일 ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 자료 추가 ' + fmtDate(r.updatedAt) : ''}</div></div>
+      ${stPill(r.status)}</div>`).join('') || '<div class="empty">No data</div>';
   $$('[data-view]').forEach(el => el.onclick = () => viewSent(crList.find(r => r.id === el.dataset.view)));
   $$('[data-sdview]').forEach(el => el.onclick = () => viewSdSent(sdList.find(r => r.id === el.dataset.sdview)));
   markRevise();
-  $('#sentNote').innerHTML = '<b>최근 2주</b>만 표시됩니다.';
+  $('#sentNote').innerHTML = 'Only the past <b>2 weeks</b> are displayed.';
 }
 
 /* 수정 요청 — 제출 내역 탭·홈에 ! 표시, 로그인 시 팝업 */
@@ -1267,7 +1264,7 @@ function viewSdSent(r) {
   $('#detailArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기개발 증빙</h2></div>${stPill(r.status)}</div>
     <table class="form-table"><tr><th>이름</th><td>${esc(r.name)}</td><th>사번</th><td>${esc(r.empNo)}</td></tr>
     <tr><th>제목</th><td colspan="3">${esc(r.title || '-')}</td></tr>
-    <tr><th>제출일</th><td colspan="3">${fmtDate(r.submittedAt)}</td></tr><tr><th>증빙 자료</th><td colspan="3">${r.photoCount}장</td></tr></table></div>`;
+    <tr><th>제출일</th><td colspan="3">${fmtDate(r.submittedAt)}</td></tr><tr><th>Evidence</th><td colspan="3">${r.photoCount} ${(r.photoCount) === 1 ? 'Photo' : 'Photos'}</td></tr></table></div>`;
   $('#detailActions').innerHTML = r.status === 'done'
     ? '<div class="lock-note">객실승무팀이 <b>제출 완료</b> 처리하여 수정할 수 없습니다.</div>'
     : '<div style="margin-top:12px"><button class="btn primary" style="width:100%" id="sdAddBtn">+ Add</button></div>';
@@ -1357,7 +1354,7 @@ function openCalModal() {
     try {
       const r = await api('calSet', { ...calWho(), url });
       close(); setCalFlag(true);
-      toast(`캘린더가 연동되었습니다${r.flights ? ` · 비행 일정 ${r.flights}건 확인` : ' · 비행 일정을 찾지 못했습니다. 일정 제목에 편명·구간(예: WE6503 ICN-NRT)이 있는지 확인해 주세요'}`);
+      toast(`캘린더가 연동되었습니다${r.flights ? ` · 비행 일정 ${r.flights}건 확인` : ' · 비행 일정을 찾지 못했습니다. 일정 제목에 편명·구간(ex: WE6503 ICN-NRT)이 있는지 확인해 주세요'}`);
     } catch (err) { toast(err.message, 'err'); b.disabled = false; b.textContent = on ? '링크 수정' : '연동하기'; }
   };
 }
@@ -1399,7 +1396,7 @@ function combineFlights(list) {
   const last = list[list.length - 1];
   return { date: list[0].date, fltNo: list.map(f => f.fltNo).filter(Boolean).join(', '), dep: route[0], arr: route.slice(1).join('-'),
     std: list[0].std || '', sta: last.sta || '', stdB: list[0].stdB || '', staB: last.staB || '',
-    atd: list[0].atd || '', ata: last.ata || '', atdB: list[0].atdB || '', ataB: last.ataB || '', depL: list[0].depL || list[0].std || '', arrB: last.arrB || last.staB || last.sta || '', legs: list, hl: list[0].hl || '', crew: crew, done: !!last.done, all: true };
+    atd: list[0].atd || '', ata: last.ata || '', atdB: list[0].atdB || '', ataB: last.ataB || '', depL: list[0].depL || list[0].std || '', depB: list[0].depB || list[0].stdB || '', arrL: last.arrL || last.sta || '', arrB: last.arrB || last.staB || last.sta || '', legs: list, hl: list[0].hl || '', crew: crew, done: !!last.done, all: true };
 }
 function fmtFlight(f) { return `${f.fltNo ? fltNos(f.fltNo) : '편명 없음'} ${f.dep && f.arr ? f.dep + '→' + String(f.arr).replace(/-/g, '→') : ''}`.trim(); }
 function applyFlight(f, quiet) {
@@ -1407,14 +1404,17 @@ function applyFlight(f, quiet) {
   if (f.dep) $('#dep').value = f.dep;
   if (f.arr) $('#arr').value = f.arr;
   // 자동 입력은 ATD·ATA만: ATD = 메모의 출발 시각 (L), ATA = 메모의 도착 시각 (B)
-  const tA = x => x.depL || x.atd || x.std || '', tB = x => x.arrB || x.ataB || x.staB || x.ata || x.sta || '';
+  // ATD·ATA = 메모의 지금 시각 · STD·STA = 예정 시각 — 국내 공항은 Base, 해외 공항은 Local
+  const lastApt = x => String(x.arr || '').split('-').pop();
+  const tA = x => pickT(x.dep, x.depL || x.atd, x.depB || x.atdB), tB = x => pickT(lastApt(x), x.arrL || x.ata, x.arrB || x.ataB);
+  const sA = x => pickT(x.dep, x.std, x.stdB), sB = x => pickT(lastApt(x), x.sta, x.staB);
   if (f.legs && f.legs.length > 1) {   // 여러 LEG → LEG별 STD-STA · ATD-ATA
     const old = legTimes || [];
-    setLegTimes(f.legs.map(l => { const o = old.find(x => x.flt === fltNos(l.fltNo)) || {}; return { flt: fltNos(l.fltNo), sector: l.dep + '-' + l.arr, std: l.std || o.std || '', sta: l.sta || o.sta || '', atd: tA(l) || o.atd || '', ata: tB(l) || o.ata || '' }; }));   // PDC 최종 시각 우선
+    setLegTimes(f.legs.map(l => { const o = old.find(x => x.flt === fltNos(l.fltNo)) || {}; return { flt: fltNos(l.fltNo), sector: l.dep + '-' + l.arr, std: sA(l) || o.std || '', sta: sB(l) || o.sta || '', atd: tA(l) || o.atd || '', ata: tB(l) || o.ata || '' }; }));   // PDC 최종 시각 우선
   } else {
     setLegTimes(null);
-    if (f.std) $('#std').value = f.std;   // PDC에 최종 반영된 STD·STA (출발 전 마지막으로 확인한 예정 시각)
-    if (f.sta) $('#sta').value = f.sta;
+    if (sA(f)) $('#std').value = sA(f);   // PDC에 최종 반영된 STD·STA (출발 전 마지막으로 확인한 예정 시각)
+    if (sB(f)) $('#sta').value = sB(f);
     if (tA(f)) $('#atd').value = tA(f);
     if (tB(f)) $('#ata').value = tB(f);
   }
@@ -1451,19 +1451,19 @@ async function calSuggest(force) {
   if (!navigator.onLine) return show(`<div class="cal-box">📅 오프라인 상태라 캘린더 비행을 불러올 수 없습니다</div>`);
   if (!sessionValid()) return show('');
   const my = ++calReq;
-  show(`<div class="cal-box">📅 ${esc(day)} 비행을 캘린더에서 불러오는 중…</div>`);
+  show(`<div class="cal-box">📅 Loading...</div>`);
   try {
     const r = await api('calFlights', { ...calWho(), date: day });
     if (my !== calReq) return;
     if (r.linked === false) { profile.cal = false; saveProfile(); return calSuggest(); }
     const fl = uniqFl(r.flights);
-    if (!fl.length) return show(`<div class="cal-box"><div class="cal-hd"><span>📅 해당 날짜에는 비행 일정이 없습니다</span><button type="button" class="cal-link" id="calRe">다시 불러오기</button></div></div>`), ($('#calRe').onclick = () => calSuggest(true));
+    if (!fl.length) return show(`<div class="cal-box"><div class="cal-hd"><span>📅 No Flights</span><button type="button" class="cal-link cal-re" id="calRe" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div></div>`), ($('#calRe').onclick = () => calSuggest(true));
     const empty = !$('#fltNo').value.trim() && !$('#dep').value.trim() && !$('#arr').value.trim();
     // LEG별로 나눠서 보여 주고, 하나만 또는 여러 개 골라서 보고서 하나로
     const curNos = new Set(String($('#fltNo').value).toUpperCase().split(/[\/,\s]+/).map(n => n.replace(/^(WE|PTA)/, '').replace(/^0+(?=\d)/, '')).filter(Boolean));
     let sel = fl.map(f => curNos.has(String(f.fltNo)));
     if (!sel.some(Boolean)) sel = fl.map(() => true);
-    show(`<div class="cal-box"><div class="cal-hd"><b>📅 ${esc(day)} 내 비행${fl.length > 1 ? ' ' + fl.length + ' LEG' : ''}</b><button type="button" class="cal-link" id="calRe">다시 불러오기</button></div>
+    show(`<div class="cal-box"><div class="cal-hd"><b>📅 ${esc(day)} 내 비행${fl.length > 1 ? ' ' + fl.length + ' LEG' : ''}</b><button type="button" class="cal-link cal-re" id="calRe" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
       ${fl.length > 1 ? '<div class="cal-tip">보고할 편을 눌러 고르세요 · 여러 개 선택 가능</div>' : ''}
       <div class="cal-chips">${fl.map((f, i) => `<button type="button" class="cal-chip leg-chip" data-i="${i}">${fl.length > 1 ? `<em>LEG ${i + 1}</em>` : ''}${esc(fmtFlight(f))}<i class="ck">✓</i></button>`).join('')}</div></div>`);
     $('#calRe').onclick = () => calSuggest(true);
@@ -1484,7 +1484,7 @@ async function calSuggest(force) {
     if (empty && onForm) { applyFlight(opts[0], true); toast(`캘린더에서 ${fmtFlight(opts[0])} 편을 불러왔습니다`); }
   } catch (e) {
     if (my !== calReq) return;
-    show(`<div class="cal-box"><div class="cal-hd"><span>📅 ${esc(e.message)}</span><button type="button" class="cal-link" id="calRe">다시 불러오기</button></div></div>`);
+    show(`<div class="cal-box"><div class="cal-hd"><span>📅 ${esc(e.message)}</span><button type="button" class="cal-link cal-re" id="calRe" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div></div>`);
     $('#calRe').onclick = () => calSuggest(true);
   }
 }
@@ -1678,7 +1678,7 @@ $('#askBtn').onclick = () => {
   // '메일'·'메신저'를 누르면 안드로이드는 다우오피스 앱, 아이폰·컴퓨터는 다우오피스 웹
   const how = '다우오피스 <button type="button" class="ask-lnk" data-k="mail">메일</button> 또는 <button type="button" class="ask-lnk" data-k="msg">메신저</button>';
   box.innerHTML = `<div class="revise-card ask-info"><h3>💬 Contact</h3>
-    <table class="ask-tbl"><tr><th>담당자</th><td>${esc(CONTACT.who)}</td></tr><tr><th>문의 방법</th><td>${how}</td></tr></table><p class="ask-tip">메일•메신저를 누르면 다우오피스가 열려요</p>
+    <table class="ask-tbl"><tr><th>담당자</th><td>${esc(CONTACT.who)}</td></tr><tr><th>문의 방법</th><td>${how}</td></tr></table>
     <div class="st-row"><button class="btn primary" data-c="close">확인</button></div></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
@@ -1858,7 +1858,7 @@ function showDayFlights(day, list, opt) {
     ${list.length && !view ? `<button type="button" class="day-crew-btn" data-c="crew">👥 Crew Information <span>▾</span></button>
     <div class="day-memo hidden" id="dayMemo"></div>
     <button class="btn primary day-go" data-c="go">Write Cabin Report</button>` : ''}
-    ${view ? `<div class="day-note"><div class="dn-hd"><b>📝 Memo</b><small>🔒 Private</small></div>${memoTxt ? `<div class="dn-view">${esc(memoTxt)}</div>` : '<p class="hint" style="margin:0">저장된 메모가 없어요</p>'}
+    ${view ? `<div class="day-note"><div class="dn-hd"><b>📝 Memo</b><small>🔒 Private</small></div>${memoTxt ? `<div class="dn-view">${esc(memoTxt)}</div>` : '<p class="hint" style="margin:0">No data</p>'}
       <p class="dn-tip">편조 입력 · 메모 · Cabin Report 작성은 Calendar에서 할 수 있어요</p></div></div>`
     : `<div class="day-note"><div class="dn-hd"><b>📝 Memo</b><small>🔒 Private</small></div>
       <textarea id="dayNote" rows="3" placeholder="이 날의 특이사항을 메모하세요">${esc(memoTxt)}</textarea>
@@ -1886,12 +1886,12 @@ function showDayFlights(day, list, opt) {
   function editDuty() {
     const opts = v => '<option value="">듀티</option>' + DUTY_ALL.map(d => `<option${d === v ? ' selected' : ''}>${d}</option>`).join('');
     memo.innerHTML = `<div class="dm-h">Duty Notes</div>
-      <textarea id="dutyMemo" rows="3" placeholder="예: CCX Chat 붙여넣기 등"></textarea>
+      <textarea id="dutyMemo" rows="3" placeholder="ex: CCX Chat 붙여넣기 등"></textarea>
       <button type="button" class="btn small" id="dutyParse" style="width:100%;margin:6px 0 8px">Save</button>
       <button type="button" class="dm-manual" id="dutyManual">Manual Input <span>▾</span></button>
       <div id="dutyManualBox" class="hidden">
       ${cb.map((c, i) => `<div class="dm-sel"><span>${esc(c.name)}</span><select data-i="${i}">${opts(String(c.duty || '').toUpperCase())}</select></div>`).join('')}
-      <div class="dm-h" style="margin-top:12px">ETC <small>다른 코드 인원 (예: MD 정비사)</small></div>
+      <div class="dm-h" style="margin-top:12px">ETC <small>다른 코드 인원 (ex: MD 정비사)</small></div>
       <div id="etcRows"></div>
       <button type="button" class="btn small" id="etcAdd" style="width:100%;margin-top:4px">+ Add ETC</button>
       </div>
@@ -1921,7 +1921,7 @@ function showDayFlights(day, list, opt) {
       if (dup) return toast(`${dup} 듀티가 두 명에게 배정되어 있어요`, 'err');
       const etcRows = $$('.etc-row', memo).map(r => ({ code: r.querySelector('.etc-code').value.trim().toUpperCase(), name: fixName(r.querySelector('.etc-name').value) })).filter(x => x.code || x.name);
       if (etcRows.some(x => !x.code || !x.name)) return toast('ETC 인원은 코드와 이름을 모두 적어 주세요', 'err');
-      if (etcRows.some(x => !/^[A-Z0-9]{1,6}$/.test(x.code))) return toast('ETC 코드는 영문·숫자로 적어 주세요 (예: MD)', 'err');
+      if (etcRows.some(x => !/^[A-Z0-9]{1,6}$/.test(x.code))) return toast('ETC 코드는 영문·숫자로 적어 주세요 (ex: MD)', 'err');
       if (!navigator.onLine) return toast('인터넷에 연결된 상태에서 저장해 주세요', 'err');
       const btn = e.currentTarget;
       if (!(await askYesNo(`<h3>Duty Notes 완료</h3><p style="margin:6px 0 0">같은 편 승무원 모두에게 이 듀티로 보여요. 완료할까요?</p><p style="margin:8px 0 0">${Object.keys(map).map(n => `<b>${esc(map[n])}</b> ${esc(n)}`).join(' · ') || '배정 없음'}${etcRows.length ? '<br>ETC: ' + etcRows.map(x => `<b>${esc(x.code)}</b> ${esc(x.name)}`).join(' · ') : ''}</p>`))) return;
@@ -1949,7 +1949,7 @@ async function showCalRaw(day) {
   if (!navigator.onLine) return toast('인터넷에 연결된 상태에서 확인할 수 있습니다', 'err');
   const box = document.createElement('div');
   box.className = 'revise-modal';
-  box.innerHTML = `<div class="revise-card raw-card"><h3>${esc(day)} 캘린더 원문</h3><p class="hint" style="margin:0 0 8px">PDC 캘린더가 보내 주는 내용 그대로입니다. 자동 입력이 안 되면 이 화면을 캡처해서 객실승무팀에 보내 주세요. (전화번호 등은 가려 주세요)</p><pre class="raw-pre">불러오는 중…</pre><div class="st-row"><button class="btn" data-c="close">닫기</button></div></div>`;
+  box.innerHTML = `<div class="revise-card raw-card"><h3>${esc(day)} 캘린더 원문</h3><p class="hint" style="margin:0 0 8px">PDC 캘린더가 보내 주는 내용 그대로입니다. 자동 입력이 안 되면 이 화면을 캡처해서 객실승무팀에 보내 주세요. (전화번호 등은 가려 주세요)</p><pre class="raw-pre">Loading...</pre><div class="st-row"><button class="btn" data-c="close">닫기</button></div></div>`;
   document.body.appendChild(box);
   $('[data-c=close]', box).onclick = () => box.remove();
   try { const r = await api('calRaw', { ...calWho(), date: day }); $('.raw-pre', box).textContent = r.text || '(내용 없음)'; }
@@ -2055,7 +2055,7 @@ async function uploadVideos(reportId, key, btn) {
 { const _v = viewSent; viewSent = function (r) {
   _v(r); if (!r) return;
   const n = (r.videos || []).length;
-  const html = `<div class="vid-sent"><span>🎬 동영상 ${n}개</span>${r.status !== 'done' ? '<label class="btn small" for="vidMore">Add Video</label><input type="file" id="vidMore" accept="video/*" multiple hidden>' : ''}</div>`;
+  const html = `<div class="vid-sent"><span>🎬 ${n} ${n === 1 ? 'Video' : 'Videos'}</span>${r.status !== 'done' ? '<label class="btn small" for="vidMore">Add Video</label><input type="file" id="vidMore" accept="video/*" multiple hidden>' : ''}</div>`;
   const canEdit = r.status !== 'done';
   const list = (r.videos || []).map(v => `<div class="vid-item"><span>🎬 ${esc(v.name)} <small>${v.size ? mb(v.size) : ''}</small></span>${canEdit ? `<button type="button" data-vdel2="${esc(v.id)}" title="삭제">✕ 삭제</button>` : ''}</div>`).join('');
   $('#detailActions').insertAdjacentHTML('afterbegin', html + (list ? `<div class="vid-list2">${list}</div>` : ''));
@@ -2100,8 +2100,8 @@ async function renderOldPhotos() {
   const box = $('#oldPhotos');
   if (!editId || !existingPhotos) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   box.classList.remove('hidden');
-  const head = () => `<div class="op-hd">기존 사진 ${existingPhotos}장${removePhotos.length ? ` <span>· ${removePhotos.length}장 삭제 예정</span>` : ''}</div>`;
-  box.innerHTML = head() + '<div class="op-grid"><div class="hint">불러오는 중…</div></div>';
+  const head = () => `<div class="op-hd">${existingPhotos} ${(existingPhotos) === 1 ? 'Photo' : 'Photos'}${removePhotos.length ? ` <span>· ${removePhotos.length} 삭제 예정</span>` : ''}</div>`;
+  box.innerHTML = head() + '<div class="op-grid"><div class="hint">Loading...</div></div>';
   if (!navigator.onLine || !sessionValid()) { box.querySelector('.op-grid').innerHTML = '<div class="hint">온라인 상태에서 기존 사진을 확인·삭제할 수 있습니다</div>'; return; }
   const my = editId;
   try {
@@ -2146,7 +2146,6 @@ foldBox($('.crg-wrap'), 'cr_fold_types', '작성 종류');
 { const w = $('.crg-wrap'), t = w && w.querySelector('.crg-title'), fb = w && w.querySelector(':scope > .fold-btn');
   if (w && t && fb) {
     fb.remove();
-    const tri = document.createElement('i'); tri.className = 'crg-tri'; tri.setAttribute('aria-hidden', 'true'); t.appendChild(tri);
     t.setAttribute('role', 'button'); t.tabIndex = 0;
     const sync = () => t.setAttribute('aria-expanded', String(!w.classList.contains('folded')));
     const tog = () => { w.classList.toggle('folded'); localStorage.setItem('cr_fold_types', w.classList.contains('folded') ? '1' : '0'); sync(); };
@@ -2203,11 +2202,11 @@ async function loadMed() {
 function renderMedUI() {
   const C = MCAT[medCatSel], B = med.boards;
   $$('#medCats [data-cat]').forEach(b => b.classList.toggle('on', b.dataset.cat === medCatSel));
-  if (!B.length) { $('#medSel').innerHTML = ''; $('#medPanel').innerHTML = '<p class="hint">불러오는 중…</p>'; return; }
+  if (!B.length) { $('#medSel').innerHTML = ''; $('#medPanel').innerHTML = '<p class="hint">Loading...</p>'; return; }
   if (!B.some(b => b.id === medBoard)) medBoard = B[0].id;
   const reqs = med.requests.filter(r => r.cat === medCatSel && r.status === 'requested');
   const cnt = id => reqs.filter(r => r.board === id).length;
-  const opt = b => `<option value="${esc(b.id)}">${esc(b.name)}${cnt(b.id) ? ` · 신청 ${cnt(b.id)}건` : ''}</option>`;
+  const opt = b => `<option value="${esc(b.id)}">${esc(b.name)}${cnt(b.id) ? ` · Total ${cnt(b.id)}` : ''}</option>`;
   const grp = (k, l) => { const g = B.filter(b => (b.kind === 'office') === (k === 'office')); return g.length ? `<optgroup label="${l}">${g.map(opt).join('')}</optgroup>` : ''; };
   $('#medSel').innerHTML = grp('office', 'Office') + grp('aircraft', 'Aircraft');
   $('#medSel').value = medBoard;
@@ -2215,9 +2214,9 @@ function renderMedUI() {
   const card = r => `<div class="m-card"><div class="m-top">${r.pos ? `<span class="m-pos">${esc(r.pos)}</span>` : ''}<span class="m-st m-req">신청</span><span class="grow"></span><small>${esc(r.by)} · ${fmtMD(r.at)}</small></div>
     <ul class="m-items">${r.items.map(x => `<li>${esc(x.name)}${x.qty ? ` <b>${esc(x.qty)}</b>` : ''}</li>`).join('')}</ul>${r.note ? `<p class="m-note">${esc(r.note)}</p>` : ''}
     <div class="m-act">${r.mine ? `<button class="btn small" data-mdel="${esc(r.id)}">Delete</button>` : ''}<button class="btn small primary" data-rcv="${esc(r.id)}">Received</button></div></div>`;
-  $('#medPanel').innerHTML = `<div class="mp-hd"><b>${esc(b.name)}</b><span class="hint">${C.name} 신청 ${list.length}건</span><span class="grow"></span><button class="btn small btn-reload" id="medReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
+  $('#medPanel').innerHTML = `<div class="mp-hd"><b>${esc(b.name)}</b><span class="hint">Total ${list.length}</span><span class="grow"></span><button class="btn small btn-reload" id="medReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
     <button class="btn primary" id="medNew" style="width:100%;margin:10px 0 12px">+ Request</button>
-    ${list.length ? list.map(card).join('') : `<p class="hint m-empty">신청 내역이 없습니다</p>`}`;
+    ${list.length ? list.map(card).join('') : `<p class="hint m-empty">No items yet.</p>`}`;
   $('#medReload').onclick = loadMed;
   $('#medNew').onclick = () => medForm(b);
   $$('[data-rcv]').forEach(x => x.onclick = async () => {
@@ -2237,9 +2236,9 @@ function medForm(b) {
   const cat = medCatSel, C = MCAT[cat], items = koSort(med.items[cat] || []);
   const box = document.createElement('div');
   box.className = 'revise-modal';
-  box.innerHTML = `<div class="revise-card med-form"><h3>${cat === 'med' ? '💊' : '🧰'} ${esc(b.name)} · ${C.name} 신청</h3>
+  box.innerHTML = `<div class="revise-card med-form"><h3>${cat === 'med' ? '💊' : '🧰'} ${esc(b.name)} · ${C.name} Request</h3>
     ${b.twoBags ? `<div class="mf-lbl">Position <i>*</i></div><div class="mf-pos"><label><input type="radio" name="mpos" value="FWD"><span>FWD</span></label><label><input type="radio" name="mpos" value="AFT"><span>AFT</span></label></div>` : ''}
-    <div class="mf-lbl">신청 ${C.unit} <i>*</i> <span class="hint">수량은 필요할 때만</span></div>
+    <div class="mf-lbl">${C.unit} <i>*</i> <span class="hint">수량은 필요할 때만</span></div>
     <div id="mfRows"></div>
     <button type="button" class="btn small mf-add" id="mfAdd">+ Add ${C.unit}</button>
     <div class="mf-lbl">Memo</div><textarea id="mfNote" rows="2" placeholder="필요하면 적어 주세요"></textarea>
@@ -2268,7 +2267,7 @@ function medForm(b) {
     const nk = x => x.replace(/\s+/g, '').toLowerCase();
     if (new Set(all.map(x => nk(x.name))).size < all.length) return toast('같은 항목이 두 번 들어가 있어요', 'err');
     if (!navigator.onLine) return toast('인터넷에 연결된 상태에서 신청해 주세요', 'err');
-    const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; btn.textContent = '확인 중…';
+    const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Checking…';
     // 같은 위치(게시판 · FWD/AFT)에 같은 품목이 이미 '신청' 상태인지 — 최신 목록으로 확인
     try { const fresh = await api('medList', medWho()); med = fresh; } catch (err) {}
     const want = new Set(all.map(x => nk(x.name)));
@@ -2283,7 +2282,7 @@ function medForm(b) {
     }
     if (!dup.length) {
       const where = esc(b.name) + (pos ? ' ' + pos : '');
-      if (!(await askYesNo(`<h3>${C.name} 신청</h3><p style="margin:6px 0 8px">${where}에 아래 항목을 신청할까요?</p><ul class="dup-list ok">${all.map(x => `<li><b>${esc(x.name)}${x.qty ? ' ' + esc(x.qty) : ''}</b></li>`).join('')}</ul>`))) { btn.disabled = false; btn.textContent = '신청'; return; }
+      if (!(await askYesNo(`<h3>${C.name} Request</h3><p style="margin:6px 0 8px">${where}에 아래 항목을 신청할까요?</p><ul class="dup-list ok">${all.map(x => `<li><b>${esc(x.name)}${x.qty ? ' ' + esc(x.qty) : ''}</b></li>`).join('')}</ul>`))) { btn.disabled = false; btn.textContent = '신청'; return; }
     }
     btn.textContent = '신청 중…';
     try {
@@ -2348,19 +2347,19 @@ $('#lbSearch').oninput = e => { if (!e.target.value.trim() && lbQ) { lbQ = ''; r
 async function loadLB() {
   if (!navigator.onLine) { $('#lbList').innerHTML = '<p class="hint m-empty">인터넷에 연결된 상태에서 볼 수 있습니다</p>'; return; }
   if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); return logout(); }
-  if (!lb.posts.length) $('#lbList').innerHTML = '<p class="hint m-empty">불러오는 중…</p>';
+  if (!lb.posts.length) $('#lbList').innerHTML = '<p class="hint m-empty">Loading...</p>';
   try { lb = await api('lbList', medWho()); renderLB(); }
   catch (e) { $('#lbList').innerHTML = `<p class="hint m-empty">불러오지 못했습니다: ${esc(e.message)}</p>`; }
 }
 function renderLB() {
   const list = lb.posts.filter(p => !lbQ || [p.item, p.flt].join(' ').toLowerCase().includes(lbQ));
-  $('#lbCount').textContent = `${list.length}건`;
+  $('#lbCount').textContent = `Total ${list.length}`;
   $('#lbList').innerHTML = list.length ? list.map(p => `<article class="lb-card">
     ${p.photos.length ? `<div class="lb-ph">${p.photos.map(ph => `<button type="button" data-ph="${esc(ph.id)}">${ph.thumb ? `<img src="${ph.thumb}" alt="L/B 사진">` : '사진'}</button>`).join('')}</div>` : ''}
     <div class="lb-body"><div class="lb-top"><b>${esc(p.item)}</b><span class="grow"></span><small>${esc(p.date)}${p.flt ? ' · ' + esc(p.flt) : ''}</small></div>
     <dl class="lb-dl"><dt>Found at</dt><dd>${esc(p.found)}</dd><dt>Kept at</dt><dd>${esc(p.keep)}</dd>${p.note ? `<dt>Memo</dt><dd>${esc(p.note)}</dd>` : ''}</dl>
     <div class="lb-foot"><small>등록 ${esc(p.by)} · ${fmtMD(p.at)}</small><span class="grow"></span>${p.mine ? `<button class="btn small" data-ldel="${esc(p.id)}">Delete</button>` : ''}<button class="btn small primary" data-lrcv="${esc(p.id)}">Received</button></div></div></article>`).join('')
-    : `<p class="hint m-empty">${lbQ ? '검색 결과가 없습니다' : '보관 중인 승무원 L/B가 없습니다'}</p>`;
+    : `<p class="hint m-empty">${lbQ ? 'No records found.' : 'No items yet.'}</p>`;
   $$('#lbList [data-ph]').forEach(x => x.onclick = () => lbShowPhoto(x.dataset.ph, x.querySelector('img') && x.querySelector('img').src));
   $$('#lbList [data-lrcv]').forEach(x => x.onclick = async () => {
     if (!(await askYesNo('<h3>수령 완료</h3><p>수령 완료하면 게시글이 사라집니다.</p>'))) return;
@@ -2387,11 +2386,11 @@ function lbForm() {
   const box = document.createElement('div');
   box.className = 'revise-modal';
   box.innerHTML = `<div class="revise-card med-form lb-form"><h3>🧳 Register</h3>
-    <div class="lb-2"><label><span class="mf-lbl">발견일 <i>*</i></span><input type="date" id="lfDate" value="${todayStr()}"></label><label><span class="mf-lbl">편명</span><input id="lfFlt" placeholder="예: WE513" autocapitalize="characters"></label></div>
-    <label><span class="mf-lbl">물품 <i>*</i></span><input id="lfItem" placeholder="예: 검정 카디건, 사원증, 보조배터리"></label>
-    <label><span class="mf-lbl">Found at <i>*</i></span><input id="lfFound" placeholder="직접 입력 (예: AFT 크루 레스트 벙크 3번)"></label>
-    <label><span class="mf-lbl">Kept at <i>*</i></span><input id="lfKeep" placeholder="직접 입력 (예: 인천사무실 승무원 L/B 보관함)"></label>
-    <div class="mf-lbl">사진 <span class="hint">최대 ${LB_MAX}장</span></div>
+    <div class="lb-2"><label><span class="mf-lbl">발견일 <i>*</i></span><input type="date" id="lfDate" value="${todayStr()}"></label><label><span class="mf-lbl">편명</span><input id="lfFlt" placeholder="ex: WE513" autocapitalize="characters"></label></div>
+    <label><span class="mf-lbl">물품 <i>*</i></span><input id="lfItem" placeholder="ex: 검정 카디건, 사원증, 보조배터리"></label>
+    <label><span class="mf-lbl">Found at <i>*</i></span><input id="lfFound" placeholder="직접 입력 (ex: AFT 크루 레스트 벙크 3번)"></label>
+    <label><span class="mf-lbl">Kept at <i>*</i></span><input id="lfKeep" placeholder="직접 입력 (ex: 인천사무실 승무원 L/B 보관함)"></label>
+    <div class="mf-lbl">Photos <span class="hint">(max ${LB_MAX})</span></div>
     <div class="lb-pick" id="lfPhotos"></div>
     <label class="btn small lb-addph"><input type="file" accept="image/*" multiple hidden id="lfFile">📷 Add Photo</label>
     <label><span class="mf-lbl">Memo</span><textarea id="lfNote" rows="2" placeholder="특징, 전달 사항 등"></textarea></label>
@@ -2566,17 +2565,8 @@ $('#cabinList').addEventListener('change', e => { if (e.target.classList.contain
 <script>
 /* 작성 안내 PDF: 앱 안에서 바로 보기 (오른쪽 위 ✕로 닫기) — 페이지 그림(guide/01.jpg…)으로 보여 줌 */
 const GUIDE_PAGES = 16;
-function openGuide() {
-  const box = document.createElement('div');
-  box.className = 'guide-view';
-  box.innerHTML = `<div class="gv-bar"><b>Cabin Report 작성 안내</b><button type="button" class="gv-x" aria-label="닫기">✕</button></div>
-    <div class="gv-body">${Array.from({ length: GUIDE_PAGES }, (_, i) => `<img src="guide/${String(i + 1).padStart(2, '0')}.jpg" alt="작성 안내 ${i + 1}쪽" loading="${i < 2 ? 'eager' : 'lazy'}">`).join('')}</div>`;
-  document.body.appendChild(box); document.body.style.overflow = 'hidden';
-  const close = () => { box.remove(); document.body.style.overflow = ''; window.removeEventListener('keydown', esc1); };
-  const esc1 = e => { if (e.key === 'Escape') close(); };
-  window.addEventListener('keydown', esc1);
-  box.querySelector('.gv-x').onclick = close;
-}
+// Cabin Report 작성 안내: WE: Together·Notice와 같은 문서 화면 (목차·목차 쪽 링크 이동·확대/축소·오프라인)
+function openGuide() { openDoc('guide'); }
 $$('a.pdf-link[href="cabin-report-guide.pdf"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openGuide(); }));
 </script>
 <style>
@@ -2656,6 +2646,9 @@ function showSchedHist(d) {
 }
 /* 시간 기준: 국내 공항(KR) = Base Time, 해외 공항 = Local Time — STD는 출발 공항, STA는 도착 공항 기준 */
 const KR_APT = ['ICN', 'GMP', 'PUS', 'CJU', 'YNY', 'CJJ', 'TAE', 'KWJ', 'MWX', 'RSU', 'USN', 'HIN', 'KPO', 'KUV', 'WJU'];
+// 시각 고르기: 국내 공항이면 Base Time(한국 시각), 해외 공항이면 Local Time(현지 시각) — 출발 시각은 출발 공항, 도착 시각은 도착 공항 기준
+function isKR(apt) { return KR_APT.indexOf(String(apt || '').trim().toUpperCase()) >= 0; }
+function pickT(apt, L, B) { return isKR(apt) ? (B || L || '') : (L || B || ''); }
 function schedTzNote(days) {
   const apts = [];
   days.forEach(([d]) => dayFlights(ymd(d)).forEach(f => [f.dep, f.arr].forEach(a => { a = String(a || '').toUpperCase(); if (a && apts.indexOf(a) < 0) apts.push(a); })));
@@ -2673,7 +2666,7 @@ function renderSched() {
     const day = ymd(d), list = linked ? dayFlights(day) : [];
     // STD·STA가 처음 확인한 시각과 달라졌으면 빨간색 (길게 누르면 변경 전 시각)
     const tm = (v, chg, org) => chg ? `<em class="t hs-chg" title="변경 전 ${esc(org)}">${esc(v)}</em>` : `<em class="t">${esc(v)}</em>`;   // 시각마다 같은 폭 → LEG끼리 열이 맞음
-    const fl = list.map(f => { const sd = f.std || f.depL || '', sa = f.sta || f.ata || ''; return `<div class="hs-fl"><b>${esc(fltNos(f.fltNo))}</b><span class="hs-rt">${esc([f.dep, f.arr].filter(Boolean).join(' → '))}</span>${sd || sa ? `<span class="hs-tm">${tm(sd, f.chgStd && f.std, f.stdOrg)}${sa ? ' ~ ' + tm(sa, f.chgSta && f.sta, f.staOrg) : ''}${(f.schedHist || []).length ? `<button type="button" class="hs-hist" data-hist="${esc(JSON.stringify({ f: fltNos(f.fltNo), r: [f.dep, f.arr].filter(Boolean).join(' → '), now: [f.std, f.sta], h: f.schedHist }))}" aria-label="시간 변경 이력 ${f.schedHist.length}회">!</button>` : '<i class="hs-hist-sp" aria-hidden="true"></i>'}</span>` : ''}</div>`; }).join('');
+    const fl = list.map(f => { const sd = pickT(f.dep, f.std || f.depL, f.stdB || f.depB), sa = pickT(f.arr, f.sta || f.arrL || f.ata, f.staB || f.arrB || f.ataB); return `<div class="hs-fl"><b>${esc(fltNos(f.fltNo))}</b><span class="hs-rt">${esc([f.dep, f.arr].filter(Boolean).join(' → '))}</span>${sd || sa ? `<span class="hs-tm">${tm(sd, f.chgStd && f.std, f.stdOrg)}${sa ? ' ~ ' + tm(sa, f.chgSta && f.sta, f.staOrg) : ''}${(f.schedHist || []).length ? `<button type="button" class="hs-hist" data-hist="${esc(JSON.stringify({ f: fltNos(f.fltNo), r: [f.dep, f.arr].filter(Boolean).join(' → '), now: [f.std, f.sta], h: f.schedHist }))}" aria-label="시간 변경 이력 ${f.schedHist.length}회">!</button>` : '<i class="hs-hist-sp" aria-hidden="true"></i>'}</span>` : ''}</div>`; }).join('');
     const tap = list.length || (typeof memoAll === 'function' && memoAll()[day]);
     return `<div class="hs-day${tap ? ' has' : ''}" data-d="${day}"${tap ? ' role="button" tabindex="0"' : ''}>
       <div class="hs-date"><b>${d.getDate()}</b><span>${EN_WD[d.getDay()]}</span><small>${lb}</small></div>
@@ -2681,7 +2674,7 @@ function renderSched() {
   };
   box.innerHTML = `<div class="hs-hd"><b>MY SCHEDULES</b><button type="button" class="hs-cv" id="hsCal">Calendar view ›</button></div>
     ${days.map(row).join('')}
-    ${linked ? schedTzNote(days) : '<button type="button" class="hs-link" id="hsLink">📅 캘린더를 연동하면 스케줄이 보여요</button>'}`;
+    ${linked ? '' : '<button type="button" class="hs-link" id="hsLink">📅 캘린더를 연동하면 스케줄이 보여요</button>'}`;
   $('#hsCal').onclick = () => openCalv();
   const lk = $('#hsLink'); if (lk) lk.onclick = () => openCalModal();
   $$('#hSched .hs-day.has').forEach(el => el.onclick = () => showDayFlights(el.dataset.d, dayFlights(el.dataset.d), { view: true }));
@@ -2852,7 +2845,8 @@ updateHomeStats();
  *  PDF를 바꿀 때는 docs/<id> 폴더만 통째로 바꿔 끼우면 됨 */
 const DOCS = {
   together: { title: 'WE: Together', dir: 'docs/together' },
-  notice: { title: 'Cabin Crew Notice', dir: 'docs/notice' }
+  notice: { title: 'Cabin Crew Notice', dir: 'docs/notice' },
+  guide: { title: 'Cabin Report Guide', dir: 'docs/guide' }
 };
 const docMeta = {}, docChunks = {};
 async function openDoc(id) {
@@ -2966,7 +2960,7 @@ function autoOffline() {   // 로그인 후 · 인터넷 연결될 때 자동으
   const cn = navigator.connection || {};
   if (!navigator.onLine || cn.saveData || /2g/.test(cn.effectiveType || '') || !profile || !('caches' in window)) return;
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-  setTimeout(async () => { await guideOffline(); await docOffline('together'); await docOffline('notice'); }, 4000);
+  setTimeout(async () => { await docOffline('guide'); await docOffline('together'); await docOffline('notice'); }, 4000);
 }
 window.addEventListener('online', autoOffline);
 { const _sa = startApp; startApp = async function () { const r = await _sa.apply(this, arguments); autoOffline(); return r; }; }
@@ -3011,7 +3005,7 @@ $('#sdTitle').addEventListener('input', () => { if (sd.addId) return; sd.title =
 { const _rh = renderHistory; renderHistory = async function () {
     const r = await _rh.apply(this, arguments);
     if (sec === 'sd') { const y = new Date(Date.now() + 9 * 36e5).getUTCFullYear();
-      $('#sentNote').innerHTML = `<b>${y}년</b> 1년치 내역이 표시됩니다.`; }
+      $('#sentNote').innerHTML = `Only <b>${y}</b> records are displayed.`; }
     return r;
   }; }
 </script>
@@ -3024,47 +3018,6 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(() => { if (document.visibilityState === 'visible' && profile && profile.cal) loadCal(true); }, 10 * 60e3);
 addEventListener('online', () => { if (profile && profile.cal) loadCal(true); });
 </script>
-<script>
-/* Calendar: 비행 없는 날 듀티 코드를 색 점으로 표시 + 달력 아래 표시 안내 */
-const DUTY_INFO = {   // 코드: [색, 설명] — 설명은 필요하면 채워 넣기
-  DAFF: ['#2E9E6A', ''], ANLV: ['#7B5CC4', ''], HLVE: ['#C2569B', ''], STFF: ['#E08A1E', ''], NS: ['#8A8F98', ''],
-  MEET: ['#2B7BD6', ''], GRND: ['#8C6A43', ''], INST: ['#D04A4A', ''], ICND: ['#1E9AA8', '']
-};
-const dutyColor = c => (DUTY_INFO[c] || ['#9AA5B1'])[0];
-function drawDutyDots() {
-  const grid = $('#calGrid'); if (!grid || !$('#tab-calv') || $('#tab-calv').classList.contains('hidden')) return;
-  const seen = new Set();
-  $$('.h-day', grid).forEach(b => {
-    b.querySelectorAll('.cd-dot').forEach(x => x.remove());
-    const k = b.dataset.k; if (!k || b.classList.contains('fly')) return;
-    const codes = dayCodes(k); if (!codes.length) return;
-    codes.forEach(c => seen.add(c));
-    const w = document.createElement('span'); w.className = 'cd-dot'; w.setAttribute('aria-hidden', 'true');
-    w.innerHTML = codes.slice(0, 2).map(c => `<i style="background:${dutyColor(c)}"></i>`).join('');
-    b.appendChild(w); b.setAttribute('aria-label', (b.getAttribute('aria-label') || '') + ' ' + codes.join(', '));
-  });
-  const all = Object.keys(DUTY_INFO).concat([...seen].filter(c => !DUTY_INFO[c]));
-  $('#cvLegend').innerHTML = `<div class="lg-hd">Legend</div><div class="lg-grid">
-    <span class="lg-it"><span class="lg-pl">${PLANE}</span>Flight</span>
-    <span class="lg-it"><i class="lg-memo"></i>Memo</span>
-    ${all.map(c => `<span class="lg-it${seen.has(c) ? ' on' : ''}"><i style="background:${dutyColor(c)}"></i><b>${esc(c)}</b>${(DUTY_INFO[c] || [])[1] ? `<small>${esc(DUTY_INFO[c][1])}</small>` : ''}</span>`).join('')}</div>`;
-}
-{ const _m = markCalDays; markCalDays = function () { const r = _m.apply(this, arguments); drawDutyDots(); return r; }; }
-</script>
-<style>
-.h-day .cd-dot{display:flex;gap:3px;justify-content:center;margin-top:3px;pointer-events:none}
-.h-day .cd-dot i{width:7px;height:7px;border-radius:50%;display:block}
-#tab-calv .h-day.has-memo::after{bottom:auto;top:3px;left:calc(50% - 15px);margin-left:0}
-.cv-legend{background:rgba(255,255,255,.92);border-radius:18px;padding:12px 14px 14px;margin:0 0 16px;box-shadow:0 1px 3px rgba(4,44,83,.05)}
-.lg-hd{font-weight:800;color:#042C53;font-size:14px;margin-bottom:8px}
-.lg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px}
-.lg-it{display:flex;align-items:center;gap:6px;font-size:13px;color:#5f7186;min-width:0}
-.lg-it b{font-weight:700;color:#2C3E50}.lg-it small{font-size:11.5px;color:#7a8794;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lg-it i{flex:0 0 9px;width:9px;height:9px;border-radius:50%;display:block}
-.lg-it .lg-memo{background:#E8A33D}
-.lg-pl svg{width:13px;height:13px;fill:#185FA5;display:block}
-@media (max-width:360px){.lg-grid{grid-template-columns:repeat(2,1fr)}}
-</style>
 <script>
 /* 홈 날씨: 현재 위치(허용 안 하면 서울) 날씨 → 날짜 옆 아이콘·기온 + 배경 효과(비·눈·햇빛)
  *  날씨: Open-Meteo (무료·키 없음) · 위치는 이 기기에서만 사용하고 서버에 보내지 않음 · 30분마다 갱신 */
@@ -3154,66 +3107,157 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 $('#home [data-station]').onclick = () => openStation();
 </script>
 <script>
-/* Station INFO — 객실승무팀이 관리자 화면에서 등록한 공항·스테이션 정보 (마지막으로 불러온 내용은 오프라인에서도 보임) */
-const ST_CACHE = 'we_station';
-const stCache = () => { try { return JSON.parse(localStorage.getItem(ST_CACHE) || 'null'); } catch (e) { return null; } };
-const stLink = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
-  .replace(/(^|[\s(:])(\+?\d[\d\-\s]{6,}\d)(?=$|[\s),.])/gm, (m, a, n) => `${a}<a href="tel:${n.replace(/[^\d+]/g, '')}">${n}</a>`);
-function openStation() {
-  const box = document.createElement('div');
-  box.className = 'guide-view st-view';
-  box.innerHTML = `<div class="gv-bar"><button type="button" class="gv-x st-back hidden" aria-label="목록으로">‹</button><b>Station INFO</b><button type="button" class="gv-x st-close" aria-label="닫기">✕</button></div>
-    <div class="st-body"><div class="st-search"><input type="search" id="stQ" aria-label="Search" placeholder="Search" autocomplete="off"></div><div id="stMain"></div></div>`;
-  document.body.appendChild(box); document.body.style.overflow = 'hidden';
-  const main = box.querySelector('#stMain'), back = box.querySelector('.st-back'), title = box.querySelector('.gv-bar b'), q = box.querySelector('#stQ');
-  let data = stCache(), cur = null;
-  const list = () => {
-    cur = null; back.classList.add('hidden'); title.textContent = 'Station INFO'; box.querySelector('.st-search').classList.remove('hidden');
-    const k = q.value.trim().toUpperCase(), all = (data && data.stations) || [];
-    const arr = all.filter(x => !k || x.code.includes(k) || String(x.name).toUpperCase().includes(k));
-    main.innerHTML = !data ? '<p class="st-empty">불러오는 중…</p>'
-      : arr.length ? `<div class="st-list">${arr.map(x => `<button type="button" class="st-item" data-c="${esc(x.code)}"><b>${esc(x.code)}</b><span>${esc(x.name || '')}</span><i aria-hidden="true">›</i></button>`).join('')}</div>`
-      : `<p class="st-empty">${all.length ? '검색 결과가 없어요' : '등록된 스테이션 정보가 없어요'}</p>`;
-    if (data && data.at) main.insertAdjacentHTML('beforeend', `<p class="st-at">${navigator.onLine ? '' : '오프라인 · '}${fmtSaved(data.at)} 기준</p>`);
-    $$('.st-item', main).forEach(b => b.onclick = () => detail(b.dataset.c));
-  };
-  const detail = code => {
-    const x = ((data && data.stations) || []).find(s => s.code === code); if (!x) return list();
-    cur = code; back.classList.remove('hidden'); title.textContent = x.code; box.querySelector('.st-search').classList.add('hidden');
-    main.innerHTML = `<div class="st-card"><div class="st-hd"><b>${esc(x.code)}</b><span>${esc(x.name || '')}</span></div>
-      <div class="st-text">${x.body ? stLink(x.body) : '<span class="st-empty">내용이 없어요</span>'}</div>
-      ${x.updatedAt ? `<p class="st-at">최종 수정 ${fmtSaved(x.updatedAt)}</p>` : ''}</div>`;
-    main.scrollTop = 0; box.querySelector('.st-body').scrollTop = 0;
-  };
-  q.oninput = list;
-  back.onclick = list;
-  box.querySelector('.st-close').onclick = () => { box.remove(); document.body.style.overflow = ''; };
-  list();
-  if (navigator.onLine && profile && sessionValid()) api('stationList', { name: profile.name, empNo: profile.empNo, password: profile.pw })
-    .then(r => { data = { at: Date.now(), stations: r.stations || [] }; try { localStorage.setItem(ST_CACHE, JSON.stringify(data)); } catch (e) {} cur ? detail(cur) : list(); })
-    .catch(e => { if (!data) main.innerHTML = `<p class="st-empty">불러오지 못했어요 (${esc(e.message)})</p>`; });
-  else if (!data) main.innerHTML = '<p class="st-empty">인터넷에 연결된 뒤 열어 주세요</p>';
+/* ===== Station INFO (PDF) — 객실승무팀이 관리자 화면에서 올린 PDF를 앱 안에서 보기 =====
+ *  · 받은 PDF는 기기 저장소(we-docs)에 보관 → 오프라인에서도 열림 · 새 PDF가 올라오면 자동으로 다시 받음
+ *  · 화면 그리기는 pdf.js (pdfjs 폴더) · 목차(PDF 책갈피)·문서 안 링크 이동 · 확대/축소 · '↩ 목차로' */
+const ST_KEY = '/__station.pdf', ST_V = 'we_st_v';
+const stWho = () => ({ name: profile.name, empNo: profile.empNo, password: profile.pw });
+const b64ToBytes = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+async function stCached() { try { const r = await (await caches.open('we-docs')).match(ST_KEY); return r ? await r.arrayBuffer() : null; } catch (e) { return null; } }
+let stDl = null;
+function stDownload(info, onProg) {
+  if (stDl && stDl.v === info.v) { stDl.cbs.push(onProg); return stDl.p; }
+  const job = { v: info.v, cbs: [onProg] };
+  job.p = (async () => {
+    const parts = [];
+    for (let i = 0; i < info.parts; i++) {
+      const r = await api('stPdfPart', Object.assign(stWho(), { i, v: info.v }));
+      parts.push(b64ToBytes(r.data)); job.cbs.forEach(f => f && f(i + 1, info.parts));
+    }
+    const blob = new Blob(parts, { type: 'application/pdf' });
+    try { await (await caches.open('we-docs')).put(ST_KEY, new Response(blob, { headers: { 'Content-Type': 'application/pdf' } })); localStorage.setItem(ST_V, info.v); } catch (e) {}
+    return blob.arrayBuffer();
+  })().finally(() => { if (stDl === job) stDl = null; });
+  stDl = job; return job.p;
 }
+let pdfjsP = null;
+function loadPdfjs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return pdfjsP || (pdfjsP = new Promise((res, rej) => {
+    const sc = document.createElement('script'); sc.src = 'pdfjs/pdf.min.js';
+    sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs/pdf.worker.min.js'; res(window.pdfjsLib); };
+    sc.onerror = () => { pdfjsP = null; rej(new Error('뷰어를 불러오지 못했어요')); };
+    document.head.appendChild(sc);
+  }));
+}
+// 로그인·온라인일 때 새 Station INFO가 있으면 미리 받아 둠 (데이터 절약 모드·2G에서는 건너뜀) + 뷰어 파일도 미리 저장
+async function stSync() {
+  if (!navigator.onLine || !profile || !profile.pw || !sessionValid()) return;
+  const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+  try {
+    const r = await api('stPdfInfo', stWho());
+    if (!r.pdf) return;
+    if (localStorage.getItem(ST_V) !== r.pdf.v || !(await stCached())) await stDownload(r.pdf);
+    ['pdfjs/pdf.min.js', 'pdfjs/pdf.worker.min.js'].forEach(u => fetch(u).catch(() => {}));
+  } catch (e) {}
+}
+async function openStation() {
+  const box = document.createElement('div');
+  box.className = 'guide-view doc-view st-pdf';
+  box.innerHTML = `<div class="gv-bar"><b>Station INFO</b>
+      <button type="button" class="dv-btn dv-off" data-a="off"></button>
+      <button type="button" class="dv-btn hidden" data-a="toc">목차</button>
+      <button type="button" class="dv-btn" data-a="out" aria-label="축소">－</button><button type="button" class="dv-btn" data-a="in" aria-label="확대">＋</button>
+      <button type="button" class="gv-x" data-a="x" aria-label="닫기">✕</button></div>
+    <div class="gv-body doc"><div class="st-msg">Loading...</div><div class="dv-pages"></div></div>
+    <div class="dv-num hidden"><span class="st-num">1</span> / <span class="st-tot">1</span></div>
+    <button type="button" class="dv-back hidden" data-a="back">↩ 목차로</button>
+    <div class="dv-toc hidden"><div class="dv-toc-hd"><b>목차</b><button type="button" class="gv-x" data-a="tocx" aria-label="목차 닫기">✕</button></div><ul></ul></div>`;
+  document.body.appendChild(box); document.body.style.overflow = 'hidden';
+  const q = s => box.querySelector(s), body = q('.gv-body'), wrap = q('.dv-pages'), msg = q('.st-msg'), toc = q('.dv-toc'), offBtn = q('[data-a=off]'), backBtn = q('[data-a=back]');
+  let pdf = null, closed = false, zoom = 100, io = null, unload = null, seen = null;
+  const cleanup = () => { closed = true; [io, unload, seen].forEach(o => o && o.disconnect()); try { pdf && pdf.destroy(); } catch (e) {} box.remove(); document.body.style.overflow = ''; };
+  q('[data-a=x]').onclick = cleanup;
+  const setMsg = t => { msg.textContent = t; msg.classList.toggle('hidden', !t); };
+  const offDraw = () => { offBtn.textContent = localStorage.getItem(ST_V) ? '✓ Offline' : '📥'; };
+  offDraw(); offBtn.onclick = () => toast(localStorage.getItem(ST_V) ? '이 폰에 저장되어 오프라인에서도 볼 수 있어요' : '인터넷에 연결되면 자동으로 저장돼요');
+  // 1) PDF 가져오기: 최신판이 저장되어 있으면 그대로, 아니면 받아서 저장
+  let buf = null, info = null;
+  if (navigator.onLine && profile && sessionValid()) {
+    try { info = (await api('stPdfInfo', stWho())).pdf; } catch (e) {}
+  }
+  if (closed) return;
+  if (info) {
+    if (localStorage.getItem(ST_V) === info.v) buf = await stCached();
+    if (!buf) {
+      try { buf = await stDownload(info, (n, t) => setMsg(`받는 중… ${Math.round(n / t * 100)}%`)); offDraw(); }
+      catch (e) { buf = await stCached(); if (!buf) return setMsg('불러오지 못했어요. 잠시 후 다시 열어 주세요'); }
+    }
+  } else {
+    buf = await stCached();
+    if (!buf) return setMsg(navigator.onLine ? 'No data' : '아직 이 폰에 저장되지 않았어요. 인터넷에 연결되면 자동으로 저장돼요');
+  }
+  if (closed) return;
+  // 2) 그리기
+  setMsg('여는 중…');
+  try {
+    const lib = await loadPdfjs();
+    pdf = await lib.getDocument({ data: new Uint8Array(buf), cMapUrl: 'pdfjs/cmaps/', cMapPacked: true, isEvalSupported: false }).promise;
+  } catch (e) { return setMsg('PDF를 열지 못했어요 (' + (e && e.message || '') + ')'); }
+  if (closed) return;
+  setMsg('');
+  const N = pdf.numPages, p1 = await pdf.getPage(1), v1 = p1.getViewport({ scale: 1 });
+  q('.st-tot').textContent = N; q('.dv-num').classList.remove('hidden');
+  wrap.innerHTML = Array.from({ length: N }, (_, i) => `<div class="dv-pg" data-i="${i}" style="aspect-ratio:${v1.width}/${v1.height}"><span>${i + 1}</span></div>`).join('');
+  const pageOf = async dest => {
+    try { const d = typeof dest === 'string' ? await pdf.getDestination(dest) : dest; if (!d) return 0; return typeof d[0] === 'number' ? d[0] + 1 : (await pdf.getPageIndex(d[0])) + 1; } catch (e) { return 0; }
+  };
+  const render = async el => {
+    if (el.dataset.ok) return; el.dataset.ok = 1;
+    const i = +el.dataset.i;
+    try {
+      const page = await pdf.getPage(i + 1), vp0 = page.getViewport({ scale: 1 });
+      el.style.aspectRatio = `${vp0.width}/${vp0.height}`;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5), w = el.clientWidth || 360, vp = page.getViewport({ scale: w * dpr / vp0.width });
+      const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      if (!el.dataset.ok || closed) return;
+      el.innerHTML = ''; el.appendChild(cv);
+      const anns = await page.getAnnotations();
+      for (const a of anns) {
+        if (a.subtype !== 'Link' || !a.dest) continue;
+        const to = await pageOf(a.dest); if (!to) continue;
+        const [x1, y1, x2, y2] = a.rect, W = vp0.width, H = vp0.height;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'dv-lk'; b.dataset.p = to; b.setAttribute('aria-label', to + '쪽으로 이동');
+        Object.assign(b.style, { left: (Math.min(x1, x2) / W * 100) + '%', top: ((H - Math.max(y1, y2)) / H * 100) + '%', width: (Math.abs(x2 - x1) / W * 100) + '%', height: (Math.abs(y2 - y1) / H * 100) + '%' });
+        el.appendChild(b);
+      }
+    } catch (e) { delete el.dataset.ok; }
+  };
+  io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) render(x.target); }), { root: body, rootMargin: '1000px 0px' });
+  unload = new IntersectionObserver(es => es.forEach(x => { const el = x.target; if (x.isIntersecting || !el.dataset.ok) return; delete el.dataset.ok; el.innerHTML = `<span>${+el.dataset.i + 1}</span>`; }), { root: body, rootMargin: '3500px 0px' });
+  seen = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) q('.st-num').textContent = +x.target.dataset.i + 1; }), { root: body, rootMargin: '-45% 0px -45% 0px' });
+  [...wrap.children].forEach(el => { io.observe(el); unload.observe(el); seen.observe(el); });
+  const goPage = (n, instant) => { const el = wrap.children[Math.max(0, Math.min(N, n) - 1)]; if (el) body.scrollTo({ top: el.offsetTop - 8, behavior: instant ? 'auto' : 'smooth' }); };
+  const setZoom = z => { const cur = +q('.st-num').textContent; zoom = Math.max(100, Math.min(260, z)); wrap.style.width = zoom + '%'; [...wrap.children].forEach(el => { if (el.dataset.ok) { delete el.dataset.ok; el.innerHTML = `<span>${+el.dataset.i + 1}</span>`; } }); goPage(cur, true); setTimeout(() => [...wrap.children].forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom > -1000 && r.top < innerHeight + 1000) render(el); }), 60); };
+  q('[data-a=in]').onclick = () => setZoom(zoom + 40); q('[data-a=out]').onclick = () => setZoom(zoom - 40);
+  // '↩ 목차로': 목차·링크로 이동하기 전 자리 또는 목차 창으로
+  let backTo = null;
+  const markBack = panel => { backTo = { panel, top: body.scrollTop }; backBtn.classList.remove('hidden'); };
+  backBtn.onclick = () => { if (!backTo) return; const t = backTo; backTo = null; backBtn.classList.add('hidden'); body.scrollTo({ top: t.top, behavior: 'auto' }); if (t.panel) toc.classList.remove('hidden'); };
+  wrap.addEventListener('click', e => { const b = e.target.closest('.dv-lk'); if (b) { e.stopPropagation(); markBack(false); goPage(+b.dataset.p); } }, true);
+  // 목차 (PDF 책갈피)
+  try {
+    const ol = await pdf.getOutline(), items = [];
+    const walk = async (arr, d) => { for (const o of arr || []) { items.push([d, o.title, await pageOf(o.dest)]); if (o.items && o.items.length) await walk(o.items, d + 1); } };
+    await walk(ol, 1);
+    const ok = items.filter(x => x[2]);
+    if (ok.length && !closed) {
+      toc.querySelector('ul').innerHTML = ok.map(o => `<li class="d${Math.min(o[0], 3)}"><button type="button" data-p="${o[2]}"><span>${esc(o[1])}</span><small>${o[2]}</small></button></li>`).join('');
+      const tb = q('[data-a=toc]'); tb.classList.remove('hidden'); tb.onclick = () => toc.classList.remove('hidden');
+      q('[data-a=tocx]').onclick = () => toc.classList.add('hidden');
+      toc.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { markBack(true); toc.classList.add('hidden'); goPage(+b.dataset.p); });
+    }
+  } catch (e) {}
+}
+{ const _sa = startApp; startApp = async function () { const r = await _sa.apply(this, arguments); setTimeout(stSync, 4000); return r; }; }
+addEventListener('online', () => setTimeout(stSync, 3000));
 </script>
 <style>
-.st-view{background:#F3F7FC}.st-view .gv-bar b{flex:1}
-.st-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 24px);max-width:640px;width:100%;margin:0 auto;box-sizing:border-box}
-.st-search input{width:100%;box-sizing:border-box;font-size:16px;padding:12px 14px;border:1.5px solid #d6e2ef;border-radius:14px;background:#fff;margin-bottom:12px}
-.st-search.hidden{display:none}
-.st-list{display:flex;flex-direction:column;gap:8px}
-.st-item{display:flex;align-items:center;gap:12px;border:0;background:#fff;border-radius:16px;min-height:58px;padding:0 16px;text-align:left;cursor:pointer;box-shadow:0 1px 3px rgba(4,44,83,.06);font:inherit}
-.st-item b{font-size:18px;color:#042C53;letter-spacing:.5px;flex:0 0 56px}.st-item span{flex:1;color:#3d5168;font-size:14.5px;font-weight:600}.st-item i{font-style:normal;color:#9DB3CC;font-size:22px}
-.st-card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 3px rgba(4,44,83,.06)}
-.st-hd{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid #e8eef5;padding-bottom:10px;margin-bottom:12px}.st-hd b{font-size:24px;color:#042C53}.st-hd span{color:#3d5168;font-weight:700}
-.st-text{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.7;color:#1f2d3d}.st-text a{color:#185FA5;font-weight:700}
-.st-empty{color:#8a96a3;text-align:center;padding:30px 0;margin:0}.st-at{color:#8a96a3;font-size:12px;text-align:center;margin:12px 0 0}
-.st-view .st-back{font-size:26px;line-height:1}.st-view .st-back.hidden{display:none}
-#guideBox h3.g-tog{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;margin-bottom:0;padding:2px 0}
-#guideBox:not(.folded) h3.g-tog{margin-bottom:10px}
-#guideBox h3.g-tog::before{content:'';display:inline-block;flex:0 0 auto;width:0;height:0;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent;border-left:8px solid currentColor;margin-right:8px;transition:transform .15s;transform:rotate(90deg);color:var(--navy,#1b2a5e)}
-#guideBox.folded h3.g-tog::before{transform:none}
-#guideBox.folded{padding-bottom:14px}
-#acType[hidden]{display:none!important}.ac-pair{grid-template-columns:1fr!important}
+.st-pdf .st-msg{color:#5f7186;text-align:center;padding:40px 16px;font-weight:600}.st-pdf .st-msg.hidden{display:none}
+.st-pdf .dv-pg canvas{display:block;width:100%;height:auto}
+.st-pdf .gv-bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.st-pdf .dv-btn.hidden,.st-pdf .dv-num.hidden{display:none}
 </style>
 <script>
 /* Cabin Report 시각 기준 표시: 국내 공항 코드 → Base Time, 해외 → Local Time (STD·ATD = 출발 공항 · STA·ATA = 도착 공항) */
@@ -3239,6 +3283,12 @@ updTz();
 .lt-card .tz-grid{margin-top:8px}
 .etc-row{display:grid!important;grid-template-columns:3fr 7fr 36px;gap:6px}.etc-row input{width:100%!important;min-width:0!important;box-sizing:border-box;flex:none!important}
 #home .h-org{display:flex;align-items:center;gap:6px}.h-org-logo{height:15px;width:auto;display:block}
+#tab-calv .h-day.has-memo::after{display:none!important}   /* 달력에는 비행(✈)만 — 메모·듀티 코드는 날짜를 누르면 보임 */
+/* Report Types: How to Write · 공통 지침처럼 왼쪽 삼각형 (▼ 펼침 · ▶ 접힘) */
+.crg-wrap .crg-title{justify-content:flex-start!important}
+.crg-wrap .crg-title::before{content:'';display:inline-block;flex:0 0 auto;width:0;height:0;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent;border-left:8px solid currentColor;margin-right:0;transform:rotate(90deg);transition:transform .15s}
+.crg-wrap.folded .crg-title::before{transform:none}
+.cal-re{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0!important;border-radius:50%}.cal-re .ic-reload{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </body>
 </html>
