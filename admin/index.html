@@ -18,14 +18,14 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
-<title>PARATA AIR | WE Reports Admin</title>
+<title>PARATA AIR | WE Connect Admin</title>
 </head>
 <body class="wide">
 
 <div id="login" class="gate">
   <div class="gate-box">
     <img class="gate-logo" src="logo-navy.png" alt="PARATA AIR">
-    <div class="brand">WE Reports</div>
+    <div class="brand">WE Connect</div>
     <p class="lead">관계 부서 전용 조회 페이지입니다.<br>부서를 선택하고 비밀번호를 입력해 주세요.</p>
     <label class="f"><span>부서</span><select id="lTeam"></select></label>
     <label class="f"><span>비밀번호</span><input type="password" id="lPw" placeholder="부서 비밀번호"></label>
@@ -40,7 +40,7 @@
   <header class="topbar">
     <button class="icon-btn" id="backBtn" aria-label="뒤로">‹ 뒤로</button>
     <img class="tb-logo" src="symbol-white.png" alt="">
-    <h1>WE Reports <small id="teamLabel"></small></h1>
+    <h1>WE Connect <small id="teamLabel"></small></h1>
     <span class="chip demo hidden" id="demoChip">데모</span>
     <button class="icon-btn" id="pwBtn">비밀번호 변경</button>
     <button class="icon-btn" id="logout">로그아웃</button>
@@ -248,6 +248,7 @@ $('#pwBtn').onclick = () => {
     if (!oldPw || !np) return toast('비밀번호를 입력해 주세요', 'err');
     if (np !== np2) return toast('새 비밀번호가 서로 다릅니다', 'err');
     if (np.length < 6) return toast('새 비밀번호는 6자 이상으로 입력해 주세요', 'err');
+    if (!confirm('부서 비밀번호를 변경할까요? 같은 부서 모든 담당자에게 적용됩니다.')) return;
     const b = $('#pwSave', box); if (b.disabled) return; b.disabled = true; b.textContent = '변경 중…';
     try {
       await api('changePw', { team: auth.team, password: oldPw, newPassword: np });
@@ -452,6 +453,7 @@ function renderAdminBox(r) {
     const b = $('#reviseBtn'); if (b.disabled) return;
     const text = $('#reviseText').value.trim();
     if (!text) return toast('수정 요청 내용을 입력해 주세요', 'err');
+    if (!confirm('작성자에게 수정 요청을 보낼까요?\n\n' + text)) return;
     b.disabled = true; b.textContent = '보내는 중…';
     await adminAction('setStatus', { id: r.id, status: 'revise', text }, '수정 요청을 보냈습니다');
     if (document.body.contains(b)) { b.disabled = false; b.textContent = '수정 요청 보내기'; }
@@ -463,6 +465,7 @@ function bindComment(r) {
     const b = $('#cmtBtn'); if (b.disabled) return;   // 두 번 눌러도 한 번만 등록
     const text = $('#cmtText').value.trim();
     if (!text) return toast('코멘트를 입력해 주세요', 'err');
+    if (!confirm('이 코멘트를 등록할까요? 작성자에게 전달사항으로 보입니다.\n\n' + text)) return;
     b.disabled = true; const label = b.textContent; b.textContent = '등록 중…';
     const cid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     await adminAction('comment', { id: r.id, text, cid }, '코멘트를 등록했습니다');
@@ -716,6 +719,7 @@ function renderMed() {
     <div class="m-foot"><small>${r.receivedAt ? `수령 ${esc(r.receivedBy)} ${medDT(r.receivedAt)}` : ''}${r.doneAt ? ` · 보충 ${esc(r.doneBy || '')} ${medDT(r.doneAt)}` : ''}</small>
     <button class="btn small ${r.status === 'done' ? '' : 'primary'}" data-mdone="${esc(r.id)}" data-undo="${r.status === 'done' ? 1 : ''}">${r.status === 'done' ? '보충 완료 취소' : '보충 완료'}</button></div></div>`).join('') : '<p class="hint">해당하는 신청이 없습니다</p>';
   $$('[data-mdone]').forEach(b => b.onclick = async () => {
+    if (!confirm(b.dataset.undo ? '보충 완료를 취소할까요?' : '보충 완료 처리할까요?')) return;
     b.disabled = true;
     try { const res = await api('medDone', { team: auth.team, password: auth.password, id: b.dataset.mdone, undo: !!b.dataset.undo }); const i = med.requests.findIndex(x => x.id === res.request.id); med.requests[i] = res.request; renderMed(); toast(b.dataset.undo ? '보충 완료를 취소했습니다' : '보충 완료 처리했습니다', 'ok'); }
     catch (e) { toast(e.message, 'err'); b.disabled = false; }
@@ -724,7 +728,7 @@ function renderMed() {
   $('#mBoards').innerHTML = vis.map((b, i) => `<div class="mb-row"><span class="mb-kind">${b.kind === 'office' ? '사무실' : '항공기'}</span><input value="${esc(b.name)}" data-bn="${esc(b.id)}"><span class="mb-type">${b.type ? esc(b.type) + (b.type === 'A330' ? ' · FWD/AFT' : '') : ''}</span><button class="btn small" data-bdel="${esc(b.id)}">숨기기</button></div>`).join('') +
     '<button class="btn small" id="mbSave" style="margin-top:6px">이름 변경 저장</button>';
   const saveBoards = async list => { try { const r = await api('medBoards', { team: auth.team, password: auth.password, boards: list }); med.boards = r.boards; renderMed(); toast('게시판을 저장했습니다', 'ok'); } catch (e) { toast(e.message, 'err'); } };
-  $('#mbSave').onclick = () => saveBoards(vis.map(b => ({ ...b, name: ($(`[data-bn="${CSS.escape(b.id)}"]`).value || b.name).trim() })));
+  $('#mbSave').onclick = () => confirm('게시판 이름 변경을 저장할까요?') && saveBoards(vis.map(b => ({ ...b, name: ($(`[data-bn="${CSS.escape(b.id)}"]`).value || b.name).trim() })));
   $$('[data-bdel]').forEach(b => b.onclick = () => { if (confirm('이 게시판을 숨길까요? 신청 기록은 남아 있습니다.')) saveBoards(vis.filter(x => x.id !== b.dataset.bdel)); });
   $('#mItems').value = (med.items[mCat] || []).join('\n');
 }
@@ -735,10 +739,12 @@ $('#mbAdd').onclick = async () => {
   if (!name) return toast('게시판 이름을 입력해 주세요 (예: HL8800)', 'err');
   const kind = $('#mbKind').value, vis = med.boards.filter(b => !b.hidden);
   const old = med.boards.find(b => b.name === name || b.id === name);
+  if (!confirm(`'${name}' 게시판을 추가할까요?`)) return;
   const list = old ? vis.concat([{ ...old, hidden: false, type: kind === 'office' ? '' : $('#mbType').value }]) : vis.concat([{ name: kind === 'office' ? $('#mbName').value.trim() : name, kind, type: kind === 'office' ? '' : $('#mbType').value }]);
   try { const r = await api('medBoards', { team: auth.team, password: auth.password, boards: list }); med.boards = r.boards; $('#mbName').value = ''; renderMed(); toast('게시판을 추가했습니다', 'ok'); } catch (e) { toast(e.message, 'err'); }
 };
 $('#mItemsSave').onclick = async () => {
+  if (!confirm('목록을 저장할까요? 승무원 신청 화면에 바로 반영됩니다.')) return;
   try { const r = await api('medItems', { team: auth.team, password: auth.password, cat: mCat, items: $('#mItems').value.split('\n') }); med.items[r.cat] = r.items; renderMed(); toast(`${MCN[r.cat][0]} 목록을 저장했습니다 (${r.items.length}개)`, 'ok'); } catch (e) { toast(e.message, 'err'); }
 };
 </script>
