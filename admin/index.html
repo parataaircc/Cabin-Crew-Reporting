@@ -43,13 +43,28 @@
     <h1>WE Connect <small id="teamLabel"></small></h1>
     <span class="chip demo hidden" id="demoChip">데모</span>
     <button class="icon-btn" id="pwBtn">비밀번호 변경</button>
-    <button class="icon-btn" id="logout">로그아웃</button>
+    <button class="icon-btn" id="logout">Logout</button>
   </header>
   <nav class="tabs hidden" id="viewTabs">
     <button data-view="report" class="on">Cabin Report</button>
     <button data-view="selfdev">자기개발</button>
     <button data-view="med" class="hidden">물품신청</button>
+    <button data-view="station" class="hidden">Station INFO</button>
   </nav>
+  <main id="view-station" class="hidden">
+    <section class="card">
+      <div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><h3 style="margin:0;flex:1">Station INFO</h3><button class="btn small accent" id="stNew">+ 스테이션 추가</button></div>
+      <p class="hint" style="margin:0 0 8px">승무원 앱 홈 'Station INFO'에 보이는 내용입니다. 저장하면 바로 반영됩니다. (전화번호·인터넷 주소는 승무원 화면에서 눌러서 바로 연결돼요)</p>
+      <div id="stList"></div>
+    </section>
+    <section class="card hidden" id="stForm">
+      <h3 id="stFormTitle">스테이션 추가</h3>
+      <div class="st-row"><label>공항 코드<input id="stCode" maxlength="4" placeholder="예: KIX" autocomplete="off" style="text-transform:uppercase"></label>
+        <label style="flex:1">공항 · 도시명<input id="stName" maxlength="80" placeholder="예: 오사카 간사이 국제공항"></label></div>
+      <label class="st-lbl">내용<textarea id="stBody" rows="14" placeholder="예)&#10;■ 공항 정보&#10;터미널: T1&#10;&#10;■ 호텔&#10;○○호텔 / +81-6-0000-0000&#10;&#10;■ 이동&#10;공항 → 호텔 셔틀 약 40분&#10;&#10;■ 비상 연락처&#10;지점장 +81-90-0000-0000"></textarea></label>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="stDel">삭제</button><span style="flex:1"></span><button class="btn" id="stCancel">취소</button><button class="btn primary" id="stSave">저장</button></div>
+    </section>
+  </main>
   <main id="view-med" class="hidden">
     <section class="card">
       <div class="mc-tabs" id="mCats"><button type="button" data-cat="med" class="on">💊 메디컬</button><button type="button" data-cat="sup">🧰 상시기용품</button></div>
@@ -168,7 +183,7 @@ const lbFix = (h, r) => h.replace(/<th>STD-STA<\/th><td>[\s\S]*?<\/td><th>ATD-AT
       .replace('<div class="sheet">', '<div class="sheet cr-sheet"><img class="sheet-wm" src="logo-navy.png" alt="" aria-hidden="true">');
     if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
     return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
-      .replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
+      .replace('<th>승객수</th>', '<th>PAX</th>').replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
       .replace('<th>Duty + Cockpit<br>/ Cabin Crew</th>', '<th>Flight Crew</th>');
   }; })();
 // ETC 세부 구분(ETC / 제안) — 이전 버전 common.js를 쓰고 있어도 적용되도록
@@ -273,6 +288,8 @@ $$('#viewTabs button').forEach(b => b.onclick = () => {
   $('#view-report').classList.toggle('hidden', b.dataset.view !== 'report');
   $('#view-selfdev').classList.toggle('hidden', b.dataset.view !== 'selfdev');
   $('#view-med').classList.toggle('hidden', b.dataset.view !== 'med');
+  $('#view-station').classList.toggle('hidden', b.dataset.view !== 'station');
+  if (b.dataset.view === 'station') loadStations();
   if (b.dataset.view === 'med') loadMed();
   if (b.dataset.view === 'selfdev' && !sdLoaded) loadSd();
 });
@@ -287,7 +304,7 @@ const localDate = v => { const d = new Date(v); d.setMinutes(d.getMinutes() - d.
 function sdFiltered() {
   const q = $('#sQ').value.trim().toLowerCase();
   return selfdev.filter(r => {
-    return (!q || (r.name + ' ' + r.empNo).toLowerCase().includes(q)); })
+    return (!q || (r.name + ' ' + r.empNo + ' ' + (r.title || '')).toLowerCase().includes(q)); })
     .sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
 }
 function byPerson(list) {
@@ -299,12 +316,12 @@ function byPerson(list) {
 function renderSd() {
   const list = sdFiltered(), group = $('#sGroup').value === 'person';
   $('#sHead').innerHTML = group
-    ? '<tr><th>이름</th><th>사번</th><th>제출 건수</th><th>사진 수</th><th>마지막 제출</th></tr>'
-    : '<tr><th>제출일</th><th>이름</th><th>사번</th><th>사진</th><th>상태</th></tr>';
+    ? '<tr><th>이름</th><th>사번</th><th>제출 건수</th><th>증빙 수</th><th>마지막 제출</th></tr>'
+    : '<tr><th>제출일</th><th>이름</th><th>사번</th><th>제목</th><th>증빙</th><th>상태</th></tr>';
   $('#sRows').innerHTML = group
     ? byPerson(list).map(p => `<tr class="row" data-q="${esc(p.empNo)}"><td><b>${esc(p.name)}</b></td><td>${esc(p.empNo)}</td><td>${p.count}</td><td>${p.photos}</td><td>${fmtDate(p.last)}</td></tr>`).join('')
     : list.map(r => `<tr class="row" data-id="${esc(r.id)}"><td>${fmtDate(r.submittedAt)}</td><td><b>${esc(r.name)}</b></td>
-        <td>${esc(r.empNo)}</td><td>📷 ${r.photoCount}</td><td>${stPill(r.status)}</td></tr>`).join('');
+        <td>${esc(r.empNo)}</td><td>${esc(r.title || '-')}</td><td>📎 ${r.photoCount}</td><td>${stPill(r.status)}</td></tr>`).join('');
   $('#sNoRows').classList.toggle('hidden', list.length > 0);
   const sdDone = list.filter(r => r.status === 'done').length;
   $('#sStat').innerHTML = `<span>총 <b>${list.length}</b>건</span><span>제출 인원 <b>${new Set(list.map(r => r.empNo)).size}</b>명</span><span>제출 완료 <b>${sdDone}</b> · 접수중 <b>${list.length - sdDone}</b></span>`;
@@ -319,8 +336,9 @@ function openSd(id) {
   $('#dTitle').textContent = `자기개발 · ${r.name}`;
   $('#printArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기개발 증빙</h2></div>${stPill(r.status)}</div>
     <table class="form-table"><tr><th>이름</th><td>${esc(r.name)}</td><th>사번</th><td>${esc(r.empNo)}</td></tr>
-    <tr><th>제출일</th><td colspan="3">${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 사진 추가 ' + fmtDate(r.updatedAt) : ''}</td></tr>
-    <tr><th>증빙 사진</th><td colspan="3"><div class="sheet-photos" data-photos></div></td></tr></table></div>`;
+    <tr><th>제목</th><td colspan="3">${esc(r.title || '-')}</td></tr>
+    <tr><th>제출일</th><td colspan="3">${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 자료 추가 ' + fmtDate(r.updatedAt) : ''}</td></tr>
+    <tr><th>증빙 자료</th><td colspan="3"><div class="sheet-photos" data-photos></div></td></tr></table></div>`;
   const done = r.status === 'done';
   $('#dPrint').textContent = '인쇄 / PDF';
   if (auth.team !== 'CABIN') {
@@ -352,6 +370,7 @@ async function start() {
   }
   const canMed = CONFIG.MED_TEAMS ? CONFIG.MED_TEAMS.includes(auth.team) : auth.team === 'CABIN';
   $('#viewTabs [data-view="med"]').classList.toggle('hidden', !canMed);
+  $('#viewTabs [data-view="station"]').classList.toggle('hidden', !canMed);
   $('#viewTabs [data-view="selfdev"]').classList.toggle('hidden', !canSelfDev());
   $('#viewTabs').classList.toggle('hidden', !canSelfDev() && !canMed);
   await load();
@@ -561,9 +580,9 @@ $('#dPrint').onclick = () => {
 };
 
 /* ---------- 분기 엑셀 저장 (구글 시트와 같은 구성) ---------- */
-const CR_COLS = ['날짜', '제안 분야', '이름', '사번', 'SSM 보고', '객실사무장 보고 여부', '제목', '기종', 'HL No.', '승객수', 'FLT No.', 'Sector',
+const CR_COLS = ['날짜', '제안 분야', '이름', '사번', 'SSM 보고', '객실사무장 보고 여부', '제목', '기종', 'HL No.', 'PAX', 'FLT No.', 'Sector',
   'STD-STA', 'ATD-ATA', 'Cockpit', 'Cabin Crew', '내용', '기타', '사진 수', '동영상', '제출일', '상태', '수신', '참조', '관리자 코멘트'];
-const CR_WIDTHS = { '제안 분야': 9, '날짜': 11, '구분': 14, '객실사무장 보고 여부': 12, '수신': 12, '참조': 24, '제출일': 11, '상태': 10, '관리자 코멘트': 40, '이름': 9, '사번': 9, 'SSM 보고': 8, '제목': 30, '기종': 7, 'HL No.': 9, '승객수': 7, 'FLT No.': 9, 'Sector': 10,
+const CR_WIDTHS = { '제안 분야': 9, '날짜': 11, '구분': 14, '객실사무장 보고 여부': 12, '수신': 12, '참조': 24, '제출일': 11, '상태': 10, '관리자 코멘트': 40, '이름': 9, '사번': 9, 'SSM 보고': 8, '제목': 30, '기종': 7, 'HL No.': 9, 'PAX': 7, 'FLT No.': 9, 'Sector': 10,
   'STD-STA': 13, 'ATD-ATA': 13, 'Cockpit': 20, 'Cabin Crew': 26, '내용': 50, '기타': 30, '사진 수': 7, '동영상': 8 };
 const fmtYMDHM = v => { if (!v) return ''; const d = new Date(v); const z = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
@@ -573,7 +592,7 @@ function crRow(r, cols) {
   const cm = (r.comments || []).map(c => `[${c.team} ${fmtDate(c.at)}] ${c.text}`).join('\n');
   const rt = routeOf(r);
   const v = { '날짜': r.date, '구분': r.reportType || '', '제안 분야': r.proposalArea || '', '객실사무장 보고 여부': r.purserReport || '', '수신': rt.to.map(teamName).join(', '), '참조': rt.cc.map(teamName).join(', '), '이름': r.reporter, '사번': r.empNo, 'SSM 보고': r.ssm, '제목': r.title, '기종': r.acType || '', 'HL No.': r.hlNo,
-    '승객수': r.pax, 'FLT No.': r.fltNo, 'Sector': r.sector, 'STD-STA': (r.legTimes && r.legTimes.length > 1) ? r.legTimes.map(l => l.flt + ' ' + pair(l.std, l.sta)).join('\n') : (r.stdB || r.staB) ? [pair(r.std, r.sta) && pair(r.std, r.sta) + ' (L)', pair(r.stdB, r.staB) + ' (B)'].filter(Boolean).join('\n') : pair(r.std, r.sta), 'ATD-ATA': (r.legTimes && r.legTimes.length > 1) ? r.legTimes.map(l => l.flt + ' ' + pair(l.atd, l.ata)).join('\n') : (r.atdB || r.ataB) ? [pair(r.atd, r.ata) && pair(r.atd, r.ata) + ' (L)', pair(r.atdB, r.ataB) + ' (B)'].filter(Boolean).join('\n') : pair(r.atd, r.ata),
+    'PAX': r.pax, 'FLT No.': r.fltNo, 'Sector': r.sector, 'STD-STA': (r.legTimes && r.legTimes.length > 1) ? r.legTimes.map(l => l.flt + ' ' + pair(l.std, l.sta)).join('\n') : (r.stdB || r.staB) ? [pair(r.std, r.sta) && pair(r.std, r.sta) + ' (L)', pair(r.stdB, r.staB) + ' (B)'].filter(Boolean).join('\n') : pair(r.std, r.sta), 'ATD-ATA': (r.legTimes && r.legTimes.length > 1) ? r.legTimes.map(l => l.flt + ' ' + pair(l.atd, l.ata)).join('\n') : (r.atdB || r.ataB) ? [pair(r.atd, r.ata) && pair(r.atd, r.ata) + ' (L)', pair(r.atdB, r.ataB) + ' (B)'].filter(Boolean).join('\n') : pair(r.atd, r.ata),
     'Cockpit': crew(r.cockpit), 'Cabin Crew': crew(sortCabin(r.cabin)), '내용': r.content, '기타': r.etc, '사진 수': r.photoCount,
     '동영상': (r.videos || []).length ? (r.videos || []).length + '개' : '', '제출일': fmtDate(r.submittedAt), '상태': r.status === 'done' ? '제출 완료' : r.status === 'revise' ? '수정 요청' : '접수중', '관리자 코멘트': cm };
   return cols.map(c => v[c] ?? '');
@@ -621,7 +640,7 @@ function crWorkbook(reports) {
   return wb;
 }
 function sdWorkbook(items) {
-  const wb = XLSX.utils.book_new(), base = ['이름', '사번', '제출일', '사진 수', '상태']; xlsxPics = [];
+  const wb = XLSX.utils.book_new(), base = ['이름', '사번', '제목', '제출일', '증빙 수', '상태']; xlsxPics = [];
   const NP = items.reduce((n, r) => Math.max(n, (r.photos || []).length), 0);
   const cols = base.concat(Array.from({ length: NP }, (_, i) => '사진 ' + (i + 1)));
   const byMonth = {};
@@ -633,11 +652,11 @@ function sdWorkbook(items) {
     merges.push({ s: { r: aoa.length, c: 0 }, e: { r: aoa.length, c: cols.length - 1 } });
     aoa.push([`■ ${y}년 ${+mm}월  (${list.length}건 · ${new Set(list.map(r => r.empNo)).size}명)`]);
     aoa.push(cols);
-    list.forEach(r => { (r.photos || []).forEach((p, i) => xlsxPics.push({ sheet: '자기개발', row: aoa.length, col: base.length + i, id: p.id })); aoa.push([r.name, r.empNo, fmtDate(r.submittedAt), r.photoCount, r.status === 'done' ? '제출 완료' : '접수중']); });
+    list.forEach(r => { (r.photos || []).forEach((p, i) => xlsxPics.push({ sheet: '자기개발', row: aoa.length, col: base.length + i, id: p.id })); aoa.push([r.name, r.empNo, r.title || '', fmtDate(r.submittedAt), r.photoCount, r.status === 'done' ? '제출 완료' : '접수중']); });
     aoa.push([]);
   });
   if (!aoa.length) aoa.push(cols, ['(제출 내역 없음)']);
-  XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, [10, 10, 11, 7, 10].concat(Array(NP).fill(15)), merges), '자기개발');
+  XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, [10, 10, 22, 11, 7, 10].concat(Array(NP).fill(15)), merges), '자기개발');
   return wb;
 }
 // 엑셀 저장 — 사진 칸에 미리보기 사진을 넣어서 저장 (ExcelJS)
@@ -762,6 +781,53 @@ $('#mItemsSave').onclick = async () => {
 #view-med .mc-tabs{display:flex;gap:6px;background:#f2f5f9;border-radius:14px;padding:4px}#view-med .mc-tabs button{flex:1;border:0;background:none;border-radius:10px;min-height:40px;font-weight:800;color:#5f6b7a;cursor:pointer;font-size:15px}#view-med .mc-tabs button.on{background:#042C53;color:#fff}
 .m-type{font-size:11px;font-weight:700;color:#5f6b7a;border:1px solid #dfe5ec;border-radius:6px;padding:1px 6px}
 .ic-reload{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}.btn-reload{display:inline-flex!important;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px!important}.btn-reload:active .ic-reload{transform:rotate(180deg);transition:transform .25s}
+</style>
+<script>
+/* ---------- Station INFO 관리 (객실승무팀) ---------- */
+let stations = [], stEdit = null;
+const stDT = iso => iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+async function loadStations() {
+  $('#stList').innerHTML = '<p class="hint">불러오는 중…</p>';
+  try { stations = (await api('stationAdmin', { team: auth.team, password: auth.password })).stations || []; renderStations(); }
+  catch (e) { $('#stList').innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
+}
+function renderStations() {
+  $('#stList').innerHTML = stations.length ? stations.map(x => `<div class="st-a-item" data-c="${esc(x.code)}"><b>${esc(x.code)}</b><span>${esc(x.name || '')}</span><small>${stDT(x.updatedAt)}${x.updatedBy ? ' · ' + esc(x.updatedBy) : ''}</small><button class="btn small">수정</button></div>`).join('')
+    : '<p class="hint" style="text-align:center;padding:16px 0">등록된 스테이션이 없습니다. [+ 스테이션 추가]를 눌러 주세요.</p>';
+  $$('#stList [data-c]').forEach(el => el.onclick = () => stOpen(stations.find(x => x.code === el.dataset.c)));
+}
+function stOpen(x) {
+  stEdit = x || null;
+  $('#stFormTitle').textContent = x ? `${x.code} 수정` : '스테이션 추가';
+  $('#stCode').value = x ? x.code : ''; $('#stName').value = x ? x.name : ''; $('#stBody').value = x ? x.body : '';
+  $('#stDel').classList.toggle('hidden', !x);
+  $('#stForm').classList.remove('hidden'); $('#stForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); $(x ? '#stBody' : '#stCode').focus();
+}
+$('#stNew').onclick = () => stOpen(null);
+$('#stCancel').onclick = () => { $('#stForm').classList.add('hidden'); stEdit = null; };
+$('#stSave').onclick = async () => {
+  const code = $('#stCode').value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{3,4}$/.test(code)) return toast('공항 코드는 영문 3~4자로 입력해 주세요 (예: KIX)', 'err');
+  if (!confirm(`${code} 스테이션 정보를 저장할까요?\n저장하면 승무원 앱에 바로 반영됩니다.`)) return;
+  const b = $('#stSave'); b.disabled = true;
+  try {
+    await api('stationSave', { team: auth.team, password: auth.password, code, oldCode: stEdit ? stEdit.code : '', name: $('#stName').value.trim(), body: $('#stBody').value });
+    toast('저장했습니다', 'ok'); $('#stForm').classList.add('hidden'); stEdit = null; await loadStations();
+  } catch (e) { toast(e.message, 'err'); }
+  b.disabled = false;
+};
+$('#stDel').onclick = async () => {
+  if (!stEdit || !confirm(`${stEdit.code} 스테이션을 삭제할까요?\n승무원 앱에서도 사라집니다.`)) return;
+  try { await api('stationDel', { team: auth.team, password: auth.password, code: stEdit.code }); toast('삭제했습니다', 'ok'); $('#stForm').classList.add('hidden'); stEdit = null; await loadStations(); }
+  catch (e) { toast(e.message, 'err'); }
+};
+</script>
+<style>
+.st-a-item{display:flex;align-items:center;gap:12px;border:1px solid #e3e8ef;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff;cursor:pointer}
+.st-a-item b{font-size:17px;color:#042C53;flex:0 0 52px}.st-a-item span{flex:1;font-weight:600}.st-a-item small{color:#8a96a3;font-size:12px}
+.st-row{display:flex;gap:10px;flex-wrap:wrap}.st-row label,.st-lbl{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px;color:#3d5168}
+.st-row input{min-width:90px}.st-lbl{margin-top:10px}.st-lbl textarea{font:inherit;font-size:14.5px;line-height:1.6;font-weight:400}
+#stCode{width:90px}
 </style>
 </body>
 </html>
