@@ -49,12 +49,12 @@
     <button data-view="report" class="on">Cabin Report</button>
     <button data-view="selfdev">자기개발</button>
     <button data-view="med" class="hidden">물품신청</button>
-    <button data-view="station" class="hidden">Station INFO</button>
+    <button data-view="station" class="hidden">Documents</button>
   </nav>
   <main id="view-station" class="hidden">
     <section class="card">
-      <div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><h3 style="margin:0;flex:1">Station INFO (PDF)</h3><button class="btn small btn-reload" id="stReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
-      <p class="hint" style="margin:0 0 10px">국가별로 PDF 1개씩 올립니다. 새 PDF를 올리면 기존 파일을 바꾸고 승무원 앱에 바로 반영됩니다(앱에 자동 저장되어 오프라인에서도 열림). PDF 책갈피가 있으면 앱에서 목차로 보입니다. · 최대 30MB</p>
+      <div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><h3 style="margin:0;flex:1">Documents (PDF)</h3><button class="btn small btn-reload" id="stReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
+      <p class="hint" style="margin:0 0 10px">승무원 앱 홈 화면 문서 버튼에 보이는 PDF입니다. 종류마다 PDF 1개씩 올리며, 새 PDF를 올리면 기존 파일을 바꾸고 승무원 앱에 바로 반영됩니다(앱에 자동 저장되어 오프라인에서도 열림). Cabin Crew Notice · WE: Together · Cabin Report Guide는 PDF를 올리지 않으면 앱에 들어 있는 기본 문서가 보입니다. PDF 책갈피가 있으면 앱에서 목차로 보입니다. · 최대 100MB</p>
       <div id="stRows"></div>
     </section>
   </main>
@@ -777,7 +777,8 @@ $('#mItemsSave').onclick = async () => {
 </style>
 <script>
 /* ---------- Station INFO PDF 관리 (객실승무팀) — 국가별(KOR·JPN·CHN·VNM·USA) · 1.5MB씩 나눠 올림 ---------- */
-const ST_CATS = ['KOR', 'JPN', 'CHN', 'VNM', 'USA'];
+const ST_CATS = ['DP', 'CC', 'NOTICE', 'TOGETHER', 'GUIDE', 'KOR', 'JPN', 'CHN', 'VNM', 'USA'];
+const ST_NAME = { DP: 'DP Procedures', CC: 'CC Procedures', NOTICE: 'Cabin Crew Notice', TOGETHER: 'WE: Together', GUIDE: 'Cabin Report Guide', KOR: 'Station INFO · KOR', JPN: 'Station INFO · JPN', CHN: 'Station INFO · CHN', VNM: 'Station INFO · VNM', USA: 'Station INFO · USA' };
 const stDT = iso => iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
 const stMB = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + 'MB';
 let stAll = {};
@@ -788,7 +789,7 @@ async function loadStations() {
 }
 function drawStRows() {
   $('#stRows').innerHTML = ST_CATS.map(c => { const m = stAll[c]; return `<div class="st-row2" data-c="${c}">
-    <div class="st-hd2"><b>${c}</b>${m ? `<span>📄 ${esc(m.name)} · ${stMB(m.size)} · ${stDT(m.at)}${m.by ? ' · ' + esc(m.by) : ''}</span>` : '<span class="none">No data</span>'}</div>
+    <div class="st-hd2"><b>${ST_NAME[c]}</b>${m ? `<span>📄 ${esc(m.name)} · ${stMB(m.size)} · ${stDT(m.at)}${m.by ? ' · ' + esc(m.by) : ''}</span>` : '<span class="none">No data</span>'}</div>
     <div class="st-up"><input type="file" accept="application/pdf,.pdf"><button class="btn primary small" data-up>PDF 올리기</button>${m ? '<button class="btn small" data-del>삭제</button>' : ''}</div>
     <div class="st-prog hidden"><div><i></i></div><span></span></div></div>`; }).join('');
   $$('#stRows .st-row2').forEach(row => {
@@ -802,8 +803,8 @@ async function stUpload(c, row) {
   const f = row.querySelector('input[type=file]').files[0];
   if (!f) return toast('PDF 파일을 선택해 주세요', 'err');
   if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return toast('PDF 파일만 올릴 수 있습니다', 'err');
-  if (f.size > 30 * 1048576) return toast('PDF는 30MB까지 올릴 수 있습니다', 'err');
-  if (!confirm(`[${c}] ${f.name} (${stMB(f.size)})\n\n이 PDF로 ${c} Station INFO를 바꿀까요?\n승무원 앱에 바로 반영됩니다.`)) return;
+  if (f.size > 100 * 1048576) return toast('PDF는 100MB까지 올릴 수 있습니다', 'err');
+  if (!confirm(`[${ST_NAME[c]}] ${f.name} (${stMB(f.size)})\n\n이 PDF로 바꿀까요?\n승무원 앱에 바로 반영됩니다.`)) return;
   const btn = row.querySelector('[data-up]'), pg = row.querySelector('.st-prog'); btn.disabled = true;
   const prog = p => { pg.classList.remove('hidden'); pg.querySelector('i').style.width = Math.round(p * 100) + '%'; pg.querySelector('span').textContent = Math.round(p * 100) + '%'; };
   try {
@@ -815,19 +816,19 @@ async function stUpload(c, row) {
       for (let j = 0; j < sl.length; j += 0x8000) bin += String.fromCharCode.apply(null, sl.subarray(j, j + 0x8000));
       await api('stUpPart', Object.assign({ id: st.id, i, data: btoa(bin) }, who)); prog((i + 1) / (n + 1));
     }
-    const r = await api('stUpEnd', Object.assign({ id: st.id, n, name: f.name }, who)); prog(1);
-    stAll[c] = r.pdf; toast(`${c} Station INFO PDF를 올렸습니다`, 'ok'); setTimeout(drawStRows, 600);
+    const r = await api('stUpEnd', Object.assign({ id: st.id, n, name: f.name, size: f.size }, who)); prog(1);
+    stAll[c] = r.pdf; toast(`${ST_NAME[c]} PDF를 올렸습니다`, 'ok'); setTimeout(drawStRows, 600);
   } catch (e) { toast('올리지 못했습니다: ' + e.message, 'err'); btn.disabled = false; }
 }
 async function stDelete(c) {
-  if (!confirm(`${c} Station INFO PDF를 삭제할까요?\n승무원 앱에서도 볼 수 없게 됩니다.`)) return;
+  if (!confirm(`${ST_NAME[c]} PDF를 삭제할까요?\n승무원 앱에서도 볼 수 없게 됩니다.`)) return;
   try { await api('stPdfDel', { team: auth.team, password: auth.password, cat: c }); stAll[c] = null; drawStRows(); toast('삭제했습니다', 'ok'); }
   catch (e) { toast(e.message, 'err'); }
 }
 </script>
 <style>
 .st-row2{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
-.st-hd2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.st-hd2 b{font-size:17px;color:#042C53;letter-spacing:1px;min-width:44px}.st-hd2 span{color:#5f7186;font-size:13px}.st-hd2 .none{color:#9aa5b1}
+.st-hd2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.st-hd2 b{font-size:15.5px;color:#042C53;min-width:44px}.st-hd2 span{color:#5f7186;font-size:13px}.st-hd2 .none{color:#9aa5b1}
 .st-cur{display:flex;flex-direction:column;gap:4px;border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;background:#f7fafe;margin-bottom:12px}.st-cur b{color:#042C53}.st-cur span{color:#6b7684;font-size:13px}
 .st-up{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.st-up input{flex:1;min-width:200px}
 .st-prog{display:flex;align-items:center;gap:10px;margin-top:10px}.st-prog>div{flex:1;height:8px;background:#e6edf5;border-radius:99px;overflow:hidden}.st-prog i{display:block;height:100%;width:0;background:#185FA5;transition:width .2s}.st-prog span{font-size:12.5px;color:#5f7186;min-width:38px;text-align:right}.st-prog.hidden{display:none}
