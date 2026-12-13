@@ -41,8 +41,8 @@
 
 <!-- 홈 화면 추가 안내 -->
 <div class="a2hs" id="a2hs">
-  <button class="x" id="a2hsX" aria-label="닫기">✕</button>
-  <div class="row"><img src="icon-192.png" alt=""><div><h4>홈 화면에 추가하세요!</h4><p>WE Connect를 스마트폰에 설치하고 더욱 편리하게 이용하세요.</p></div></div>
+  <button class="x" id="a2hsX" aria-label="Close">✕</button>
+  <div class="row"><img src="icon-192.png" alt=""><div><h4>Add to Home Screen</h4><p>Install WE Connect on your phone for quick access.</p></div></div>
   <div class="how" id="a2hsHow"></div>
   <div class="btns"><button class="never" id="a2hsNever">Don't show again</button><button class="ok" id="a2hsOk">OK</button></div>
 </div>
@@ -53,12 +53,14 @@
   <div class="h-wrap">
     <div class="h-org"><img class="h-org-logo" src="symbol-navy.png" alt="" aria-hidden="true">PARATA AIR</div>
     <div class="h-top"><span class="h-brand">WE Connect</span><div class="h-right"><span class="h-me" id="meChip"></span><button type="button" class="h-out" id="homeOut">Logout</button></div></div>
-    <h2 class="h-hi">오늘도 안전 비행!</h2>
+    <h2 class="h-hi">Have a safe flight today!</h2>
     <div class="h-dateline"><div class="h-dwrap"><p class="h-today" id="hToday"></p><span class="h-wx hidden" id="hWx"></span></div><span class="h-clock h-clock-home" id="hClock"></span></div>
     <section class="h-sched" id="hSched"></section>
-    <nav class="h-menu" aria-label="메뉴">
-      <button type="button" data-station="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Station INFO</span></button>
+    <nav class="h-menu" aria-label="Menu">
+      <button type="button" data-pdoc="DP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 12l2 2 4-4M9 17h6"/></svg><span>DP Procedures</span></button>
+      <button type="button" data-pdoc="CC"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="6" width="14" height="15" rx="2"/><path d="M9 11h6M9 15h6M9 19h3"/></svg><span>CC Procedures</span></button>
       <button type="button" data-doc="together"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M10.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/></svg><span>WE: Together</span></button>
+      <button type="button" data-station="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Station INFO</span></button>
       <button type="button" data-doc="notice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Cabin Crew Notice</span></button>
     </nav>
     <div class="h-stats">
@@ -80,7 +82,7 @@
     <h1>WE Connect</h1>
     <span class="chip demo hidden" id="demoChip">데모</span>
     <span class="chip" id="netChip">Online</span>
-    <button class="icon-btn" id="profileBtn" title="보고자 정보 변경"></button>
+    <button class="icon-btn" id="profileBtn" title="Reporter"></button>
   </header>
   <nav class="tabs">
     <button data-tab="write" class="on">Cabin Report</button>
@@ -137,21 +139,21 @@
       <h3>Category</h3>
       <div class="cat-grid" id="catGrid"></div>
       <div id="subWrap" class="hidden">
-        <h4 class="sub-title">Service 세부 구분</h4>
+        <h4 class="sub-title">Service Sub-category</h4>
         <div class="cat-grid sub" id="subGrid"></div>
       </div>
     </section>
 
     <!-- 2단계: Cabin Report 양식 -->
     <div id="reportForm" class="hidden">
-    <div class="edit-banner hidden" id="editBanner"><b>제출한 보고서를 수정하고 있습니다</b><button class="btn small" id="editCancel" type="button">Cancel</button></div>
+    <div class="edit-banner hidden" id="editBanner"><b>Editing a submitted report</b><button class="btn small" id="editCancel" type="button">Cancel</button></div>
 
     <!-- 작성 방법 (안내서) -->
     <section class="card guide" id="guideBox"></section>
     <details class="card guide-common">
       <summary>General Guidelines · Deadline</summary>
       <ol class="rules" id="commonRules"></ol>
-      <h4>작성 기한</h4>
+      <h4>Deadline</h4>
       <ul class="rules" id="deadlineRules"></ul>
     </details>
 
@@ -167,10 +169,10 @@
         <div class="f full" id="ssmField"><label class="f"><span>SSM Report<i>*</i></span></label>
           <div class="seg" id="ssm"></div>
           <div class="ssm-box hidden" id="ssmBox"><ul class="rules" id="ssmRules"></ul></div>
-          <details class="ssm-criteria"><summary>SSM 작성 기준 보기 (의무 · 자율 · 비밀 보고)</summary><div id="ssmCriteria"></div></details>
+          <details class="ssm-criteria"><summary>SSM Criteria (Mandatory · Voluntary · Confidential)</summary><div id="ssmCriteria"></div></details>
         </div>
         <div class="f full hidden" id="propField"><label class="f"><span>Category<i>*</i></span></label>
-          <div class="seg" id="propArea"><label><input type="radio" name="propArea" value="안전"><span>안전</span></label><label><input type="radio" name="propArea" value="서비스"><span>서비스</span></label><label><input type="radio" name="propArea" value="기타"><span>기타</span></label></div>
+          <div class="seg" id="propArea"><label><input type="radio" name="propArea" value="안전"><span>Safety</span></label><label><input type="radio" name="propArea" value="서비스"><span>Service</span></label><label><input type="radio" name="propArea" value="기타"><span>Other</span></label></div>
         </div>
         <div class="f full hidden" id="purField"><label class="f"><span>Purser Report<i>*</i></span></label>
           <div class="seg" id="purRep"><label><input type="radio" name="purRep" value="완료"><span>Done</span></label><label><input type="radio" name="purRep" value="예정"><span>Planned</span></label></div>
@@ -183,7 +185,7 @@
       <h3><span class="num">2</span>Flight Info</h3>
       <div class="grid">
         <label class="f"><span>HL No.<i>*</i></span>
-          <div class="ac-pair"><select id="acType" hidden><option value="">기종</option><option>A330</option><option>A320</option></select><input type="text" id="hlNo" placeholder="ex: HL8709" autocapitalize="characters" required></div>
+          <div class="ac-pair"><select id="acType" hidden><option value="">Type</option><option>A330</option><option>A320</option></select><input type="text" id="hlNo" placeholder="ex: HL8709" autocapitalize="characters" required></div>
         </label>
         <label class="f"><span>PAX</span><input type="text" id="pax" placeholder="ex: 260 + 2 INFT"></label>
         <label class="f" id="fltField"><span>FLT No.<i>*</i></span>
@@ -226,7 +228,7 @@
       <div class="vid-box"><div id="vidList"></div>
         <label class="photo-add vid-add" for="VideoInput"><b>🎬</b>Add Video</label>
         <input type="file" id="VideoInput" accept="video/*" multiple hidden>
-        <div class="hint">동영상은 1개당 25MB만 가능</div><div class="hint big-file">📎 대용량 파일 첨부의 경우 <b>객실승무팀(공용)</b>으로 문의하시기 바랍니다.</div></div>
+        <div class="hint" id="vidHint">0 / 5 Videos</div><div class="hint big-file">📎 For large files, please contact the <b>Cabin Crew Operation Team (shared account)</b>.</div></div>
     </section>
 
     <div class="actionbar"><div>
@@ -241,7 +243,7 @@
   <main id="tab-selfdev" class="hidden">
     <div class="offline-banner hidden">Offline Mode: Only draft saving is permitted.</div>
     <div class="savestate" id="sdSaveState"></div>
-    <div class="edit-banner hidden" id="sdAddBanner"><b>제출한 자기개발에 사진을 추가하고 있습니다</b><button class="btn small" id="sdAddCancel" type="button">Cancel</button></div>
+    <div class="edit-banner hidden" id="sdAddBanner"><b>Adding files to a submitted item</b><button class="btn small" id="sdAddCancel" type="button">Cancel</button></div>
     <section class="card">
       <h3><span class="num">1</span>Submitter</h3>
       <div class="grid">
@@ -281,7 +283,7 @@
   <!-- 제출 내역 (최근 2주) -->
   <main id="tab-lb" class="hidden">
     <button class="btn primary" id="lbNew" style="width:100%;margin-bottom:10px">+ Register</button>
-    <form class="lb-bar" id="lbSearchForm" role="search"><input id="lbSearch" type="search" aria-label="Search" enterkeyhint="search"><button type="submit" class="btn small primary" id="lbGo">Search</button><button type="button" class="btn small btn-reload" id="lbReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></form>
+    <form class="lb-bar" id="lbSearchForm" role="search"><input id="lbSearch" type="search" aria-label="Search" enterkeyhint="search"><button type="submit" class="btn small primary" id="lbGo">Search</button><button type="button" class="btn small btn-reload" id="lbReload" aria-label="Refresh" title="Refresh"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></form>
     <div class="lb-head"><b>List</b><span class="grow"></span><small class="hint" id="lbCount"></small></div>
     <div id="lbList"></div>
   </main>
@@ -294,7 +296,7 @@
     </nav>
   </main>
   <main id="tab-calv" class="hidden">
-    <button type="button" class="cv-link" id="hCalBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M4 11h16"/></svg><span>PDC 캘린더 연동</span><i class="dot hidden" id="dotCal"></i></button>
+    <button type="button" class="cv-link" id="hCalBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M4 11h16"/></svg><span>Calendar Sync</span><i class="dot hidden" id="dotCal"></i></button>
     <section class="h-cal cv-cal">
       <div class="h-cal-hd"><button type="button" id="calPrev" aria-label="Previous month">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="Next month">›</button></div>
       <div class="h-cal-grid" id="calGrid"></div>
@@ -309,7 +311,7 @@
     </section>
   </main>
   <main id="tab-sent" class="hidden">
-    <div style="display:flex;align-items:center;gap:8px;margin:0 2px 10px"><p class="hint" style="margin:0;flex:1" id="sentNote">Only the past <b>2 weeks</b> are displayed.</p><button class="btn small btn-reload" id="sentReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
+    <div style="display:flex;align-items:center;gap:8px;margin:0 2px 10px"><p class="hint" style="margin:0;flex:1" id="sentNote">Only the past <b>2 weeks</b> are displayed.</p><button class="btn small btn-reload" id="sentReload" aria-label="Refresh" title="Refresh"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
     <section class="card">
       <h3 class="dr-h st-h"><span>List</span><span>Status</span></h3>
       <div id="sentCR"></div>
@@ -512,7 +514,7 @@ let saveTimer = null;
 
 /* ---------- 초기화 ---------- */
 function init() {
-  $('#hlNo').innerHTML = '<option value="">선택</option>' + CONFIG.AIRCRAFT.map(a => `<option value="${a.hl}">${a.hl} (${a.type})</option>`).join('') + '<option value="__etc">기타 (직접 입력)</option>';
+  $('#hlNo').innerHTML = '<option value="">Select</option>' + CONFIG.AIRCRAFT.map(a => `<option value="${a.hl}">${a.hl} (${a.type})</option>`).join('') + '<option value="__etc">Other (enter manually)</option>';
   $('#dl-cockpit').innerHTML = CONFIG.COCKPIT_DUTIES.map(d => `<option value="${d}">`).join('');
   $('#dl-cabin').innerHTML = CONFIG.CABIN_DUTIES.map(d => `<option value="${d}">`).join('');
   $('.prefix b').textContent = CONFIG.FLIGHT_PREFIX;
@@ -520,12 +522,12 @@ function init() {
   $('#ssm').innerHTML = SSM_OPTIONS.map(o => `<label><input type="radio" name="ssm" value="${o}"><span>${({ '완료': 'Done', '예정': 'Planned', '해당 없음': 'N/A' })[o] || o}</span></label>`).join('');
   $('#ssmRules').innerHTML = SSM_RULES.map(x => `<li>${x}</li>`).join('');
   $('#ssmCriteria').innerHTML = SSM_CRITERIA.map(([h, list]) => `<h5>${esc(h)}</h5><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>`).join('') +
-    `<h5>* 중상의 범위</h5><ul>${SSM_SERIOUS.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    `<h5>* Definition of serious injury</h5><ul>${SSM_SERIOUS.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   $('#commonRules').innerHTML = COMMON_RULES.map(x => `<li>${esc(x)}</li>`).join('');
   $('#deadlineRules').innerHTML = DEADLINE_RULES.map(x => `<li>${x}</li>`).join('');
 
   $('#demoChip').classList.toggle('hidden', !DEMO);
-  if (DEMO) $('#sHint').innerHTML += '<br><b>데모 모드</b>: 승무원 비밀번호 0000';
+  if (DEMO) $('#sHint').innerHTML += '<br><b>Demo mode</b>: crew password 0000';
 
   if (!sessionValid()) { showGate(); return; }
   startApp();
@@ -579,9 +581,9 @@ $('#modeLink').onclick = e => { e.preventDefault(); adminMode = !adminMode; appl
 const adminUrl = () => CONFIG.ADMIN_URL || (DEMO ? '../admin-app/' : '');
 async function adminLogin() {
   const password = $('#sPw').value;
-  if (!$('#aTeam').value) return toast('부서를 선택해 주세요', 'err');
-  if (!password) return toast('관리자 비밀번호를 입력해 주세요', 'err');
-  if (!adminUrl()) return toast('관리자 주소가 아직 설정되지 않았습니다 (common.js의 ADMIN_URL)', 'err');
+  if (!$('#aTeam').value) return toast('Please select a department.', 'err');
+  if (!password) return toast('Please enter the admin password.', 'err');
+  if (!adminUrl()) return toast('Admin URL is not set yet (ADMIN_URL in common.js).', 'err');
   const btn = $('#sGo'); btn.disabled = true; btn.textContent = 'Checking…';
   try {
     const team = $('#aTeam').value;
@@ -598,8 +600,8 @@ $('#sGo').onclick = async () => {
   let name = idVisible ? fixName($('#sName').value) : profile.name;
   let empNo = idVisible ? $('#sEmp').value.trim() : profile.empNo;
   const pw = $('#sPw').value.replace(/\D/g, '');
-  if (!name || !empNo || !pw) return toast(idVisible ? '이름·사번·생년월일을 모두 입력해 주세요' : '생년월일을 입력해 주세요', 'err');
-  if (pw.length !== 6 && pw.length !== 8) return toast('생년월일은 6자리(ex: 950307)로 입력해 주세요', 'err');
+  if (!name || !empNo || !pw) return toast(idVisible ? 'Please enter your name, employee number and date of birth.' : 'Please enter your date of birth.', 'err');
+  if (pw.length !== 6 && pw.length !== 8) return toast('Please enter your date of birth in 6 digits (ex: 950307).', 'err');
   const btn = $('#sGo'); btn.disabled = true; btn.textContent = 'Checking…';
   let calFlag = !!(profile && profile.empNo === empNo && profile.cal);   // 오프라인이면 이 기기에 기억된 연동 상태 그대로
   try {
@@ -615,7 +617,7 @@ $('#sGo').onclick = async () => {
         offlineIn = true;
       }
     }
-    if (offlineIn) setTimeout(() => toast('오프라인으로 들어왔어요 · 작성·임시저장은 되고, 제출은 연결된 뒤에 할 수 있어요'), 600);
+    if (offlineIn) setTimeout(() => toast('Offline Mode: Only draft saving is permitted.'), 600);
     if (profile && (profile.name !== name || profile.empNo !== empNo)) { localStorage.removeItem('cr_sent_cache'); sent = { cr: [], sd: [], at: 0 }; }   // 다른 사람이 로그인하면 이전 제출 내역 지우기
     profile = { name, empNo, pw, authAt: Date.now(), cal: calFlag };
     saveProfile();
@@ -627,7 +629,7 @@ $('#sGo').onclick = async () => {
 $('#sPw').addEventListener('keydown', e => e.key === 'Enter' && $('#sGo').click());
 
 function logoutAsk() {
-  if (!confirm('로그아웃할까요?\n작성 중인 보고서와 전송 대기 중인 보고서는 이 기기에 그대로 남아 있습니다.')) return;
+  if (!confirm('Log out?\nYour drafts will stay on this device.')) return;
   logout();
 }
 $('#profileBtn').onclick = logoutAsk;
@@ -636,7 +638,7 @@ async function logout() { if (draftId && $('#setup').classList.contains('hidden'
 // 앱으로 돌아왔을 때 2시간이 지났으면 다시 로그인 (작성 중 내용은 자동 임시저장되어 있음)
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && profile && $('#setup').classList.contains('hidden') && !sessionValid()) {
-    toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); logout();
+    toast('Your session has expired (2 hours). Please log in again.'); logout();
   }
 });
 
@@ -646,8 +648,8 @@ function maybeShowA2HS(force) {
   if (standalone || localStorage.getItem('cr_a2hs_never') || sessionStorage.getItem('cr_a2hs_seen')) return;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   $('#a2hsHow').innerHTML = ios
-    ? 'Safari 하단의 <b>공유(□↑)</b> 버튼 → <b>홈 화면에 추가</b>'
-    : '브라우저 메뉴(⋮) → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>';
+    ? 'Tap <b>Share (□↑)</b> in Safari → <b>Add to Home Screen</b>'
+    : 'Browser menu (⋮) → <b>Add to Home screen</b> or <b>Install app</b>';
   setTimeout(() => $('#a2hs').classList.add('show'), force ? 0 : 1200);
 }
 let deferredInstall = null;
@@ -663,7 +665,7 @@ $('#a2hsOk').onclick = async () => {
 function showHome() {
   $('#app').classList.add('hidden'); $('#setup').classList.add('hidden');
   $('#home').classList.remove('hidden');
-  $('#hello').innerHTML = `<button type="button" class="me-btn" id="meBtn">${esc(profile.name)} (${esc(profile.empNo)}) 님 <span class="cal-pill ${profile.cal ? 'on' : ''}">📅 ${profile.cal ? '캘린더 연동됨' : '캘린더 연동'}</span></button> <a id="homeLogout">Logout</a>`;
+  $('#hello').innerHTML = `<button type="button" class="me-btn" id="meBtn">${esc(profile.name)} (${esc(profile.empNo)}) <span class="cal-pill ${profile.cal ? 'on' : ''}">📅 ${profile.cal ? 'Calendar connected' : 'Calendar Sync'}</span></button> <a id="homeLogout">Logout</a>`;
   $('#meBtn').onclick = () => openCalModal();
   $('#homeLogout').onclick = () => $('#profileBtn').click();
   scrollTo(0, 0);
@@ -677,7 +679,7 @@ $$('[data-go]').forEach(c => c.onclick = e => { e.preventDefault(); openSection(
 async function goBack() {
   const writing = $('#tab-write') && !$('#tab-write').classList.contains('hidden');
   const saved = await saveNow();   // 뒤로가면 자동 임시저장
-  if (writing && !isEmpty(saved)) toast('임시저장되었습니다');
+  if (writing && !isEmpty(saved)) toast('Draft saved.');
   if (writing && !$('#reportForm').classList.contains('hidden')) { showPicker(); return; }
   if (writing && cat.category && catDef(cat.category).subs && !$('#subWrap').classList.contains('hidden') && cat.sub) { cat.sub = ''; $('#subWrap').classList.add('hidden'); return; }
   await renderHistory();
@@ -726,7 +728,7 @@ function pickCategory(id) {
   $$('#catGrid .cat-btn').forEach(b => b.classList.toggle('on', b.dataset.cat === id));
   if (c.subs) {
     $('#subWrap').classList.remove('hidden');
-    $('#subWrap .sub-title').textContent = `${id} 세부 구분`;
+    $('#subWrap .sub-title').textContent = `${id} Sub-category`;
     $('#subGrid').innerHTML = c.subs.map(sb => `<button type="button" class="cat-btn${cat.category === id && cat.sub === sb ? ' on' : ''}" data-sub="${esc(sb)}"><b>${esc(sb)}</b></button>`).join('');
     $$('#subGrid .cat-btn').forEach(b => b.onclick = () => setCategory(id, b.dataset.sub));
     $('#subWrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -766,33 +768,33 @@ function renderGuide() {
   const tips = [].concat(t && t.tips || [], g.tips || []);
   const ev = t && t.evidence;
   $('#guideBox').innerHTML = `
-    <h3>How to Write <span class="hint" style="margin:0;font-weight:400">· ${esc(catLabelOf({ category: cat.category, subCategory: cat.sub }))} · 작성 주체: ${esc(g.who || '')}</span></h3>
+    <h3>How to Write <span class="hint" style="margin:0;font-weight:400">· ${esc(catLabelOf({ category: cat.category, subCategory: cat.sub }))} · Written by: ${esc(g.who || '')}</span></h3>
     ${g.note && !STD_ROW[stdKey(cat.category, cat.sub)] ? `<p class="g-note">${esc(g.note)}</p>` : ''}
     ${g.subDesc && g.subDesc[cat.sub] ? `<p class="g-note">${esc(g.subDesc[cat.sub])}</p>` : ''}
-    ${(() => { const k = stdKey(cat.category, cat.sub), row = STD_ROW[k]; return row ? `<div class="g-label">작성 기준 · ${esc(STD_SECTION[k] || '')}</div>
-      <table class="std-tbl kv">${[['보고 종류', 0], ['작성 주체', 1], ['기타', 4]].map(([h, j]) => `<tr><th>${h}</th><td>${nl(row[j])}</td></tr>`).join('')}</table>` : ''; })()}
+    ${(() => { const k = stdKey(cat.category, cat.sub), row = STD_ROW[k]; return row ? `<div class="g-label">Criteria · ${esc(STD_SECTION[k] || '')}</div>
+      <table class="std-tbl kv">${[['Report Type', 0], ['Written by', 1], ['Notes', 4]].map(([h, j]) => `<tr><th>${h}</th><td>${nl(row[j])}</td></tr>`).join('')}</table>` : ''; })()}
     ${g.notice ? `<p class="g-notice">※ ${esc(g.notice)}</p>` : ''}
-    ${g.types ? `<table class="std-tbl types"><tr><th>구분</th><th>작성 방법</th><th>필수<br>증빙 자료</th></tr>${g.types.map((x, i) => `<tr><th>${esc(x.id)}</th><td>
-      <div class="std-title"><b>제목 : ${esc(x.title)}</b><button type="button" class="btn small use-t" data-i="${i}">제목에 넣기</button></div>
+    ${g.types ? `<table class="std-tbl types"><tr><th>Type</th><th>How to Write</th><th>Required<br>Evidence</th></tr>${g.types.map((x, i) => `<tr><th>${esc(x.id)}</th><td>
+      <div class="std-title"><b>Title: ${esc(x.title)}</b><button type="button" class="btn small use-t" data-i="${i}">Use as Title</button></div>
       <ul>${x.items.map(y => `<li>${esc(y)}</li>`).join('')}</ul>${(x.tips || []).length ? `<ul class="std-tip">${x.tips.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : ''}</td><td>${x.evidence ? esc(x.evidence) : '–'}</td></tr>`).join('')}</table>` : ''}
-    ${titleTpl ? `<div class="g-label">제목 양식</div><div class="g-title"><code>${esc(titleTpl)}</code><button type="button" class="btn small" id="useTitle">제목에 넣기</button></div>` : ''}
-    ${items ? `<div class="g-label">작성 항목</div><ul class="rules">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${ev ? `<div class="g-evidence">필수 증빙 자료: <b>${esc(ev)}</b> — 사진을 1장 이상 첨부해야 제출할 수 있습니다</div>` : ''}
+    ${titleTpl ? `<div class="g-label">Title Format</div><div class="g-title"><code>${esc(titleTpl)}</code><button type="button" class="btn small" id="useTitle">Use as Title</button></div>` : ''}
+    ${items ? `<div class="g-label">What to Include</div><ul class="rules">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${ev ? `<div class="g-evidence">Required evidence: <b>${esc(ev)}</b> — at least 1 photo is required to submit.</div>` : ''}
     ${tips.length ? `<ul class="rules tips">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${titleTpl || g.types ? '<p class="hint" style="margin:6px 0 0">제목에는 날짜·편명을 쓰지 않습니다 (날짜·편명은 아래 칸에 따로 입력).</p>' : ''}`;
+    ${titleTpl || g.types ? '<p class="hint" style="margin:6px 0 0">Do not include the date or FLT No. in the title (enter them in the fields below).</p>' : ''}`;
   $$('#guideBox .use-t').forEach(b => b.onclick = () => {
-    if ($('#title').value.trim() && !confirm('지금 입력한 제목을 제목 양식으로 바꿀까요?')) return;
+    if ($('#title').value.trim() && !confirm('Replace your current title with the title format?')) return;
     putTitle(g.types[+b.dataset.i].title);
   });
   if ($('#useTitle')) $('#useTitle').onclick = () => {
-    if ($('#title').value.trim() && !confirm('지금 입력한 제목을 제목 양식으로 바꿀까요?')) return;
+    if ($('#title').value.trim() && !confirm('Replace your current title with the title format?')) return;
     putTitle(titleTpl);
   };
   $('#title').placeholder = titleTpl ? 'ex: ' + titleTpl : '';
   $('#contentChecklist').classList.toggle('hidden', !items);
-  $('#contentChecklist').innerHTML = items ? '<b>내용에 포함할 항목</b><ul>' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
+  $('#contentChecklist').innerHTML = items ? '<b>What to Include</b><ul>' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
   $('#evidenceNote').classList.toggle('hidden', !ev);
-  $('#evidenceNote').innerHTML = ev ? `필수 증빙 자료: <b>${esc(ev)}</b> (서류는 날짜·편명이 확인되도록 촬영)` : '';
+  $('#evidenceNote').innerHTML = ev ? `Required evidence: <b>${esc(ev)}</b> (make sure the date and FLT No. are visible on documents)` : '';
   $('#purField').classList.toggle('hidden', !needPurser(cat.category));
   $('#propField').classList.toggle('hidden', !(cat.category === 'ETC' && cat.sub === '제안'));
 }
@@ -809,7 +811,7 @@ function addCrew(kind, duty = '', name = '') {
   row.className = 'crew-row';
   row.innerHTML = `${kind === 'cabin' ? `<select class="c-duty">${dutyOptions(duty)}</select>` : `<input type="text" list="dl-${kind}" placeholder="Duty" value="${esc(duty)}" class="c-duty">`}
     <input type="text" placeholder="${kind === 'cockpit' ? 'ex: 김크루A' : 'ex: 김파랑A'}" value="${esc(name)}" class="c-name">
-    <button type="button" title="삭제">✕</button>`;
+    <button type="button" title="Delete">✕</button>`;
   row.querySelector('.c-name').addEventListener('blur', e => { e.target.value = fixName(e.target.value); });
   row.querySelector('button').onclick = () => { row.remove(); queueSave(); };
   $('#' + kind + 'List').appendChild(row);
@@ -851,7 +853,7 @@ function fillForm(d) {
   draftId = d.clientId || uuid();
   editId = d.editId || null; existingPhotos = d.existingTotal != null ? d.existingTotal : (d.existingPhotos || 0); removePhotos = d.removePhotos || [];
   $('#editBanner').classList.toggle('hidden', !editId);
-  if (editId) $('#editBanner b').textContent = '제출한 보고서를 수정하고 있습니다';
+  if (editId) $('#editBanner b').textContent = 'Editing a submitted report';
   renderOldPhotos();
   $('#submitBtn').dataset.label = 'Submit';
   $('#date').value = d.date || todayStr();
@@ -909,13 +911,13 @@ async function saveNow() {
   else {
     r.savedAt = Date.now();
     await IDB.set('kv', 'cr:' + r.clientId, r);
-    $('#saveState').textContent = '임시저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    $('#saveState').textContent = 'Saved · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
   }
   updateDraftBadge();
   return r;
 }
 function queueSave() {
-  $('#saveState').textContent = '저장 중…';
+  $('#saveState').textContent = 'Saving…';
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 5000);   // 입력을 멈추고 5초 뒤 임시저장
 }
@@ -924,7 +926,7 @@ $('#tab-write').addEventListener('change', queueSave);
 addEventListener('pagehide', () => saveNow());
 $('#saveBtn').onclick = async () => {
   const r = await saveNow();
-  toast(isEmpty(r) ? '저장할 내용이 없습니다' : '임시저장되었습니다 · 임시저장 탭에서 이어서 작성할 수 있습니다', isEmpty(r) ? 'err' : undefined);
+  toast(isEmpty(r) ? 'Nothing to save.' : 'Draft saved.', isEmpty(r) ? 'err' : undefined);
 };
 
 async function listDrafts() {
@@ -943,11 +945,11 @@ async function openDraft(id) {
   const d = await IDB.get('kv', 'cr:' + id);
   if (!d) return;
   fillForm(d); renderPhotos(); localStorage.setItem('cr_current', id); updateNet();
-  $('#saveState').textContent = '임시저장 불러옴 · ' + new Date(d.savedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  $('#saveState').textContent = 'Draft loaded · ' + new Date(d.savedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   goTab('write');
 }
 async function deleteDraft(id) {
-  if (!confirm('이 임시저장 보고서를 삭제할까요? 되돌릴 수 없습니다.')) return;
+  if (!confirm('Delete this draft? This cannot be undone.')) return;
   await IDB.del('kv', 'cr:' + id);
   if (id === draftId) resetForm();
   renderHistory();
@@ -958,7 +960,7 @@ function photoBox(prefix, getArr, onChange) {
   const grid = $('#' + prefix + 'PhotoGrid'), input = $('#' + prefix + 'PhotoInput'), hint = $('#' + prefix + 'PhotoHint');
   function render() {
     const arr = getArr();
-    grid.innerHTML = arr.map((p, i) => `<div class="photo"><img src="${p.data}" alt="${esc(p.name)}"><button data-del="${i}" title="삭제">✕</button></div>`).join('')
+    grid.innerHTML = arr.map((p, i) => `<div class="photo"><img src="${p.data}" alt="${esc(p.name)}"><button data-del="${i}" title="Delete">✕</button></div>`).join('')
       + (arr.length < CONFIG.MAX_PHOTOS ? `<label class="photo-add" for="${input.id}"><b>＋</b>Add Photo</label>` : '');
     hint.textContent = `${arr.length} / ${CONFIG.MAX_PHOTOS} Photos`;
     $$('[data-del]', grid).forEach(btn => btn.onclick = () => { arr.splice(+btn.dataset.del, 1); render(); onChange(); });
@@ -967,7 +969,7 @@ function photoBox(prefix, getArr, onChange) {
   input.onchange = async e => {
     const arr = getArr();
     const files = [...e.target.files].slice(0, CONFIG.MAX_PHOTOS - arr.length);
-    if (e.target.files.length > files.length) toast(`사진은 최대 ${CONFIG.MAX_PHOTOS}장까지 첨부할 수 있습니다`, 'err');
+    if (e.target.files.length > files.length) toast(`You can attach up to ${CONFIG.MAX_PHOTOS} photos.`, 'err');
     for (const f of files) {
       try { arr.push({ name: f.name.replace(/\.[^.]+$/, '') + '.jpg', data: await compressImage(f) }); render(); }
       catch (err) { toast(err.message, 'err'); }
@@ -988,11 +990,11 @@ function emptyOptional(r) {
   if (!r.std || !r.sta) out.push('STD - STA');
   if (!r.atd || !r.ata) out.push('ATD - ATA');
   ['cockpit', 'cabin'].forEach(k => {
-    const miss = $$('#' + k + 'List .crew-row').filter(row => !row.querySelector('.c-name').value.trim()).map(row => row.querySelector('.c-duty').value || 'Duty 미선택');
-    if (miss.length) out.push((k === 'cockpit' ? 'Cockpit' : 'Cabin Crew') + ' 이름 (' + miss.join(', ') + ')');
+    const miss = $$('#' + k + 'List .crew-row').filter(row => !row.querySelector('.c-name').value.trim()).map(row => row.querySelector('.c-duty').value || 'No Duty');
+    if (miss.length) out.push((k === 'cockpit' ? 'Cockpit' : 'Cabin Crew') + ' Name (' + miss.join(', ') + ')');
   });
-  if (!String(r.etc || '').trim()) out.push('기타 (증빙자료)');
-  if (!r.photos.length && !(r.editId && r.existingPhotos)) out.push('사진 첨부');
+  if (!String(r.etc || '').trim()) out.push('Others (Evidence)');
+  if (!r.photos.length && !(r.editId && r.existingPhotos)) out.push('Photos');
   return out;
 }
 // 네 / 아니오 확인 창
@@ -1000,7 +1002,7 @@ function askYesNo(html) {
   return new Promise(res => {
     const box = document.createElement('div');
     box.className = 'revise-modal';
-    box.innerHTML = `<div class="revise-card ask-card">${html}<div class="st-row"><button class="btn" data-a="0">아니오</button><button class="btn primary" data-a="1">네</button></div></div>`;
+    box.innerHTML = `<div class="revise-card ask-card">${html}<div class="st-row"><button class="btn" data-a="0">No</button><button class="btn primary" data-a="1">Yes</button></div></div>`;
     document.body.appendChild(box);
     $$('[data-a]', box).forEach(b => b.onclick = () => { box.remove(); res(b.dataset.a === '1'); });
   });
@@ -1012,27 +1014,27 @@ function validate(r) {
   let first = null;
   need.forEach(([id, ok]) => { if (!ok) { const el = $('#' + id); el.classList.add('invalid'); first = first || el; } });
   if (r.category === 'Safety' && !r.ssm) { $('#ssm').classList.add('invalid'); first = first || $('#ssm'); }
-  if (!r.category || (catDef(r.category).subs && !r.subCategory)) { showPicker(); toast('카테고리를 선택해 주세요', 'err'); return false; }
+  if (!r.category || (catDef(r.category).subs && !r.subCategory)) { showPicker(); toast('Please select a category.', 'err'); return false; }
   const g = guideOf(r.category, r.subCategory), t = curType();
   if (r.category === 'ETC' && r.subCategory === '제안' && !r.proposalArea) {
     $('#propArea').classList.add('invalid'); $('#propArea').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast('제안 분야(안전 / 서비스 / 기타)를 선택해 주세요', 'err'); return false;
+    toast('Please select a category (Safety / Service / Other).', 'err'); return false;
   }
   if (needPurser(r.category) && !r.purserReport) {
     $('#purRep').classList.add('invalid'); $('#purRep').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast('객실사무장 보고 여부(완료 / 예정)를 선택해 주세요', 'err'); return false;
+    toast('Please select Purser Report (Done / Planned).', 'err'); return false;
   }
   if (t && t.evidence && !r.photos.length && !(r.editId && r.existingPhotos)) {
     $('#PhotoGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast(`필수 증빙 자료(${t.evidence}) 사진을 1장 이상 첨부해 주세요`, 'err'); return false;
+    toast(`Please attach at least 1 photo of the required evidence (${t.evidence}).`, 'err'); return false;
   }
-  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('필수 항목을 확인해 주세요', 'err'); return false; }
+  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Please check the required fields.', 'err'); return false; }
   // Flight Crew: 이름을 적은 승무원은 Duty도 선택 (보고서에 'L1 이루온'처럼 Duty가 이름 앞에 붙음)
   const noDuty = $$('#cockpitList .crew-row, #cabinList .crew-row').filter(row => row.querySelector('.c-name').value.trim() && !row.querySelector('.c-duty').value.trim());
   if (noDuty.length) {
     noDuty.forEach(row => row.querySelector('.c-duty').classList.add('invalid'));
     noDuty[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast('Flight Crew의 Duty를 선택해 주세요 (' + noDuty.map(row => row.querySelector('.c-name').value.trim()).join(', ') + ')', 'err');
+    toast('Please select a Duty for Flight Crew (' + noDuty.map(row => row.querySelector('.c-name').value.trim()).join(', ') + ')', 'err');
     return false;
   }
   return true;
@@ -1045,13 +1047,13 @@ function applySsm() { const v = ($('input[name=ssm]:checked') || {}).value; $('#
 $('#submitBtn').onclick = async () => {
   const r = await saveNow();
   if (!validate(r)) return;
-  if (!navigator.onLine && !DEMO) return toast('오프라인 상태에서는 제출할 수 없습니다. 임시저장되어 있으니 연결 후 제출해 주세요.', 'err');
-  if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요. 작성 내용은 임시저장되어 있습니다.'); return logout(); }
+  if (!navigator.onLine && !DEMO) return toast('You can\'t submit while offline. Your draft has been saved — please submit once you\'re back online.', 'err');
+  if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again. Your draft has been saved.'); return logout(); }
   const blanks = emptyOptional(r);
-  if (blanks.length && !(await askYesNo(`<h3>빈칸이 있습니다</h3><p class="hint" style="margin:0 0 8px">아래 항목이 입력되지 않았습니다.</p>
-    <ul class="blank-list">${blanks.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p style="margin:10px 0 0;font-weight:700">빈칸으로 제출하시겠습니까?</p>`))) return;
-  if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n사진 ${r.photos.length}장\n카테고리: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}${r.proposalArea ? '\n제안 분야: ' + r.proposalArea : ''}${r.purserReport ? '\n객실사무장 보고 여부: ' + r.purserReport : ''}\n\n${r.editId ? '수정 내용을 제출할까요?' : '제출할까요?'}`)) return;
-  const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = r.photos.length ? '사진 업로드 중…' : '제출 중…';
+  if (blanks.length && !(await askYesNo(`<h3>Some fields are empty</h3><p class="hint" style="margin:0 0 8px">The following fields are blank:</p>
+    <ul class="blank-list">${blanks.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p style="margin:10px 0 0;font-weight:700">Submit with blank fields?</p>`))) return;
+  if (!confirm(`${r.fltNo} ${r.sector}\n「${r.title}」\n${r.photos.length} ${r.photos.length === 1 ? 'Photo' : 'Photos'}\nCategory: ${catLabelOf(r)}${r.ssm ? ' · SSM ' + r.ssm : ''}${r.proposalArea ? '\nCategory: ' + r.proposalArea : ''}${r.purserReport ? '\nPurser Report: ' + r.purserReport : ''}\n\n${r.editId ? 'Submit your changes?' : 'Submit now?'}`)) return;
+  const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = r.photos.length ? 'Uploading photos…' : 'Submitting…';
   try {
     const rr = { ...r, photos: await withThumbs(r.photos) };
     let rid = r.editId;
@@ -1060,14 +1062,14 @@ $('#submitBtn').onclick = async () => {
     await IDB.del('kv', 'cr:' + r.clientId);
     await uploadVideos(rid, r.clientId, btn);
     resetForm(); goTab('sent');
-    toast(r.editId ? '수정되었습니다' : '제출되었습니다', 'ok');
+    toast(r.editId ? 'Changes submitted.' : 'Submitted.', 'ok');
   } catch (e) {
-    toast('제출 실패: ' + e.message + ' (임시저장되어 있습니다)', 'err');
+    toast('Submission failed: ' + e.message + ' (Your draft has been saved.)', 'err');
   }
   btn.disabled = false; updateNet();
 };
 $('#editCancel').onclick = async () => {
-  if (!confirm('수정을 취소할까요? 수정 중이던 내용은 지워집니다.')) return;
+  if (!confirm('Cancel editing? Your changes will be discarded.')) return;
   await IDB.del('kv', 'cr:' + draftId); resetForm(); goTab('sent');
 };
 /* 제출한 Cabin Report 수정 시작 → 임시저장(수정 중)으로 불러오기 */
@@ -1084,11 +1086,11 @@ async function startEdit(r) {
 // 작성취소: 지금 작성 중인 내용을 지우고 홈으로 (다른 임시저장 글은 그대로)
 $('#newBtn').onclick = async () => {
   const r = collect();
-  if (!isEmpty(r) && !confirm(r.editId ? '수정을 취소할까요? 제출한 보고서는 그대로 유지됩니다.' : '작성 중인 내용을 지우고 취소할까요?\n(지운 내용은 되돌릴 수 없습니다)')) return;
+  if (!isEmpty(r) && !confirm(r.editId ? 'Cancel editing? The submitted report will stay as it is.' : 'Discard this report?\n(This cannot be undone.)')) return;
   clearTimeout(saveTimer);
   await IDB.del('kv', 'cr:' + r.clientId);
   resetForm(); updateDraftBadge(); renderHistory(); showHome();
-  toast(r.editId ? '수정을 취소했습니다' : '작성을 취소했습니다');
+  toast(r.editId ? 'Editing canceled.' : 'Report discarded.');
 };
 
 /* ---------- 자기개발 (별도 백엔드로 제출) ---------- */
@@ -1096,7 +1098,7 @@ let sd = { clientId: uuid(), photos: [] };
 async function saveSd() {
   if (sd.photos.length || sd.addId || (sd.title || '').trim()) {
     await IDB.set('kv', 'draft_sd', sd);
-    $('#sdSaveState').textContent = '임시저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    $('#sdSaveState').textContent = 'Saved · ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
   } else { await IDB.del('kv', 'draft_sd'); $('#sdSaveState').textContent = ''; }
   updateDraftBadge();
 }
@@ -1109,11 +1111,11 @@ async function loadSd() {
 function applySdMode() {
   $('#sdAddBanner').classList.toggle('hidden', !sd.addId);
   $('#sdTitle').value = sd.title || ''; $('#sdTitle').readOnly = !!sd.addId;
-  if (sd.addId) $('#sdAddBanner b').textContent = `제출한 자기개발에 자료를 추가하고 있습니다 · 기존 자료 ${sd.existingPhotos || 0}장 유지`;
+  if (sd.addId) $('#sdAddBanner b').textContent = `Adding files to a submitted item · ${sd.existingPhotos || 0} existing kept`;
   updateNet();
 }
 function startSdAdd(item) {
-  if (sd.photos.length && !sd.addId && !confirm('작성 중인 자기개발 사진이 있습니다. 지우고 사진 추가를 시작할까요?')) return;
+  if (sd.photos.length && !sd.addId && !confirm('You have an unsaved item. Discard it and start adding files?')) return;
   sd = { clientId: uuid(), photos: sd.addId === item.id ? sd.photos : [], addId: item.id, existingPhotos: item.photoCount, title: item.title || '' };
   saveSd(); renderSdPhotos(); applySdMode(); closeDetail(); goTab('selfdev');
 }
@@ -1121,42 +1123,42 @@ $('#sdAddCancel').onclick = () => { sd = { clientId: uuid(), photos: [] }; saveS
 // Qualifications 작성취소: 작성 중인 내용을 지우고 뒤로 (Cabin Report의 Cancel과 같게)
 $('#sdClear').onclick = async () => {
   const has = sd.photos.length || (!sd.addId && ($('#sdTitle').value || '').trim());
-  if (has && !confirm(sd.addId ? '자료 추가를 취소할까요? 제출한 내용은 그대로 유지됩니다.' : '작성 중인 내용을 지우고 취소할까요?\n(지운 내용은 되돌릴 수 없습니다)')) return;
+  if (has && !confirm(sd.addId ? 'Cancel adding files? The submitted item will stay as it is.' : 'Discard this item?\n(This cannot be undone.)')) return;
   clearTimeout(window._sdT);
   sd = { clientId: uuid(), photos: [] }; await IDB.del('kv', 'draft_sd'); $('#sdSaveState').textContent = '';
   renderSdPhotos(); applySdMode(); updateDraftBadge(); renderHistory();
-  toast('작성을 취소했습니다'); goBack();
+  toast('Discarded.'); goBack();
 };
 // Qualifications 임시저장 버튼: 지금 바로 저장
 $('#sdSave').onclick = async () => {
   clearTimeout(window._sdT); if (!sd.addId) sd.title = $('#sdTitle').value;
-  if (!sd.photos.length && !(sd.title || '').trim() && !sd.addId) return toast('저장할 내용이 없습니다', 'err');
-  await saveSd(); renderHistory(); toast('임시저장되었습니다', 'ok');
+  if (!sd.photos.length && !(sd.title || '').trim() && !sd.addId) return toast('Nothing to save.', 'err');
+  await saveSd(); renderHistory(); toast('Draft saved.', 'ok');
 };
 // 앱을 닫거나 다른 앱으로 넘어갈 때는 기다리지 않고 바로 임시저장
 document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') return; if (typeof saveNow === 'function' && saveTimer) { clearTimeout(saveTimer); saveNow(); } if (window._sdT) { clearTimeout(window._sdT); saveSd(); } });
 $('#sdSubmit').onclick = async () => {
   sd.title = $('#sdTitle').value.trim();
-  if (!sd.addId && !sd.title) { $('#sdTitle').focus(); return toast('제목을 입력해 주세요 (ex: OPIc)', 'err'); }
-  if (!sd.photos.length) return toast('증빙 자료를 1장 이상 첨부해 주세요', 'err');
-  if (!navigator.onLine && !DEMO_SD) return toast('오프라인 상태에서는 제출할 수 없습니다. 사진은 임시저장되어 있으니 연결 후 제출해 주세요.', 'err');
-  if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요. 사진은 임시저장되어 있습니다.'); return logout(); }
-  if (!confirm(`${sd.title || '자기개발'}\n${profile.name} (${profile.empNo})\n${sd.addId ? '추가할 ' : ''}증빙 자료 ${sd.photos.length}장\n\n${sd.addId ? '자료를 추가할까요?' : '제출할까요?'}`)) return;
-  const btn = $('#sdSubmit'); btn.disabled = true; btn.textContent = '사진 업로드 중…';
+  if (!sd.addId && !sd.title) { $('#sdTitle').focus(); return toast('Please enter a title (ex: OPIc).', 'err'); }
+  if (!sd.photos.length) return toast('Please attach at least 1 file.', 'err');
+  if (!navigator.onLine && !DEMO_SD) return toast('You can\'t submit while offline. Your draft has been saved — please submit once you\'re back online.', 'err');
+  if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again. Your draft has been saved.'); return logout(); }
+  if (!confirm(`${sd.title || 'Qualifications'}\n${profile.name} (${profile.empNo})\n${sd.photos.length} ${sd.photos.length === 1 ? 'Photo' : 'Photos'}\n\n${sd.addId ? 'Add these files?' : 'Submit now?'}`)) return;
+  const btn = $('#sdSubmit'); btn.disabled = true; btn.textContent = 'Uploading…';
   try {
     if (sd.addId) await api('addPhotos', { password: profile.pw, name: profile.name, empNo: profile.empNo, id: sd.addId, photos: await withThumbs(sd.photos) }, 'sd');
     else await api('submit', { password: profile.pw, name: profile.name, empNo: profile.empNo, data: { clientId: sd.clientId, name: profile.name, empNo: profile.empNo, title: sd.title, photos: await withThumbs(sd.photos) } }, 'sd');
     const wasAdd = !!sd.addId;
     sd = { clientId: uuid(), photos: [] }; await IDB.del('kv', 'draft_sd'); renderSdPhotos(); applySdMode(); $('#sdSaveState').textContent = '';
-    goTab('sent'); toast(wasAdd ? '사진이 추가되었습니다' : '제출되었습니다', 'ok');
+    goTab('sent'); toast(wasAdd ? 'Files added.' : 'Submitted.', 'ok');
   } catch (e) {
-    toast('제출 실패: ' + e.message + ' (사진은 임시저장되어 있습니다)', 'err');
+    toast('Submission failed: ' + e.message + ' (Your draft has been saved.)', 'err');
   }
   btn.disabled = false; updateNet(); updateDraftBadge();
 };
 
 /* ---------- 보관함 (임시저장 + 제출 내역) ---------- */
-const kindTag = k => k === 'selfdev' ? '<span class="pill sd">자기개발</span> ' : '<span class="pill cr">Cabin Report</span> ';
+const kindTag = k => k === 'selfdev' ? '<span class="pill sd">Qualifications</span> ' : '<span class="pill cr">Cabin Report</span> ';
 let sent = JSON.parse(localStorage.getItem('cr_sent_cache') || '{"cr":[],"sd":[],"at":0}');
 async function loadSent() {
   if (!navigator.onLine && !(DEMO && DEMO_SD)) return false;
@@ -1166,10 +1168,10 @@ async function loadSent() {
     const [a, b] = await Promise.allSettled([api('myReports', who), api('myItems', who, 'sd')]);
     sent = { cr: a.status === 'fulfilled' ? a.value.reports : (sent.cr || []), sd: b.status === 'fulfilled' ? b.value.items : (sent.sd || []), at: Date.now() };
     localStorage.setItem('cr_sent_cache', JSON.stringify(sent));
-    const errs = [a.status === 'rejected' ? 'Cabin Report: ' + a.reason.message : '', b.status === 'rejected' ? '자기개발: ' + b.reason.message : ''].filter(Boolean);
-    if (errs.length) toast('제출 내역을 불러오지 못했습니다 — ' + errs.join(' / '), 'err');
+    const errs = [a.status === 'rejected' ? 'Cabin Report: ' + a.reason.message : '', b.status === 'rejected' ? 'Qualifications: ' + b.reason.message : ''].filter(Boolean);
+    if (errs.length) toast('Couldn\'t load submissions — ' + errs.join(' / '), 'err');
     return !errs.length;
-  } catch (e) { toast('제출 내역을 불러오지 못했습니다: ' + e.message, 'err'); return false; }
+  } catch (e) { toast('Couldn\'t load submissions: ' + e.message, 'err'); return false; }
 }
 $('#sentReload').onclick = async () => { await loadSent(); renderHistory(); };
 const fmtSaved = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1178,17 +1180,17 @@ async function renderHistory() {
   // 임시저장 — Cabin Report
   const drafts = await listDrafts();
   $('#draftListCR').innerHTML = drafts.map(d => `
-    <div class="item"><div class="grow"><div class="t">${d.editId ? '<span class="pill sd">수정 중</span> ' : ''}${esc(d.title || '(제목 없음)')}${d.clientId === draftId ? ' <span class="pill wait">작성 중</span>' : ''}</div>
+    <div class="item"><div class="grow"><div class="t">${d.editId ? '<span class="pill sd">Editing</span> ' : ''}${esc(d.title || '(No title)')}${d.clientId === draftId ? ' <span class="pill wait">Current</span>' : ''}</div>
       <div class="meta">${esc([catLabelOf(d), d.date, [d.fltNo, d.sector].filter(Boolean).join(' ')].filter(Boolean).join(' · '))} · ${d.photos.length} ${(d.photos.length) === 1 ? 'Photo' : 'Photos'}</div>
-      <div class="meta">임시저장 ${fmtSaved(d.savedAt)}</div></div>
+      <div class="meta">Saved ${fmtSaved(d.savedAt)}</div></div>
       <div style="display:flex;flex-direction:column;gap:6px">
         <button class="btn small accent" data-open="${esc(d.clientId)}">Continue</button>
         <button class="btn small" data-delete="${esc(d.clientId)}">Delete</button></div></div>`).join('')
     || '<div class="empty">No drafts yet.</div>';
   // 임시저장 — 자기개발
   $('#draftListSD').innerHTML = sd.photos.length || (sd.title || '').trim() ? `
-    <div class="item"><div class="grow"><div class="t">${sd.addId ? '<span class="pill sd">자료 추가 중</span> ' : ''}${esc(sd.title || '(제목 없음)')}</div>
-      <div class="meta">${sd.photos.length} ${(sd.photos.length) === 1 ? 'Photo' : 'Photos'} · 제출 전</div></div>
+    <div class="item"><div class="grow"><div class="t">${sd.addId ? '<span class="pill sd">Adding files</span> ' : ''}${esc(sd.title || '(No title)')}</div>
+      <div class="meta">${sd.photos.length} ${(sd.photos.length) === 1 ? 'Photo' : 'Photos'} · Not submitted</div></div>
       <button class="btn small accent" data-sd>Continue</button></div>`
     : '<div class="empty">No drafts yet.</div>';
   $$('[data-open]').forEach(b => b.onclick = () => openDraft(b.dataset.open));
@@ -1201,16 +1203,16 @@ async function renderHistory() {
   const crList = (sent.cr || []).filter(r => r.status === 'revise' || recent(r)).sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
   const thisYear = new Date(Date.now() + 9 * 36e5).getUTCFullYear(), inYear = x => new Date(new Date(x.submittedAt).getTime() + 9 * 36e5).getUTCFullYear() === thisYear;
   const sdList = (sent.sd || []).filter(inYear).sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
-  const cmt = r => (r.comments || []).length ? ` · <b style="color:var(--accent)">코멘트 ${r.comments.length}</b>` : '';
+  const cmt = r => (r.comments || []).length ? ` · <b style="color:var(--accent)">${r.comments.length} Comment${r.comments.length === 1 ? '' : 's'}</b>` : '';
   $('#sentCR').innerHTML = crList.map(r => `
     <div class="item clickable" data-view="${esc(r.id)}"><div class="grow"><div class="t">${esc(r.title)}</div>
       <div class="meta">${esc([catLabelOf(r), r.date, [r.fltNo, r.sector].filter(Boolean).join(' ')].filter(Boolean).join(' · '))}${cmt(r)}</div>
-      <div class="meta">제출일 ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 수정 ' + fmtDate(r.updatedAt) : ''}</div>
-      ${r.status === 'revise' ? `<div class="revise-line">❗ 수정 요청: ${esc(r.reviseMsg || '')}</div>` : ''}</div>
+      <div class="meta">Submitted ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · Edited ' + fmtDate(r.updatedAt) : ''}</div>
+      ${r.status === 'revise' ? `<div class="revise-line">❗ Revision requested: ${esc(r.reviseMsg || '')}</div>` : ''}</div>
       ${stPill(r.status)}</div>`).join('') || '<div class="empty">No data</div>';
   $('#sentSD').innerHTML = sdList.map(r => `
-    <div class="item clickable" data-sdview="${esc(r.id)}"><div class="grow"><div class="t">${esc(r.title || '자기개발 증빙')}</div>
-      <div class="meta">${r.photoCount} ${(r.photoCount) === 1 ? 'Photo' : 'Photos'} · 제출일 ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 자료 추가 ' + fmtDate(r.updatedAt) : ''}</div></div>
+    <div class="item clickable" data-sdview="${esc(r.id)}"><div class="grow"><div class="t">${esc(r.title || 'Qualifications')}</div>
+      <div class="meta">${r.photoCount} ${(r.photoCount) === 1 ? 'Photo' : 'Photos'} · Submitted ${fmtDate(r.submittedAt)}${r.updatedAt ? ' · Files added ' + fmtDate(r.updatedAt) : ''}</div></div>
       ${stPill(r.status)}</div>`).join('') || '<div class="empty">No data</div>';
   $$('[data-view]').forEach(el => el.onclick = () => viewSent(crList.find(r => r.id === el.dataset.view)));
   $$('[data-sdview]').forEach(el => el.onclick = () => viewSdSent(sdList.find(r => r.id === el.dataset.sdview)));
@@ -1232,12 +1234,12 @@ function showReviseAlert() {
   sessionStorage.setItem(key, '1');   // 로그인할 때마다 한 번
   const box = document.createElement('div');
   box.className = 'revise-modal';
-  box.innerHTML = `<div class="revise-card"><h3>❗ 수정 요청이 있습니다 (${list.length}건)</h3>
-    <p class="hint" style="margin:0 0 10px">객실승무팀에서 아래 보고서의 수정을 요청했습니다. 내용을 확인하고 수정해서 다시 제출해 주세요.</p>
+  box.innerHTML = `<div class="revise-card"><h3>❗ Revision requested (${list.length})</h3>
+    <p class="hint" style="margin:0 0 10px">The Cabin Crew Operation Team has requested revisions to the report(s) below. Please review, edit and resubmit.</p>
     ${list.map(r => `<div class="revise-item" data-rv="${esc(r.id)}"><div class="t">${esc(r.title)}</div>
       <div class="meta">${esc([catLabelOf(r), r.date, r.fltNo].filter(Boolean).join(' · '))}</div>
       <div class="revise-line">${esc(r.reviseMsg || '')}</div></div>`).join('')}
-    <div class="st-row"><button class="btn" id="rvClose">나중에</button><button class="btn primary" id="rvGo">확인하러 가기</button></div></div>`;
+    <div class="st-row"><button class="btn" id="rvClose">Later</button><button class="btn primary" id="rvGo">Review now</button></div></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
   $('#rvClose', box).onclick = close;
@@ -1251,22 +1253,22 @@ function viewSent(r) {
   $('#dTitle').textContent = `${r.fltNo} · ${r.title}`;
   $('#detailArea').innerHTML = renderReportSheet(r);
   $('#detailActions').innerHTML = r.status === 'done'
-    ? '<div class="lock-note">관리자가 <b>제출 완료</b> 처리한 보고서라 수정할 수 없습니다.</div>'
-    : (r.status === 'revise' ? `<div class="revise-box"><b>❗ 수정 요청</b> <small>${fmtDate(r.reviseAt)} ${esc(r.reviseBy || '')}</small><div>${esc(r.reviseMsg || '')}</div></div>` : '') +
-      `<div style="margin-top:12px"><button class="btn primary" style="width:100%" id="editBtn">${r.status === 'revise' ? '수정해서 다시 제출하기' : '이 보고서 수정하기'}</button></div>`;
+    ? '<div class="lock-note">This report has been marked <b>Completed</b> and can no longer be edited.</div>'
+    : (r.status === 'revise' ? `<div class="revise-box"><b>❗ Revision requested</b> <small>${fmtDate(r.reviseAt)} ${esc(r.reviseBy || '')}</small><div>${esc(r.reviseMsg || '')}</div></div>` : '') +
+      `<div style="margin-top:12px"><button class="btn primary" style="width:100%" id="editBtn">${r.status === 'revise' ? 'Edit & Resubmit' : 'Edit this report'}</button></div>`;
   if ($('#editBtn')) $('#editBtn').onclick = () => startEdit(r);
   $('#drawer').classList.add('open'); $('#dBg').classList.add('open');
 }
 /* 제출한 자기개발 보기 + 사진 추가 */
 function viewSdSent(r) {
   if (!r) return;
-  $('#dTitle').textContent = '자기개발 증빙';
-  $('#detailArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기개발 증빙</h2></div>${stPill(r.status)}</div>
-    <table class="form-table"><tr><th>이름</th><td>${esc(r.name)}</td><th>사번</th><td>${esc(r.empNo)}</td></tr>
-    <tr><th>제목</th><td colspan="3">${esc(r.title || '-')}</td></tr>
-    <tr><th>제출일</th><td colspan="3">${fmtDate(r.submittedAt)}</td></tr><tr><th>Evidence</th><td colspan="3">${r.photoCount} ${(r.photoCount) === 1 ? 'Photo' : 'Photos'}</td></tr></table></div>`;
+  $('#dTitle').textContent = 'Qualifications';
+  $('#detailArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>Qualifications</h2></div>${stPill(r.status)}</div>
+    <table class="form-table"><tr><th>Name</th><td>${esc(r.name)}</td><th>Emp. No.</th><td>${esc(r.empNo)}</td></tr>
+    <tr><th>Title</th><td colspan="3">${esc(r.title || '-')}</td></tr>
+    <tr><th>Submitted</th><td colspan="3">${fmtDate(r.submittedAt)}</td></tr><tr><th>Evidence</th><td colspan="3">${r.photoCount} ${(r.photoCount) === 1 ? 'Photo' : 'Photos'}</td></tr></table></div>`;
   $('#detailActions').innerHTML = r.status === 'done'
-    ? '<div class="lock-note">객실승무팀이 <b>제출 완료</b> 처리하여 수정할 수 없습니다.</div>'
+    ? '<div class="lock-note">This item has been marked <b>Completed</b> and can no longer be edited.</div>'
     : '<div style="margin-top:12px"><button class="btn primary" style="width:100%" id="sdAddBtn">+ Add</button></div>';
   if ($('#sdAddBtn')) $('#sdAddBtn').onclick = () => startSdAdd(r);
   $('#drawer').classList.add('open'); $('#dBg').classList.add('open');
@@ -1285,8 +1287,8 @@ function updateNet() {
   $('#sdSubmit').textContent = on || DEMO_SD ? 'Submit' : 'Offline';
   $('#sdSubmit').classList.toggle('muted', !on && !DEMO_SD);
 }
-addEventListener('online', () => { updateNet(); toast('온라인으로 연결되었습니다 · 이제 제출할 수 있습니다', 'ok'); });
-addEventListener('offline', () => { updateNet(); toast('오프라인 상태입니다 · 작성 내용은 임시저장됩니다'); });
+addEventListener('online', () => { updateNet(); toast('You\'re back online. You can submit now.', 'ok'); });
+addEventListener('offline', () => { updateNet(); toast('Offline Mode: Only draft saving is permitted.'); });
 
 init();
 </script>
@@ -1317,21 +1319,20 @@ init();
 function setCalFlag(on) { if (!profile) return; profile.cal = !!on; saveProfile(); if (!$('#home').classList.contains('hidden')) showHome(); calSuggest(); }
 function calWho() { return { name: profile.name, empNo: profile.empNo, password: profile.pw }; }
 function openCalModal() {
-  if (DEMO) return toast('데모 모드에서는 캘린더를 연동할 수 없습니다', 'err');
+  if (DEMO) return toast('Calendar Sync is not available in demo mode.', 'err');
   const on = !!(profile && profile.cal);
   const box = document.createElement('div');
   box.className = 'revise-modal';
   box.innerHTML = `<div class="revise-card cal-card">
     <div class="cal-who"><b>${esc(profile.name)} (${esc(profile.empNo)})</b><button type="button" class="cal-link" data-c="logout">Logout</button></div>
-    <h3>📅 PDC 캘린더 연동</h3>
-    <p class="cal-state" style="color:${on ? '#0c447c' : '#5f6b7a'}">${on ? '✅ 연동되어 있습니다' : '아직 연동되지 않았습니다'}</p>
-<p class="cal-how"><b>PDC CrewConnex</b> 접속 → <b>Profile</b> → <b>Calendar Integration</b> → <b>Copy Link</b></p>
-    <textarea id="calUrl" placeholder="링크 붙여넣기" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
-    <p class="cal-note">🔒 이 링크는 다른 사람에게 공유되지 않습니다.<br>🔄 스케줄 변동 시 자동으로 반영됩니다.</p>
+    <h3>📅 Calendar Sync</h3>
+    <p class="cal-state" style="color:${on ? '#0c447c' : '#5f6b7a'}">${on ? '✅ Your calendar is connected.' : 'Not connected yet.'}</p>
+    <textarea id="calUrl" placeholder="Enter link" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+    <p class="cal-note">🔒 This link will not be shared with anyone.</p>
     <div class="st-row">
-      ${on ? '<button class="btn danger" data-c="del">연동 해제</button>' : ''}
+      ${on ? '<button class="btn danger" data-c="del">Disconnect</button>' : ''}
       <button class="btn" data-c="close">Close</button>
-      <button class="btn primary" data-c="save">${on ? '링크 수정' : '연동하기'}</button>
+      <button class="btn primary" data-c="save">${on ? 'Edit' : 'Connect'}</button>
     </div></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
@@ -1340,22 +1341,22 @@ function openCalModal() {
   $('[data-c=logout]', box).onclick = () => { close(); logoutAsk(); };
   const del = $('[data-c=del]', box);
   if (del) del.onclick = async () => {
-    if (!(await askYesNo('<h3>캘린더 연동 해제</h3><p>연동을 해제할까요? 비행 자동 입력이 꺼집니다.</p>'))) return;
-    try { await api('calDel', calWho()); close(); setCalFlag(false); toast('캘린더 연동을 해제했습니다'); } catch (e) { toast(e.message, 'err'); }
+    if (!(await askYesNo('<h3>Disconnect Calendar</h3><p>Disconnect your calendar? Flight auto-fill will be turned off.</p>'))) return;
+    try { await api('calDel', calWho()); close(); setCalFlag(false); toast('Calendar disconnected.'); } catch (e) { toast(e.message, 'err'); }
   };
   $('[data-c=save]', box).onclick = async e => {
     const url = $('#calUrl', box).value.trim();
-    if (!url) return toast('캘린더 연동 링크를 붙여 넣어 주세요', 'err');
-    if (!navigator.onLine) return toast('인터넷에 연결된 상태에서 연동해 주세요', 'err');
-    if (!sessionValid()) { close(); toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); return logout(); }
+    if (!url) return toast('Please enter your calendar link.', 'err');
+    if (!navigator.onLine) return toast('Please connect to the internet first.', 'err');
+    if (!sessionValid()) { close(); toast('Your session has expired (2 hours). Please log in again.'); return logout(); }
     const b = e.currentTarget;
-    if (!(await askYesNo('<h3>캘린더 연동</h3><p>이 링크로 캘린더를 연동할까요?</p>'))) return;
-    b.disabled = true; b.textContent = '확인 중…';
+    if (!(await askYesNo('<h3>Calendar Sync</h3><p>Connect your calendar with this link?</p>'))) return;
+    b.disabled = true; b.textContent = 'Checking…';
     try {
       const r = await api('calSet', { ...calWho(), url });
       close(); setCalFlag(true);
-      toast(`캘린더가 연동되었습니다${r.flights ? ` · 비행 일정 ${r.flights}건 확인` : ' · 비행 일정을 찾지 못했습니다. 일정 제목에 편명·구간(ex: WE6503 ICN-NRT)이 있는지 확인해 주세요'}`);
-    } catch (err) { toast(err.message, 'err'); b.disabled = false; b.textContent = on ? '링크 수정' : '연동하기'; }
+      toast(`Calendar connected.${r.flights ? ` ${r.flights} flight${r.flights === 1 ? '' : 's'} found.` : ' No flights found yet.'}`);
+    } catch (err) { toast(err.message, 'err'); b.disabled = false; b.textContent = on ? 'Edit' : 'Connect'; }
   };
 }
 let calReq = 0;
@@ -1371,7 +1372,7 @@ function setLegTimes(list) {
   const sec = v => esc(String(v || '').replace(/\s*[-–]\s*/g, ' - '));
   // 시각마다 따로: 출발(STD·ATD)은 출발 공항, 도착(STA·ATA)은 도착 공항 기준 — 국내 공항 Base Time · 해외 Local Time
   const cell = (i, k, lb, apt) => `<label class="tz-f"><span>${lb} <small class="lt-tag">${tzLabel(apt)}</small></span><input type="time" data-i="${i}" data-k="${k}" value="${esc(legTimes[i][k] || '')}"></label>`;
-  box.innerHTML = `<span class="lt-h">Sector · 시간</span>` + legTimes.map((l, i) => { const [d, a] = String(l.sector || '').toUpperCase().split(/\s*[-–]\s*/); return `<div class="lt-card">
+  box.innerHTML = `<span class="lt-h">Sector · Time</span>` + legTimes.map((l, i) => { const [d, a] = String(l.sector || '').toUpperCase().split(/\s*[-–]\s*/); return `<div class="lt-card">
       <div class="lt-top"><em class="leg">LEG ${i + 1}</em><b>${esc(fltNos(l.flt) || l.flt || '')}</b><span>${sec(l.sector)}</span></div>
       <div class="tz-grid">${cell(i, 'std', 'STD', d)}${cell(i, 'sta', 'STA', a)}${cell(i, 'atd', 'ATD', d)}${cell(i, 'ata', 'ATA', a)}</div></div>`; }).join('');
   $$('input', box).forEach(inp => inp.addEventListener('input', () => { legTimes[+inp.dataset.i][inp.dataset.k] = inp.value; }));
@@ -1398,7 +1399,7 @@ function combineFlights(list) {
     std: list[0].std || '', sta: last.sta || '', stdB: list[0].stdB || '', staB: last.staB || '',
     atd: list[0].atd || '', ata: last.ata || '', atdB: list[0].atdB || '', ataB: last.ataB || '', depL: list[0].depL || list[0].std || '', depB: list[0].depB || list[0].stdB || '', arrL: last.arrL || last.sta || '', arrB: last.arrB || last.staB || last.sta || '', legs: list, hl: list[0].hl || '', crew: crew, done: !!last.done, all: true };
 }
-function fmtFlight(f) { return `${f.fltNo ? fltNos(f.fltNo) : '편명 없음'} ${f.dep && f.arr ? f.dep + '→' + String(f.arr).replace(/-/g, '→') : ''}`.trim(); }
+function fmtFlight(f) { return `${f.fltNo ? fltNos(f.fltNo) : 'No FLT No.'} ${f.dep && f.arr ? f.dep + '→' + String(f.arr).replace(/-/g, '→') : ''}`.trim(); }
 function applyFlight(f, quiet) {
   if (f.fltNo) $('#fltNo').value = f.fltNo;
   if (f.dep) $('#dep').value = f.dep;
@@ -1436,19 +1437,19 @@ function applyFlight(f, quiet) {
   }
   ['fltNo', 'dep', 'arr'].forEach(id => $('#' + id).classList.remove('invalid'));
   queueSave();
-  if (!quiet) toast(`${fmtFlight(f)} 편을 입력했습니다`);
+  if (!quiet) toast(`${fmtFlight(f)} filled in.`);
 }
 async function calSuggest(force) {
   const bar = $('#calSug'); if (!bar) return;
   const show = html => { bar.innerHTML = html; bar.classList.toggle('show', !!html); };
   if (DEMO || !profile) return show('');
   if (!profile.cal) {
-    show(`<div class="cal-box"><div class="cal-hd"><span>📅 PDC 캘린더를 연동하면 날짜를 고를 때 FLT No.·Sector가 자동 입력됩니다</span><button type="button" class="cal-link" id="calOpen">연동하기</button></div></div>`);
+    show(`<div class="cal-box"><div class="cal-hd"><span>📅 Connect your calendar to auto-fill FLT No. and Sector.</span><button type="button" class="cal-link" id="calOpen">Connect</button></div></div>`);
     $('#calOpen').onclick = openCalModal; return;
   }
   const day = $('#date').value;
   if (!day) return show('');
-  if (!navigator.onLine) return show(`<div class="cal-box">📅 오프라인 상태라 캘린더 비행을 불러올 수 없습니다</div>`);
+  if (!navigator.onLine) return show(`<div class="cal-box">📅 Offline — flights can't be loaded.</div>`);
   if (!sessionValid()) return show('');
   const my = ++calReq;
   show(`<div class="cal-box">📅 Loading...</div>`);
@@ -1457,14 +1458,14 @@ async function calSuggest(force) {
     if (my !== calReq) return;
     if (r.linked === false) { profile.cal = false; saveProfile(); return calSuggest(); }
     const fl = uniqFl(r.flights);
-    if (!fl.length) return show(`<div class="cal-box"><div class="cal-hd"><span>📅 No Flights</span><button type="button" class="cal-link cal-re" id="calRe" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div></div>`), ($('#calRe').onclick = () => calSuggest(true));
+    if (!fl.length) return show(`<div class="cal-box"><div class="cal-hd"><span>📅 No Flights</span><button type="button" class="cal-link cal-re" id="calRe" aria-label="Refresh" title="Refresh"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div></div>`), ($('#calRe').onclick = () => calSuggest(true));
     const empty = !$('#fltNo').value.trim() && !$('#dep').value.trim() && !$('#arr').value.trim();
     // LEG별로 나눠서 보여 주고, 하나만 또는 여러 개 골라서 보고서 하나로
     const curNos = new Set(String($('#fltNo').value).toUpperCase().split(/[\/,\s]+/).map(n => n.replace(/^(WE|PTA)/, '').replace(/^0+(?=\d)/, '')).filter(Boolean));
     let sel = fl.map(f => curNos.has(String(f.fltNo)));
     if (!sel.some(Boolean)) sel = fl.map(() => true);
-    show(`<div class="cal-box"><div class="cal-hd"><b>📅 ${esc(day)} 내 비행${fl.length > 1 ? ' ' + fl.length + ' LEG' : ''}</b><button type="button" class="cal-link cal-re" id="calRe" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
-      ${fl.length > 1 ? '<div class="cal-tip">보고할 편을 눌러 고르세요 · 여러 개 선택 가능</div>' : ''}
+    show(`<div class="cal-box"><div class="cal-hd"><b>📅 ${esc(day)} My Flights${fl.length > 1 ? ' ' + fl.length + ' LEG' : ''}</b><button type="button" class="cal-link cal-re" id="calRe" aria-label="Refresh" title="Refresh"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
+      ${fl.length > 1 ? '<div class="cal-tip">Tap the flight(s) to report · Multiple selection allowed</div>' : ''}
       <div class="cal-chips">${fl.map((f, i) => `<button type="button" class="cal-chip leg-chip" data-i="${i}">${fl.length > 1 ? `<em>LEG ${i + 1}</em>` : ''}${esc(fmtFlight(f))}<i class="ck">✓</i></button>`).join('')}</div></div>`);
     $('#calRe').onclick = () => calSuggest(true);
     const paint = () => $$('#calSug .cal-chip').forEach(c => c.classList.toggle('on', !!sel[+c.dataset.i]));
@@ -1472,7 +1473,7 @@ async function calSuggest(force) {
     $$('#calSug .cal-chip').forEach(c => c.onclick = () => {
       const i = +c.dataset.i;
       sel[i] = !sel[i];
-      if (!sel.some(Boolean)) { sel[i] = true; return toast('보고할 편을 하나 이상 골라 주세요', 'err'); }
+      if (!sel.some(Boolean)) { sel[i] = true; return toast('Please select at least one flight.', 'err'); }
       paint(); applySel(true);
     });
     paint();
@@ -1481,10 +1482,10 @@ async function calSuggest(force) {
     if (onForm0 && curNos.size && (!$('#atd').value || !$('#ata').value || !$('#hlNo').value)) applySel(true);
     const opts = [combineFlights(fl)];
     const onForm = !$('#app').classList.contains('hidden') && !$('#tab-write').classList.contains('hidden');   // 작성 화면을 보고 있을 때만 자동 입력
-    if (empty && onForm) { applyFlight(opts[0], true); toast(`캘린더에서 ${fmtFlight(opts[0])} 편을 불러왔습니다`); }
+    if (empty && onForm) { applyFlight(opts[0], true); toast(`${fmtFlight(opts[0])} loaded from your calendar.`); }
   } catch (e) {
     if (my !== calReq) return;
-    show(`<div class="cal-box"><div class="cal-hd"><span>📅 ${esc(e.message)}</span><button type="button" class="cal-link cal-re" id="calRe" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div></div>`);
+    show(`<div class="cal-box"><div class="cal-hd"><span>📅 ${esc(e.message)}</span><button type="button" class="cal-link cal-re" id="calRe" aria-label="Refresh" title="Refresh"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div></div>`);
     $('#calRe').onclick = () => calSuggest(true);
   }
 }
@@ -1650,13 +1651,14 @@ const CONTACT = {
   daou: 'https://parataair.daouoffice.com',       // 회사 다우오피스 접속 주소 (컴퓨터·앱이 없을 때)
   androidPkg: 'com.daou.go_mobile.market',        // 다우오피스 안드로이드 앱
   iosScheme: '',                                  // 다우오피스 아이폰 앱 주소 (확인되면 입력, 비어 있으면 웹으로)
-  who: '객실승무팀 이루온'
+  who: 'Cabin Crew Operation Team · 이루온'
 };
 const devOS = () => { const u = navigator.userAgent || ''; if (/Android/i.test(u)) return 'android'; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'ios'; return 'pc'; };
 function openDaou() {
   const web = CONTACT.daou, os = devOS();
   if (os === 'android' && CONTACT.androidPkg) {
-    location.href = `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${CONTACT.androidPkg};S.browser_fallback_url=${encodeURIComponent(web)};end`;
+    // 웹 주소로 되돌아가지 않게(다우오피스 모바일 웹은 '지원하지 않아요' 화면이 남음) — 앱이 없으면 Play 스토어로
+    location.href = `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${CONTACT.androidPkg};end`;
     return;
   }
   if (os === 'ios' && CONTACT.iosScheme) {
@@ -1676,16 +1678,16 @@ $('#askBtn').onclick = () => {
   const box = document.createElement('div');
   box.className = 'revise-modal';
   // '메일'·'메신저'를 누르면 안드로이드는 다우오피스 앱, 아이폰·컴퓨터는 다우오피스 웹
-  const how = '다우오피스 <button type="button" class="ask-lnk" data-k="mail">메일</button> 또는 <button type="button" class="ask-lnk" data-k="msg">메신저</button>';
+  const how = 'DaouOffice <button type="button" class="ask-lnk" data-k="mail">Mail</button> or <button type="button" class="ask-lnk" data-k="msg">Messenger</button>';
   box.innerHTML = `<div class="revise-card ask-info"><h3>💬 Contact</h3>
-    <table class="ask-tbl"><tr><th>담당자</th><td>${esc(CONTACT.who)}</td></tr><tr><th>문의 방법</th><td>${how}</td></tr></table>
-    <div class="st-row"><button class="btn primary" data-c="close">확인</button></div></div>`;
+    <table class="ask-tbl"><tr><th>Contact</th><td>${esc(CONTACT.who)}</td></tr><tr><th>How</th><td>${how}</td></tr></table>
+    <div class="st-row"><button class="btn primary" data-c="close">OK</button></div></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
   box.addEventListener('click', e => { if (e.target === box) close(); });
   box.querySelector('[data-c=close]').onclick = close;
   box.querySelectorAll('.ask-lnk').forEach(l => l.onclick = async () => {
-    if (l.dataset.k === 'mail') { const ok = await copyText(CONTACT.mail); if (ok) toast('메일 주소를 복사했어요. 받는 사람에 붙여넣어 주세요', 'ok'); setTimeout(openDaou, 600); }
+    if (l.dataset.k === 'mail') { const ok = await copyText(CONTACT.mail); if (ok) toast('Email address copied. Paste it into the recipient field.', 'ok'); setTimeout(openDaou, 600); }
     else openDaou();
   });
 };
@@ -1700,35 +1702,35 @@ $('#stDraft').onclick = () => { const st = homeStats(); openSec(!st.drCR && st.d
   const S = seenSet();
   $$('#sentCR [data-view]').forEach(el => {
     const r = (sent.cr || []).find(x => x.id === el.dataset.view); if (!r) return;
-    $$('.meta b', el).forEach(b => { b.textContent = b.textContent.replace('코멘트', '전달사항'); b.style.color = '#185FA5'; });
-    if (unreadOf(r, S)) $('.t', el).insertAdjacentHTML('afterbegin', '<span class="pill msg">새 전달사항</span> ');
+    $$('.meta b', el).forEach(b => { b.textContent = b.textContent.replace(/Comments?/, 'Message'); b.style.color = '#185FA5'; });
+    if (unreadOf(r, S)) $('.t', el).insertAdjacentHTML('afterbegin', '<span class="pill msg">New message</span> ');
   });
   updateHomeStats();
 }; }
 { const _vs = viewSent; viewSent = function (r) {
   _vs(r); if (!r) return;
-  $$('#detailArea th').forEach(th => { if (th.textContent.replace(/\s/g, '') === '관리자코멘트') th.textContent = '전달사항'; });
-  $$('#detailArea .hint').forEach(h => { if (h.textContent.includes('관리자 코멘트가 없습니다')) h.textContent = '전달사항이 없습니다'; });
+  $$('#detailArea th').forEach(th => { if (th.textContent.replace(/\s/g, '') === '관리자코멘트') th.textContent = 'Message'; });
+  $$('#detailArea .hint').forEach(h => { if (h.textContent.includes('관리자 코멘트가 없습니다')) h.textContent = 'No messages.'; });
   if (unreadOf(r)) { markSeen(r); renderHistory(); }
 }; }
 
 /* --- 기념일 이모티콘 (홈 달력) --- */
 const ANNIV_FIXED = {
-  '01-01': ['🎉', '새해 첫날', '새해 복 많이 받으세요!'], '02-14': ['💝', '발렌타인데이', '달콤한 하루 보내세요!'],
-  '03-01': ['🇰🇷', '삼일절'], '03-14': ['🍭', '화이트데이', '달콤한 하루 보내세요!'], '04-05': ['🌳', '식목일'],
-  '05-05': ['🎈', '어린이날', '오늘은 어린이날!'], '05-08': ['💐', '어버이날', '감사한 마음 전하는 날!'], '05-15': ['🍎', '스승의 날'],
-  '06-06': ['🇰🇷', '현충일'], '08-01': ['🎊', '파라타항공 창립기념일', '창립기념일을 축하합니다!'], '08-15': ['🇰🇷', '광복절'], '10-03': ['🇰🇷', '개천절'], '10-09': ['✏️', '한글날'],
-  '10-31': ['🎃', '할로윈', 'Happy Halloween!'], '11-11': ['🍫', '빼빼로데이', '달콤한 하루 보내세요!'],
-  '12-24': ['✨', '크리스마스 이브', '설레는 크리스마스 이브!'], '12-25': ['🎄', '크리스마스', '메리 크리스마스!'], '12-31': ['🎆', '한 해의 마지막 날', '올 한 해도 수고 많으셨어요!']
+  '01-01': ['🎉', 'New Year\'s Day', 'Happy New Year!'], '02-14': ['💝', 'Valentine\'s Day', 'Have a sweet day!'],
+  '03-01': ['🇰🇷', 'Independence Movement Day'], '03-14': ['🍭', 'White Day', 'Have a sweet day!'], '04-05': ['🌳', 'Arbor Day'],
+  '05-05': ['🎈', 'Children\'s Day', 'Happy Children\'s Day!'], '05-08': ['💐', 'Parents\' Day', 'A day to say thank you!'], '05-15': ['🍎', 'Teachers\' Day'],
+  '06-06': ['🇰🇷', 'Memorial Day'], '08-01': ['🎊', 'Parata Air Anniversary', 'Happy Anniversary, Parata Air!'], '08-15': ['🇰🇷', 'Liberation Day'], '10-03': ['🇰🇷', 'National Foundation Day'], '10-09': ['✏️', 'Hangeul Day'],
+  '10-31': ['🎃', 'Halloween', 'Happy Halloween!'], '11-11': ['🍫', 'Pepero Day', 'Have a sweet day!'],
+  '12-24': ['✨', 'Christmas Eve', 'Merry Christmas Eve!'], '12-25': ['🎄', 'Christmas', 'Merry Christmas!'], '12-31': ['🎆', 'New Year\'s Eve', 'Thank you for all your hard work this year!']
 };
 // 음력 기념일 (해마다 날짜가 달라서 연도별로 적어 둠)
 const ANNIV_LUNAR = {
-  '2026-02-16': ['🧧', '설날 연휴'], '2026-02-17': ['🧧', '설날', '새해 복 많이 받으세요!'], '2026-02-18': ['🧧', '설날 연휴'],
-  '2026-05-24': ['🪷', '부처님 오신 날'], '2026-09-24': ['🌕', '추석 연휴'], '2026-09-25': ['🌕', '추석', '풍성한 한가위 보내세요!'], '2026-09-26': ['🌕', '추석 연휴'],
-  '2027-02-06': ['🧧', '설날 연휴'], '2027-02-07': ['🧧', '설날', '새해 복 많이 받으세요!'], '2027-02-08': ['🧧', '설날 연휴'],
-  '2027-05-13': ['🪷', '부처님 오신 날'], '2027-09-14': ['🌕', '추석 연휴'], '2027-09-15': ['🌕', '추석', '풍성한 한가위 보내세요!'], '2027-09-16': ['🌕', '추석 연휴'],
-  '2028-01-25': ['🧧', '설날 연휴'], '2028-01-26': ['🧧', '설날', '새해 복 많이 받으세요!'], '2028-01-27': ['🧧', '설날 연휴'],
-  '2028-05-02': ['🪷', '부처님 오신 날'], '2028-10-02': ['🌕', '추석 연휴'], '2028-10-03': ['🌕', '추석', '풍성한 한가위 보내세요!'], '2028-10-04': ['🌕', '추석 연휴']
+  '2026-02-16': ['🧧', 'Lunar New Year Holiday'], '2026-02-17': ['🧧', 'Lunar New Year', 'Happy New Year!'], '2026-02-18': ['🧧', 'Lunar New Year Holiday'],
+  '2026-05-24': ['🪷', 'Buddha\'s Birthday'], '2026-09-24': ['🌕', 'Chuseok Holiday'], '2026-09-25': ['🌕', 'Chuseok', 'Happy Chuseok!'], '2026-09-26': ['🌕', 'Chuseok Holiday'],
+  '2027-02-06': ['🧧', 'Lunar New Year Holiday'], '2027-02-07': ['🧧', 'Lunar New Year', 'Happy New Year!'], '2027-02-08': ['🧧', 'Lunar New Year Holiday'],
+  '2027-05-13': ['🪷', 'Buddha\'s Birthday'], '2027-09-14': ['🌕', 'Chuseok Holiday'], '2027-09-15': ['🌕', 'Chuseok', 'Happy Chuseok!'], '2027-09-16': ['🌕', 'Chuseok Holiday'],
+  '2028-01-25': ['🧧', 'Lunar New Year Holiday'], '2028-01-26': ['🧧', 'Lunar New Year', 'Happy New Year!'], '2028-01-27': ['🧧', 'Lunar New Year Holiday'],
+  '2028-05-02': ['🪷', 'Buddha\'s Birthday'], '2028-10-02': ['🌕', 'Chuseok Holiday'], '2028-10-03': ['🌕', 'Chuseok', 'Happy Chuseok!'], '2028-10-04': ['🌕', 'Chuseok Holiday']
 };
 const HOLI = ['01-01', '03-01', '05-05', '06-06', '08-15', '10-03', '10-09', '12-25'];
 const isHoli = k => HOLI.includes(k.slice(5)) || (ANNIV_LUNAR[k] && ANNIV_LUNAR[k][0] !== '');   // 빨간 날
@@ -1743,7 +1745,7 @@ const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 const annivOf = k => {
   const b = myBday(), md = k.slice(5).replace('-', '');
   if (b && (md === b || (b === '0229' && md === '0228' && !isLeap(+k.slice(0, 4)))))
-    return ['🎂', '내 생일', `생일 축하해요, ${profile.name} 님!`];
+    return ['🎂', 'My Birthday', `Happy Birthday, ${profile.name}!`];
   return ANNIV_LUNAR[k] || ANNIV_FIXED[k.slice(5)] || null;
 };
 
@@ -1775,7 +1777,7 @@ function renderCal() {
   const ta = annivOf(today);
   // 인사말: 기념일 > 비행 있는 날 '오늘도 안전 비행!' > 비행 없는 날 '좋은 하루 보내세요!'
   const flyToday = profile && profile.cal ? uniqFl((((calCache()[today.slice(0, 7)] || {}).flights) || []).filter(f => f.date === today || f.arrDate === today)).length > 0 : true;
-  $('.h-hi').textContent = ta ? `${ta[2] || '오늘은 ' + ta[1] + '!'} ${ta[0]}` : flyToday ? '오늘도 안전 비행!' : '좋은 하루 보내세요!';
+  $('.h-hi').textContent = ta ? `${ta[2] || 'Today is ' + ta[1] + '!'} ${ta[0]}` : flyToday ? 'Have a safe flight today!' : 'Have a great day!';
   $('#hToday').innerHTML = `${t.toLocaleDateString('en-US', { weekday: 'short' })}, ${t.toLocaleDateString('en-US', { month: 'short' })} ${t.getDate()}<span class="h-yr">, ${t.getFullYear()}</span>`;   // 예: Fri, Dec 11, 2026
   // 오늘 비행 카드 — 편명·구간·STD/STA만 (작성은 달력 날짜 팝업에서)
   const hf = $('#hFlt');
@@ -1842,63 +1844,62 @@ function showDayFlights(day, list, opt) {
     return `<div class="dm-h">Crew | All</div>
       ${ck.length ? `<div class="dm-r"><span class="dm-k">Cockpit</span><div class="dm-grid">${ck.map(c => `<div>${who(c, c.duty || c.pos)}</div>`).join('')}</div></div>` : ''}
       ${pairs}
-      ${etc.length ? `<div class="dm-r"><span class="dm-k">${assigned ? '미배정' : 'Cabin'}</span><div class="dm-grid">${etc.map(c => `<div>${who(c, c.duty || c.pos)}</div>`).join('')}</div></div>` : ''}
+      ${etc.length ? `<div class="dm-r"><span class="dm-k">${assigned ? 'Unassigned' : 'Cabin'}</span><div class="dm-grid">${etc.map(c => `<div>${who(c, c.duty || c.pos)}</div>`).join('')}</div></div>` : ''}
       ${et.length ? `<div class="dm-r"><span class="dm-k">ETC</span><div class="dm-grid">${et.map(c => `<div>${who(c, c.code)}</div>`).join('')}</div></div>` : ''}
-      ${!crew.length ? '<p class="hint" style="margin:4px 0 0">캘린더에 편조원 정보가 없습니다</p>' : ''}
+      ${!crew.length ? '<p class="hint" style="margin:4px 0 0">No crew information in the calendar.</p>' : ''}
       ${crew.length && !view ? `<button type="button" class="dm-edit" data-c="duty">✏️ ${assigned || et.length ? 'Edit' : 'Duty Notes'}</button>` : ''}`;
   };
   const box = document.createElement('div');
   box.className = 'revise-modal';
   const codes = !list.length && typeof dayCodes === 'function' ? dayCodes(day) : [];
   const memoTxt = typeof memoAll === 'function' ? (memoAll()[day] || '') : '';
-  box.innerHTML = `<div class="revise-card day-card"><button type="button" class="day-x" data-c="close" aria-label="닫기">✕</button><h3>${new Date(Y, M - 1, D).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}${an ? ' <span style="font-size:15px">' + an[0] + '</span>' : ''}</h3>
+  box.innerHTML = `<div class="revise-card day-card"><button type="button" class="day-x" data-c="close" aria-label="Close">✕</button><h3>${new Date(Y, M - 1, D).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}${an ? ' <span style="font-size:15px">' + an[0] + '</span>' : ''}</h3>
     ${an ? `<div class="cvm-an">${esc(an[1])}</div>` : ''}${codes.length ? `<div class="cvm-code">${codes.map(esc).join(' · ')}</div>` : ''}
-    ${list.map((f, i) => `<div class="day-flt"><div class="grow"><b>${list.length > 1 ? `<em class="leg">LEG ${i + 1}</em>` : ''}${esc(fltNos(f.fltNo))} <span class="rt">${esc([f.dep, f.arr].filter(Boolean).join(' → '))}</span></b></div></div>`).join('')}
+    ${list.map((f, i) => { const sd = pickT(f.dep, f.std || f.depL, f.stdB || f.depB), sa = pickT(f.arr, f.sta || f.arrL || f.ata, f.staB || f.arrB || f.ataB); const T = (v, lb, chg) => v ? `<em class="t${chg ? ' hs-chg' : ''}">${esc(v)}<small class="t-lb">${lb}</small></em>` : ''; return `<div class="day-flt"><div class="grow"><b>${list.length > 1 ? `<em class="leg">LEG ${i + 1}</em>` : ''}${esc(fltNos(f.fltNo))} <span class="rt">${esc([f.dep, f.arr].filter(Boolean).join(' → '))}</span></b>${sd || sa ? `<span class="hs-tm day-tm">${T(sd, 'STD(' + (isKR(f.dep) ? 'B' : 'L') + ')', f.chgStd && f.std)}${sd && sa ? '<i class="t-sep">~</i>' : ''}${T(sa, 'STA(' + (isKR(f.arr) ? 'B' : 'L') + ')', f.chgSta && f.sta)}</span>` : ''}</div></div>`; }).join('')}
     ${list.length && view ? `<div class="day-memo" id="dayMemo"></div>` : ''}
     ${list.length && !view ? `<button type="button" class="day-crew-btn" data-c="crew">👥 Crew Information <span>▾</span></button>
     <div class="day-memo hidden" id="dayMemo"></div>
     <button class="btn primary day-go" data-c="go">Write Cabin Report</button>` : ''}
-    ${view ? `<div class="day-note"><div class="dn-hd"><b>📝 Memo</b><small>🔒 Private</small></div>${memoTxt ? `<div class="dn-view">${esc(memoTxt)}</div>` : '<p class="hint" style="margin:0">No data</p>'}
-      <p class="dn-tip">편조 입력 · 메모 · Cabin Report 작성은 Calendar에서 할 수 있어요</p></div></div>`
+    ${view ? `<div class="day-note"><div class="dn-hd"><b>📝 Memo</b><small>🔒 Private</small></div>${memoTxt ? `<div class="dn-view">${esc(memoTxt)}</div>` : '<p class="hint" style="margin:0">No data</p>'}</div>${list.length ? '<button class="btn primary day-go" data-c="go" style="margin-top:12px">Write Cabin Report</button>' : ''}</div>`
     : `<div class="day-note"><div class="dn-hd"><b>📝 Memo</b><small>🔒 Private</small></div>
-      <textarea id="dayNote" rows="3" placeholder="이 날의 특이사항을 메모하세요">${esc(memoTxt)}</textarea>
+      <textarea id="dayNote" rows="3">${esc(memoTxt)}</textarea>
       <div class="dn-btns"><span class="cvm-saved">${memoTxt ? 'Saved' : ''}</span><button type="button" class="btn small" data-c="noteDel"${memoTxt ? '' : ' hidden'}>Delete</button><button type="button" class="btn small primary" data-c="note">Save</button></div></div></div>`}`;
   document.body.appendChild(box);
   if ($('[data-c=note]', box)) $('[data-c=note]', box).onclick = async () => {
     const v = $('#dayNote', box).value.trim(), all = memoAll();
-    if (!v && !all[day]) return toast('메모를 입력해 주세요', 'err');
-    if (!(await askYesNo('<p style="margin:4px 0 0;font-size:16px;font-weight:700">저장하시겠습니까?</p>'))) return;
+    if (!v && !all[day]) return toast('Please enter a memo.', 'err');
+    if (!(await askYesNo('<p style="margin:4px 0 0;font-size:16px;font-weight:700">Save?</p>'))) return;
     if (v) all[day] = v.slice(0, 2000); else delete all[day];
-    try { localStorage.setItem(memoKey(), JSON.stringify(all)); toast(v ? '메모를 저장했어요' : '메모를 지웠어요', 'ok'); box.querySelector('.day-note .cvm-saved').textContent = v ? 'Saved' : ''; $('[data-c=noteDel]', box).hidden = !v; } catch (e) { toast('저장하지 못했어요', 'err'); }
+    try { localStorage.setItem(memoKey(), JSON.stringify(all)); toast(v ? 'Memo saved.' : 'Memo cleared.', 'ok'); box.querySelector('.day-note .cvm-saved').textContent = v ? 'Saved' : ''; $('[data-c=noteDel]', box).hidden = !v; } catch (e) { toast('Couldn\'t save.', 'err'); }
     if (typeof markCalDays === 'function') markCalDays();
   };
   if ($('[data-c=noteDel]', box)) $('[data-c=noteDel]', box).onclick = async () => {
-    if (!(await askYesNo('<p style="margin:4px 0 0;font-size:16px;font-weight:700">메모를 삭제하시겠습니까?</p>'))) return;
+    if (!(await askYesNo('<p style="margin:4px 0 0;font-size:16px;font-weight:700">Delete this memo?</p>'))) return;
     const all = memoAll(); delete all[day];
-    try { localStorage.setItem(memoKey(), JSON.stringify(all)); } catch (e) { return toast('삭제하지 못했어요', 'err'); }
+    try { localStorage.setItem(memoKey(), JSON.stringify(all)); } catch (e) { return toast('Couldn\'t delete.', 'err'); }
     $('#dayNote', box).value = ''; box.querySelector('.day-note .cvm-saved').textContent = ''; $('[data-c=noteDel]', box).hidden = true;
-    toast('메모를 삭제했어요', 'ok');
+    toast('Memo deleted.', 'ok');
     if (typeof markCalDays === 'function') markCalDays();
   };
   const memo = $('#dayMemo', box);
   const draw = () => { if (!memo) return; memo.innerHTML = memoHTML(); const ed = memo.querySelector('[data-c=duty]'); if (ed) ed.onclick = editDuty; };
   draw();
   function editDuty() {
-    const opts = v => '<option value="">듀티</option>' + DUTY_ALL.map(d => `<option${d === v ? ' selected' : ''}>${d}</option>`).join('');
+    const opts = v => '<option value="">Duty</option>' + DUTY_ALL.map(d => `<option${d === v ? ' selected' : ''}>${d}</option>`).join('');
     memo.innerHTML = `<div class="dm-h">Duty Notes</div>
-      <textarea id="dutyMemo" rows="3" placeholder="ex: CCX Chat 붙여넣기 등"></textarea>
+      <textarea id="dutyMemo" rows="3" placeholder="Paste CCX Chat here"></textarea>
       <button type="button" class="btn small" id="dutyParse" style="width:100%;margin:6px 0 8px">Save</button>
       <button type="button" class="dm-manual" id="dutyManual">Manual Input <span>▾</span></button>
       <div id="dutyManualBox" class="hidden">
       ${cb.map((c, i) => `<div class="dm-sel"><span>${esc(c.name)}</span><select data-i="${i}">${opts(String(c.duty || '').toUpperCase())}</select></div>`).join('')}
-      <div class="dm-h" style="margin-top:12px">ETC <small>다른 코드 인원 (ex: MD 정비사)</small></div>
+      <div class="dm-h" style="margin-top:12px">ETC</div>
       <div id="etcRows"></div>
       <button type="button" class="btn small" id="etcAdd" style="width:100%;margin-top:4px">+ Add ETC</button>
       </div>
       <div class="st-row" style="margin-top:8px"><button class="btn" id="dutyCancel">Cancel</button><button class="btn primary" id="dutySave">Done</button></div>`;
     const addEtc = (code = '', name = '') => {
       const d = document.createElement('div'); d.className = 'etc-row';
-      d.innerHTML = `<input class="etc-code" placeholder="코드" maxlength="6" autocapitalize="characters" value="${esc(code)}"><input class="etc-name" placeholder="이름" maxlength="20" value="${esc(name)}"><button type="button" class="mf-x" aria-label="삭제">✕</button>`;
+      d.innerHTML = `<input class="etc-code" placeholder="Code" maxlength="6" autocapitalize="characters" value="${esc(code)}"><input class="etc-name" placeholder="Name" maxlength="20" value="${esc(name)}"><button type="button" class="mf-x" aria-label="Delete">✕</button>`;
       d.querySelector('.mf-x').onclick = () => d.remove();
       $('#etcRows', memo).appendChild(d); return d;
     };
@@ -1907,41 +1908,42 @@ function showDayFlights(day, list, opt) {
     $('#dutyManual', memo).onclick = () => showManual($('#dutyManualBox', memo).classList.contains('hidden'));
     $('#etcAdd', memo).onclick = () => addEtc().querySelector('.etc-code').focus();
     $('#dutyParse', memo).onclick = async () => {
-      if (!$('#dutyMemo', memo).value.trim()) return toast('듀티 내용을 붙여넣어 주세요', 'err');
-      if (!(await askYesNo('<p style="margin:4px 0 0;font-size:16px;font-weight:700">저장하시겠습니까?</p>'))) return;
+      if (!$('#dutyMemo', memo).value.trim()) return toast('Please paste the duty notes.', 'err');
+      if (!(await askYesNo('<p style="margin:4px 0 0;font-size:16px;font-weight:700">Save?</p>'))) return;
       const got = parseDutyMemo($('#dutyMemo', memo).value, cb.map(c => c.name)), n = Object.keys(got).length;
       cb.forEach((c, i) => { if (got[c.name]) memo.querySelector(`select[data-i="${i}"]`).value = got[c.name]; });
       if (n) showManual(true);   // 입력된 결과를 바로 확인할 수 있게 펼침
-      toast(n ? `${n}명 듀티를 배정했어요. 확인 후 완료를 눌러 주세요` : '메모에서 이름·듀티를 찾지 못했어요. 직접 골라 주세요', n ? 'ok' : 'err');
+      toast(n ? `Duties assigned to ${n}. Please review and tap Done.` : 'No names or duties found. Please select them manually.', n ? 'ok' : 'err');
     };
     $('#dutyCancel', memo).onclick = draw;
     $('#dutySave', memo).onclick = async e => {
       const map = {}; cb.forEach((c, i) => { const v = memo.querySelector(`select[data-i="${i}"]`).value; if (v) map[c.name] = v; });
       const vals = Object.values(map), dup = vals.find((v, i) => vals.indexOf(v) !== i);
-      if (dup) return toast(`${dup} 듀티가 두 명에게 배정되어 있어요`, 'err');
+      if (dup) return toast(`${dup} is assigned to two people.`, 'err');
       const etcRows = $$('.etc-row', memo).map(r => ({ code: r.querySelector('.etc-code').value.trim().toUpperCase(), name: fixName(r.querySelector('.etc-name').value) })).filter(x => x.code || x.name);
-      if (etcRows.some(x => !x.code || !x.name)) return toast('ETC 인원은 코드와 이름을 모두 적어 주세요', 'err');
-      if (etcRows.some(x => !/^[A-Z0-9]{1,6}$/.test(x.code))) return toast('ETC 코드는 영문·숫자로 적어 주세요 (ex: MD)', 'err');
-      if (!navigator.onLine) return toast('인터넷에 연결된 상태에서 저장해 주세요', 'err');
+      if (etcRows.some(x => !x.code || !x.name)) return toast('Please enter both code and name for ETC.', 'err');
+      if (etcRows.some(x => !/^[A-Z0-9]{1,6}$/.test(x.code))) return toast('ETC code must be letters/numbers (ex: MD).', 'err');
+      if (!navigator.onLine) return toast('Please connect to the internet first.', 'err');
       const btn = e.currentTarget;
-      if (!(await askYesNo(`<h3>Duty Notes 완료</h3><p style="margin:6px 0 0">같은 편 승무원 모두에게 이 듀티로 보여요. 완료할까요?</p><p style="margin:8px 0 0">${Object.keys(map).map(n => `<b>${esc(map[n])}</b> ${esc(n)}`).join(' · ') || '배정 없음'}${etcRows.length ? '<br>ETC: ' + etcRows.map(x => `<b>${esc(x.code)}</b> ${esc(x.name)}`).join(' · ') : ''}</p>`))) return;
-      btn.disabled = true; btn.textContent = '저장 중…';
+      if (!(await askYesNo(`<h3>Duty Notes</h3><p style="margin:6px 0 0">These duties will be shown to all crew on this flight. Continue?</p><p style="margin:8px 0 0">${Object.keys(map).map(n => `<b>${esc(map[n])}</b> ${esc(n)}`).join(' · ') || 'No duties assigned'}${etcRows.length ? '<br>ETC: ' + etcRows.map(x => `<b>${esc(x.code)}</b> ${esc(x.name)}`).join(' · ') : ''}</p>`))) return;
+      btn.disabled = true; btn.textContent = 'Saving…';
       try {
         await api('dutySet', { ...calWho(), legs: list.map(f => ({ date: f.date, fltNo: f.fltNo, dep: f.dep, arr: f.arr })), map, etc: etcRows });
         cb.forEach(c => { c.duty = map[c.name] || ''; });
         et = etcRows;
         list.forEach(f => { f.crew = (f.crew || []).filter(c => c.kind !== 'etc').concat(etcRows.map(x => ({ name: x.name, pos: x.code, duty: x.code, kind: 'etc' }))); });
         list.forEach(f => (f.crew || []).forEach(c => { if (c.kind !== 'cockpit' && c.kind !== 'etc') c.duty = map[c.name] || ''; }));
-        draw(); toast('듀티를 저장했어요. 같은 편 승무원에게도 똑같이 보여요', 'ok');
+        draw(); toast('Duties saved. All crew on this flight will see them.', 'ok');
         loadCal(true);
-      } catch (err) { toast(err.message, 'err'); btn.disabled = false; btn.textContent = '완료'; }
+      } catch (err) { toast(err.message, 'err'); btn.disabled = false; btn.textContent = 'Done'; }
     };
   }
   const close = () => box.remove();
   box.addEventListener('click', e => { if (e.target === box) close(); });
   $('[data-c=close]', box).onclick = close;
-  if (!list.length || view) return;
+  if (!list.length) return;
   $('[data-c=go]', box).onclick = () => { close(); openDayReport(day, combineFlights(list)); };
+  if (view) return;
   $('[data-c=crew]', box).onclick = e => { const open = memo.classList.toggle('hidden'); e.currentTarget.querySelector('span').textContent = open ? '▾' : '▴'; };
 }
 // 캘린더 원문 (PDC가 보내 주는 내용 그대로) — 자동 입력이 안 될 때 확인용
@@ -1962,7 +1964,7 @@ async function openDayReport(day, flight) {
   openSec('cr', 'write');
   if (flight) applyFlight(flight, true);
   await calSuggest(true);
-  if (flight) { applyFlight(flight, true); toast(`${fltLine(flight)} 편으로 작성합니다`); }
+  if (flight) { applyFlight(flight, true); toast(`Writing a report for ${fltLine(flight)}.`); }
 }
 
 /* --- 지금 시각 KST · UTC (Today's Flight 카드) --- */
@@ -2011,27 +2013,30 @@ function makeThumb(dataUrl) {
 }
 async function withThumbs(list) { return Promise.all((list || []).map(async p => p.thumb ? p : { ...p, thumb: await makeThumb(p.data) })); }
 
-const VIDEO_MAX = 25 * 1024 * 1024;
+const VIDEO_MAX = 25 * 1024 * 1024, VIDEO_CNT = 5;   // 동영상: 1개당 25MB · 보고서당 최대 5개
 const vidKey = id => 'vid:' + id;
 async function getVids(id) { return (await IDB.get('kv', vidKey(id || draftId))) || []; }
 async function setVids(id, list) { if (list.length) await IDB.set('kv', vidKey(id), list); else await IDB.del('kv', vidKey(id)); }
 const mb = n => (n / 1048576).toFixed(1) + 'MB';
 async function renderVids() {
   const list = await getVids(draftId);
-  $('#vidList').innerHTML = list.map((v, i) => `<div class="vid-item"><span>🎬 ${esc(v.name)} <small>${mb(v.size)}</small></span><button type="button" data-vdel="${i}" title="삭제">✕</button></div>`).join('');
+  if ($('#vidHint')) $('#vidHint').textContent = `${list.length} / ${VIDEO_CNT} Videos`;
+  const va = $('label.vid-add'); if (va) va.classList.toggle('hidden', list.length >= VIDEO_CNT);
+  $('#vidList').innerHTML = list.map((v, i) => `<div class="vid-item"><span>🎬 ${esc(v.name)} <small>${mb(v.size)}</small></span><button type="button" data-vdel="${i}" title="Delete">✕</button></div>`).join('');
   $$('[data-vdel]').forEach(b => b.onclick = async () => { const l = await getVids(draftId); l.splice(+b.dataset.vdel, 1); await setVids(draftId, l); renderVids(); });
 }
 $('#VideoInput').onchange = async e => {
   const list = await getVids(draftId);
   for (const f of e.target.files) {
-    if (!/^video\//.test(f.type)) { toast(f.name + ' — 동영상 파일이 아닙니다', 'err'); continue; }
-    if (f.size > VIDEO_MAX) { toast(`${f.name} (${mb(f.size)}) — 동영상은 1개당 25MB까지 올릴 수 있습니다`, 'err'); continue; }
+    if (list.length >= VIDEO_CNT) { toast(`You can attach up to ${VIDEO_CNT} videos.`, 'err'); break; }
+    if (!/^video\//.test(f.type)) { toast(f.name + ' — not a video file.', 'err'); continue; }
+    if (f.size > VIDEO_MAX) { toast(`${f.name} (${mb(f.size)}) — videos must be 25MB or less.`, 'err'); continue; }
     list.push({ vid: uuid(), name: f.name, type: f.type, size: f.size, blob: f });
   }
   e.target.value = '';
   await setVids(draftId, list); queueSave(); renderVids();
 };
-const blobToData = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('동영상을 읽을 수 없습니다')); fr.readAsDataURL(b); });
+const blobToData = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('Couldn\'t read the video.')); fr.readAsDataURL(b); });
 async function sendVideo(reportId, v) {
   let data = await blobToData(v.blob);
   if (!/^data:video\//.test(data)) data = data.replace(/^data:[^;]*;/, 'data:' + (v.type || 'video/mp4') + ';');
@@ -2043,11 +2048,11 @@ async function uploadVideos(reportId, key, btn) {
   if (!list.length || !reportId) return;
   const left = [];
   for (let i = 0; i < list.length; i++) {
-    if (btn) btn.textContent = `동영상 올리는 중… (${i + 1}/${list.length})`;
+    if (btn) btn.textContent = `Uploading videos… (${i + 1}/${list.length})`;
     try { await sendVideo(reportId, list[i]); } catch (e) { left.push(list[i]); }
   }
   await IDB.del('kv', vidKey(key));
-  if (left.length) toast(`동영상 ${left.length}개를 올리지 못했습니다. 제출 내역에서 다시 올려 주세요`, 'err');
+  if (left.length) toast(`${left.length} video(s) couldn\'t be uploaded. Please try again from Submitted.`, 'err');
 }
 // 임시저장 불러오기·새로 작성할 때 동영상 목록도 바꾸기
 { const _f = fillForm; fillForm = function (d) { _f(d); renderVids(); }; }
@@ -2055,33 +2060,34 @@ async function uploadVideos(reportId, key, btn) {
 { const _v = viewSent; viewSent = function (r) {
   _v(r); if (!r) return;
   const n = (r.videos || []).length;
-  const html = `<div class="vid-sent"><span>🎬 ${n} ${n === 1 ? 'Video' : 'Videos'}</span>${r.status !== 'done' ? '<label class="btn small" for="vidMore">Add Video</label><input type="file" id="vidMore" accept="video/*" multiple hidden>' : ''}</div>`;
+  const html = `<div class="vid-sent"><span>🎬 ${n} / ${VIDEO_CNT} Videos</span>${r.status !== 'done' && n < VIDEO_CNT ? '<label class="btn small" for="vidMore">Add Video</label><input type="file" id="vidMore" accept="video/*" multiple hidden>' : ''}</div>`;
   const canEdit = r.status !== 'done';
-  const list = (r.videos || []).map(v => `<div class="vid-item"><span>🎬 ${esc(v.name)} <small>${v.size ? mb(v.size) : ''}</small></span>${canEdit ? `<button type="button" data-vdel2="${esc(v.id)}" title="삭제">✕ 삭제</button>` : ''}</div>`).join('');
+  const list = (r.videos || []).map(v => `<div class="vid-item"><span>🎬 ${esc(v.name)} <small>${v.size ? mb(v.size) : ''}</small></span>${canEdit ? `<button type="button" data-vdel2="${esc(v.id)}" title="Delete">✕ Delete</button>` : ''}</div>`).join('');
   $('#detailActions').insertAdjacentHTML('afterbegin', html + (list ? `<div class="vid-list2">${list}</div>` : ''));
   $$('[data-vdel2]').forEach(b => b.onclick = async () => {
-    if (!(await askYesNo('<h3>동영상 삭제</h3><p>이 동영상을 삭제할까요? 삭제하면 되돌릴 수 없습니다.</p>'))) return;
-    if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); return logout(); }
-    b.disabled = true; b.textContent = '삭제 중…';
+    if (!(await askYesNo('<h3>Delete Video</h3><p>Delete this video? This cannot be undone.</p>'))) return;
+    if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again.'); return logout(); }
+    b.disabled = true; b.textContent = 'Deleting…';
     try {
       await api('delVideo', { name: profile.name, empNo: profile.empNo, password: profile.pw, id: r.id, fileId: b.dataset.vdel2 });
-      toast('동영상을 삭제했습니다', 'ok'); await loadSent(); renderHistory(); viewSent((sent.cr || []).find(x => x.id === r.id));
-    } catch (e) { toast(e.message, 'err'); b.disabled = false; b.textContent = '✕ 삭제'; }
+      toast('Video deleted.', 'ok'); await loadSent(); renderHistory(); viewSent((sent.cr || []).find(x => x.id === r.id));
+    } catch (e) { toast(e.message, 'err'); b.disabled = false; b.textContent = '✕ Delete'; }
   });
   const inp = $('#vidMore');
   if (inp) inp.onchange = async e => {
     const files = [...e.target.files].filter(f => /^video\//.test(f.type));
     const big = files.filter(f => f.size > VIDEO_MAX);
-    if (big.length) toast('25MB가 넘는 동영상은 올릴 수 없습니다: ' + big.map(f => f.name).join(', '), 'err');
-    const ok = files.filter(f => f.size <= VIDEO_MAX);
+    if (big.length) toast('Videos over 25MB can\'t be uploaded: ' + big.map(f => f.name).join(', '), 'err');
+    let ok = files.filter(f => f.size <= VIDEO_MAX);
+    if (n + ok.length > VIDEO_CNT) { toast(`You can attach up to ${VIDEO_CNT} videos.`, 'err'); ok = ok.slice(0, Math.max(0, VIDEO_CNT - n)); }
     if (!ok.length) return;
-    if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); return logout(); }
+    if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again.'); return logout(); }
     let done = 0;
     for (const f of ok) {
-      toast(`동영상 올리는 중… (${done + 1}/${ok.length})`);
+      toast(`Uploading videos… (${done + 1}/${ok.length})`);
       try { await sendVideo(r.id, { vid: uuid(), name: f.name, type: f.type, blob: f }); done++; } catch (err) { toast(f.name + ' — ' + err.message, 'err'); }
     }
-    if (done) { toast(`동영상 ${done}개를 올렸습니다`, 'ok'); await loadSent(); renderHistory(); viewSent((sent.cr || []).find(x => x.id === r.id)); }
+    if (done) { toast(`${done} video(s) uploaded.`, 'ok'); await loadSent(); renderHistory(); viewSent((sent.cr || []).find(x => x.id === r.id)); }
   };
 }; }
 renderVids();
@@ -2100,15 +2106,15 @@ async function renderOldPhotos() {
   const box = $('#oldPhotos');
   if (!editId || !existingPhotos) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   box.classList.remove('hidden');
-  const head = () => `<div class="op-hd">${existingPhotos} ${(existingPhotos) === 1 ? 'Photo' : 'Photos'}${removePhotos.length ? ` <span>· ${removePhotos.length} 삭제 예정</span>` : ''}</div>`;
+  const head = () => `<div class="op-hd">${existingPhotos} ${(existingPhotos) === 1 ? 'Photo' : 'Photos'}${removePhotos.length ? ` <span>· ${removePhotos.length} to be deleted</span>` : ''}</div>`;
   box.innerHTML = head() + '<div class="op-grid"><div class="hint">Loading...</div></div>';
-  if (!navigator.onLine || !sessionValid()) { box.querySelector('.op-grid').innerHTML = '<div class="hint">온라인 상태에서 기존 사진을 확인·삭제할 수 있습니다</div>'; return; }
+  if (!navigator.onLine || !sessionValid()) { box.querySelector('.op-grid').innerHTML = '<div class="hint">Existing photos can be viewed or deleted when online.</div>'; return; }
   const my = editId;
   try {
     const r = await api('myThumbs', { name: profile.name, empNo: profile.empNo, password: profile.pw, id: editId });
     if (my !== editId) return;
     const draw = () => {
-      box.innerHTML = head() + `<div class="op-grid">${r.photos.map(ph => { const del = removePhotos.includes(ph.id); return `<div class="op-item${del ? ' del' : ''}">${ph.thumb ? `<img src="${ph.thumb}" alt="">` : '<div class="op-noimg">사진</div>'}<button type="button" data-pid="${esc(ph.id)}">${del ? '되돌리기' : '✕ 삭제'}</button>${del ? '<em>삭제 예정</em>' : ''}</div>`; }).join('')}</div><div class="hint" style="margin-top:4px">삭제는 '제출'을 눌러야 반영됩니다</div>`;
+      box.innerHTML = head() + `<div class="op-grid">${r.photos.map(ph => { const del = removePhotos.includes(ph.id); return `<div class="op-item${del ? ' del' : ''}">${ph.thumb ? `<img src="${ph.thumb}" alt="">` : '<div class="op-noimg">Photo</div>'}<button type="button" data-pid="${esc(ph.id)}">${del ? 'Undo' : '✕ Delete'}</button>${del ? '<em>To be deleted</em>' : ''}</div>`; }).join('')}</div><div class="hint" style="margin-top:4px">Deletions take effect when you tap Submit.</div>`;
       $$('[data-pid]', box).forEach(b => b.onclick = () => {
         const id = b.dataset.pid, i = removePhotos.indexOf(id);
         if (i >= 0) removePhotos.splice(i, 1); else removePhotos.push(id);
@@ -2116,7 +2122,7 @@ async function renderOldPhotos() {
       });
     };
     draw();
-  } catch (e) { box.querySelector('.op-grid').innerHTML = `<div class="hint">기존 사진을 불러오지 못했습니다 (${esc(e.message)})</div>`; }
+  } catch (e) { box.querySelector('.op-grid').innerHTML = `<div class="hint">Couldn\'t load existing photos (${esc(e.message)})</div>`; }
 }
 
 /* ===== 작성 방법·작성 종류 안내 닫기 / 다시 보기 ===== */
@@ -2152,6 +2158,11 @@ foldBox($('.crg-wrap'), 'cr_fold_types', '작성 종류');
     t.onclick = tog; t.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
     sync();
   } }
+// Report Types는 Cabin Report를 열 때마다 접힌 상태로 시작 (눌러야 펼쳐짐)
+{ const w = $('.crg-wrap'), fold = () => { if (!w) return; w.classList.add('folded'); const t = w.querySelector('.crg-title'); if (t) t.setAttribute('aria-expanded', 'false'); };
+  fold();
+  if (typeof showPicker === 'function') { const _sp = showPicker; showPicker = function () { const r = _sp.apply(this, arguments); fold(); return r; }; }
+  document.addEventListener('click', e => { if (e.target.closest('[data-nav="cr"], [data-tab="write"]')) setTimeout(fold, 0); }, true); }
 </script>
 <style>
 .old-photos{margin-top:10px;background:#f6f9fc;border-radius:12px;padding:10px}.op-hd{font-weight:700;font-size:13.5px;color:var(--ink);margin-bottom:8px}.op-hd span{color:#c53030;font-weight:600}
@@ -2194,10 +2205,10 @@ $('[data-nav="med"]').onclick = openMed;
 $$('#medCats [data-cat]').forEach(b => b.onclick = () => { medCatSel = b.dataset.cat; localStorage.setItem('cr_med_cat', medCatSel); renderMedUI(); });
 $('#medSel').onchange = () => { medBoard = $('#medSel').value; localStorage.setItem('cr_med_board', medBoard); renderMedUI(); };
 async function loadMed() {
-  if (!navigator.onLine) { $('#medPanel').innerHTML = '<p class="hint">인터넷에 연결된 상태에서 볼 수 있습니다</p>'; return; }
-  if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); return logout(); }
+  if (!navigator.onLine) { $('#medPanel').innerHTML = '<p class="hint">Available when online.</p>'; return; }
+  if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again.'); return logout(); }
   try { med = await api('medList', medWho()); renderMedUI(); }
-  catch (e) { $('#medPanel').innerHTML = `<p class="hint">불러오지 못했습니다: ${esc(e.message)}</p>`; }
+  catch (e) { $('#medPanel').innerHTML = `<p class="hint">Couldn\'t load: ${esc(e.message)}</p>`; }
 }
 function renderMedUI() {
   const C = MCAT[medCatSel], B = med.boards;
@@ -2211,23 +2222,23 @@ function renderMedUI() {
   $('#medSel').innerHTML = grp('office', 'Office') + grp('aircraft', 'Aircraft');
   $('#medSel').value = medBoard;
   const b = B.find(x => x.id === medBoard), list = reqs.filter(r => r.board === medBoard);
-  const card = r => `<div class="m-card"><div class="m-top">${r.pos ? `<span class="m-pos">${esc(r.pos)}</span>` : ''}<span class="m-st m-req">신청</span><span class="grow"></span><small>${esc(r.by)} · ${fmtMD(r.at)}</small></div>
+  const card = r => `<div class="m-card"><div class="m-top">${r.pos ? `<span class="m-pos">${esc(r.pos)}</span>` : ''}<span class="m-st m-req">Requested</span><span class="grow"></span><small>${esc(r.by)} · ${fmtMD(r.at)}</small></div>
     <ul class="m-items">${r.items.map(x => `<li>${esc(x.name)}${x.qty ? ` <b>${esc(x.qty)}</b>` : ''}</li>`).join('')}</ul>${r.note ? `<p class="m-note">${esc(r.note)}</p>` : ''}
     <div class="m-act">${r.mine ? `<button class="btn small" data-mdel="${esc(r.id)}">Delete</button>` : ''}<button class="btn small primary" data-rcv="${esc(r.id)}">Received</button></div></div>`;
-  $('#medPanel').innerHTML = `<div class="mp-hd"><b>${esc(b.name)}</b><span class="hint">Total ${list.length}</span><span class="grow"></span><button class="btn small btn-reload" id="medReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
+  $('#medPanel').innerHTML = `<div class="mp-hd"><b>${esc(b.name)}</b><span class="hint">Total ${list.length}</span><span class="grow"></span><button class="btn small btn-reload" id="medReload" aria-label="Refresh" title="Refresh"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
     <button class="btn primary" id="medNew" style="width:100%;margin:10px 0 12px">+ Request</button>
     ${list.length ? list.map(card).join('') : `<p class="hint m-empty">No items yet.</p>`}`;
   $('#medReload').onclick = loadMed;
   $('#medNew').onclick = () => medForm(b);
   $$('[data-rcv]').forEach(x => x.onclick = async () => {
-    if (!(await askYesNo('<h3>수령 완료</h3><p>수령 완료하면 게시판에서 사라집니다. 수령하셨나요?</p>'))) return;
+    if (!(await askYesNo('<h3>Received</h3><p>Once marked as received, this request will be removed from the board. Did you receive it?</p>'))) return;
     x.disabled = true;
-    try { await api('medReceive', { ...medWho(), id: x.dataset.rcv }); med.requests = med.requests.filter(q => q.id !== x.dataset.rcv); renderMedUI(); toast('수령 완료했습니다', 'ok'); }
+    try { await api('medReceive', { ...medWho(), id: x.dataset.rcv }); med.requests = med.requests.filter(q => q.id !== x.dataset.rcv); renderMedUI(); toast('Marked as received.', 'ok'); }
     catch (e) { toast(e.message, 'err'); x.disabled = false; }
   });
   $$('[data-mdel]').forEach(x => x.onclick = async () => {
-    if (!(await askYesNo('<h3>신청 삭제</h3><p>이 신청을 삭제할까요?</p>'))) return;
-    try { await api('medDel', { ...medWho(), id: x.dataset.mdel }); med.requests = med.requests.filter(q => q.id !== x.dataset.mdel); renderMedUI(); toast('삭제했습니다', 'ok'); }
+    if (!(await askYesNo('<h3>Delete Request</h3><p>Delete this request?</p>'))) return;
+    try { await api('medDel', { ...medWho(), id: x.dataset.mdel }); med.requests = med.requests.filter(q => q.id !== x.dataset.mdel); renderMedUI(); toast('Deleted.', 'ok'); }
     catch (e) { toast(e.message, 'err'); }
   });
   $('#dotMed').classList.add('hidden');
@@ -2238,16 +2249,16 @@ function medForm(b) {
   box.className = 'revise-modal';
   box.innerHTML = `<div class="revise-card med-form"><h3>${cat === 'med' ? '💊' : '🧰'} ${esc(b.name)} · ${C.name} Request</h3>
     ${b.twoBags ? `<div class="mf-lbl">Position <i>*</i></div><div class="mf-pos"><label><input type="radio" name="mpos" value="FWD"><span>FWD</span></label><label><input type="radio" name="mpos" value="AFT"><span>AFT</span></label></div>` : ''}
-    <div class="mf-lbl">${C.unit} <i>*</i> <span class="hint">수량은 필요할 때만</span></div>
+    <div class="mf-lbl">${C.unit} <i>*</i> <span class="hint">Qty optional</span></div>
     <div id="mfRows"></div>
     <button type="button" class="btn small mf-add" id="mfAdd">+ Add ${C.unit}</button>
-    <div class="mf-lbl">Memo</div><textarea id="mfNote" rows="2" placeholder="필요하면 적어 주세요"></textarea>
+    <div class="mf-lbl">Memo</div><textarea id="mfNote" rows="2" placeholder="Optional"></textarea>
     <div class="st-row"><button class="btn" data-c="close">Cancel</button><button class="btn primary" data-c="go">Request</button></div></div>`;
   document.body.appendChild(box);
   const addRow = () => {
     const d = document.createElement('div'); d.className = 'mf-line';
-    d.innerHTML = `<div class="mf-line-top"><select class="mf-pick"><option value="">${C.unit} 선택</option>${items.map(n => `<option>${esc(n)}</option>`).join('')}<option value="__etc">기타 (직접 입력)</option></select><input class="mf-qty" placeholder="수량"><button type="button" class="mf-x" aria-label="삭제">✕</button></div>
-      <input class="mf-name hidden" placeholder="이름을 직접 입력해 주세요">`;
+    d.innerHTML = `<div class="mf-line-top"><select class="mf-pick"><option value="">Select ${C.unit}</option>${items.map(n => `<option>${esc(n)}</option>`).join('')}<option value="__etc">Other (enter manually)</option></select><input class="mf-qty" placeholder="Qty"><button type="button" class="mf-x" aria-label="Delete">✕</button></div>
+      <input class="mf-name hidden" placeholder="Enter name">`;
     const sel = d.querySelector('.mf-pick'), nm = d.querySelector('.mf-name');
     sel.onchange = () => { nm.classList.toggle('hidden', sel.value !== '__etc'); if (sel.value === '__etc') nm.focus(); };
     d.querySelector('.mf-x').onclick = () => { if ($$('.mf-line', box).length > 1) d.remove(); else { sel.value = ''; nm.value = ''; d.querySelector('.mf-qty').value = ''; nm.classList.add('hidden'); } };
@@ -2260,13 +2271,13 @@ function medForm(b) {
   $('[data-c=go]', box).onclick = async e => {
     const lines = $$('.mf-line', box).map(l => { const v = l.querySelector('.mf-pick').value; return { etc: v === '__etc', name: v === '__etc' ? l.querySelector('.mf-name').value.trim() : v, qty: l.querySelector('.mf-qty').value.trim() }; });
     const pos = (box.querySelector('input[name=mpos]:checked') || {}).value || '';
-    if (b.twoBags && !pos) return toast('위치(FWD / AFT)를 선택해 주세요', 'err');
-    if (lines.some(x => x.etc && !x.name)) return toast('기타 항목의 이름을 입력해 주세요', 'err');
+    if (b.twoBags && !pos) return toast('Please select a position (FWD / AFT).', 'err');
+    if (lines.some(x => x.etc && !x.name)) return toast('Please enter the item name.', 'err');
     const all = lines.filter(x => x.name).map(x => ({ name: x.name, qty: x.qty }));
-    if (!all.length) return toast('신청할 항목을 선택해 주세요', 'err');
+    if (!all.length) return toast('Please select an item.', 'err');
     const nk = x => x.replace(/\s+/g, '').toLowerCase();
-    if (new Set(all.map(x => nk(x.name))).size < all.length) return toast('같은 항목이 두 번 들어가 있어요', 'err');
-    if (!navigator.onLine) return toast('인터넷에 연결된 상태에서 신청해 주세요', 'err');
+    if (new Set(all.map(x => nk(x.name))).size < all.length) return toast('The same item is listed twice.', 'err');
+    if (!navigator.onLine) return toast('Please connect to the internet first.', 'err');
     const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Checking…';
     // 같은 위치(게시판 · FWD/AFT)에 같은 품목이 이미 '신청' 상태인지 — 최신 목록으로 확인
     try { const fresh = await api('medList', medWho()); med = fresh; } catch (err) {}
@@ -2275,21 +2286,21 @@ function medForm(b) {
       .map(r => ({ r, hit: r.items.filter(x => want.has(nk(x.name))) })).filter(x => x.hit.length);
     if (dup.length) {
       const where = esc(b.name) + (pos ? ' ' + pos : '');
-      const html = `<h3>이미 신청된 항목이 있어요</h3><p style="margin:6px 0 8px">${where}에 같은 항목의 신청 글이 있습니다.</p>
+      const html = `<h3>Already requested</h3><p style="margin:6px 0 8px">The same item has already been requested for ${where}.</p>
         <ul class="dup-list">${dup.map(d => `<li><b>${d.hit.map(x => esc(x.name) + (x.qty ? ' ' + esc(x.qty) : '')).join(', ')}</b><small>${esc(d.r.by)} · ${fmtMD(d.r.at)}</small></li>`).join('')}</ul>
-        <p style="margin:8px 0 0">그래도 신청하시겠어요?</p>`;
-      if (!(await askYesNo(html))) { btn.disabled = false; btn.textContent = '신청'; renderMedUI(); return; }
+        <p style="margin:8px 0 0">Request anyway?</p>`;
+      if (!(await askYesNo(html))) { btn.disabled = false; btn.textContent = 'Request'; renderMedUI(); return; }
     }
     if (!dup.length) {
       const where = esc(b.name) + (pos ? ' ' + pos : '');
-      if (!(await askYesNo(`<h3>${C.name} Request</h3><p style="margin:6px 0 8px">${where}에 아래 항목을 신청할까요?</p><ul class="dup-list ok">${all.map(x => `<li><b>${esc(x.name)}${x.qty ? ' ' + esc(x.qty) : ''}</b></li>`).join('')}</ul>`))) { btn.disabled = false; btn.textContent = '신청'; return; }
+      if (!(await askYesNo(`<h3>${C.name} Request</h3><p style="margin:6px 0 8px">Request the following for ${where}?</p><ul class="dup-list ok">${all.map(x => `<li><b>${esc(x.name)}${x.qty ? ' ' + esc(x.qty) : ''}</b></li>`).join('')}</ul>`))) { btn.disabled = false; btn.textContent = 'Request'; return; }
     }
-    btn.textContent = '신청 중…';
+    btn.textContent = 'Requesting…';
     try {
       const r = await api('medAdd', { ...medWho(), cat, board: b.id, pos, items: all, note: $('#mfNote', box).value.trim(), cid: uuid() });
       if (r.request) med.requests.unshift(r.request);
-      close(); renderMedUI(); toast('신청했습니다', 'ok');
-    } catch (err) { toast(err.message, 'err'); btn.disabled = false; btn.textContent = '신청'; }
+      close(); renderMedUI(); toast('Requested.', 'ok');
+    } catch (err) { toast(err.message, 'err'); btn.disabled = false; btn.textContent = 'Request'; }
   };
 }
 </script>
@@ -2345,38 +2356,38 @@ $('#lbReload').onclick = () => loadLB();
 $('#lbSearchForm').onsubmit = e => { e.preventDefault(); lbQ = $('#lbSearch').value.trim().toLowerCase(); $('#lbSearch').blur(); renderLB(); };
 $('#lbSearch').oninput = e => { if (!e.target.value.trim() && lbQ) { lbQ = ''; renderLB(); } };
 async function loadLB() {
-  if (!navigator.onLine) { $('#lbList').innerHTML = '<p class="hint m-empty">인터넷에 연결된 상태에서 볼 수 있습니다</p>'; return; }
-  if (!sessionValid()) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); return logout(); }
+  if (!navigator.onLine) { $('#lbList').innerHTML = '<p class="hint m-empty">Available when online.</p>'; return; }
+  if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again.'); return logout(); }
   if (!lb.posts.length) $('#lbList').innerHTML = '<p class="hint m-empty">Loading...</p>';
   try { lb = await api('lbList', medWho()); renderLB(); }
-  catch (e) { $('#lbList').innerHTML = `<p class="hint m-empty">불러오지 못했습니다: ${esc(e.message)}</p>`; }
+  catch (e) { $('#lbList').innerHTML = `<p class="hint m-empty">Couldn\'t load: ${esc(e.message)}</p>`; }
 }
 function renderLB() {
   const list = lb.posts.filter(p => !lbQ || [p.item, p.flt].join(' ').toLowerCase().includes(lbQ));
   $('#lbCount').textContent = `Total ${list.length}`;
   $('#lbList').innerHTML = list.length ? list.map(p => `<article class="lb-card">
-    ${p.photos.length ? `<div class="lb-ph">${p.photos.map(ph => `<button type="button" data-ph="${esc(ph.id)}">${ph.thumb ? `<img src="${ph.thumb}" alt="L/B 사진">` : '사진'}</button>`).join('')}</div>` : ''}
+    ${p.photos.length ? `<div class="lb-ph">${p.photos.map(ph => `<button type="button" data-ph="${esc(ph.id)}">${ph.thumb ? `<img src="${ph.thumb}" alt="L/B photo">` : 'Photo'}</button>`).join('')}</div>` : ''}
     <div class="lb-body"><div class="lb-top"><b>${esc(p.item)}</b><span class="grow"></span><small>${esc(p.date)}${p.flt ? ' · ' + esc(p.flt) : ''}</small></div>
     <dl class="lb-dl"><dt>Found at</dt><dd>${esc(p.found)}</dd><dt>Kept at</dt><dd>${esc(p.keep)}</dd>${p.note ? `<dt>Memo</dt><dd>${esc(p.note)}</dd>` : ''}</dl>
-    <div class="lb-foot"><small>등록 ${esc(p.by)} · ${fmtMD(p.at)}</small><span class="grow"></span>${p.mine ? `<button class="btn small" data-ldel="${esc(p.id)}">Delete</button>` : ''}<button class="btn small primary" data-lrcv="${esc(p.id)}">Received</button></div></div></article>`).join('')
+    <div class="lb-foot"><small>Registered by ${esc(p.by)} · ${fmtMD(p.at)}</small><span class="grow"></span>${p.mine ? `<button class="btn small" data-ldel="${esc(p.id)}">Delete</button>` : ''}<button class="btn small primary" data-lrcv="${esc(p.id)}">Received</button></div></div></article>`).join('')
     : `<p class="hint m-empty">${lbQ ? 'No records found.' : 'No items yet.'}</p>`;
   $$('#lbList [data-ph]').forEach(x => x.onclick = () => lbShowPhoto(x.dataset.ph, x.querySelector('img') && x.querySelector('img').src));
   $$('#lbList [data-lrcv]').forEach(x => x.onclick = async () => {
-    if (!(await askYesNo('<h3>수령 완료</h3><p>수령 완료하면 게시글이 사라집니다.</p>'))) return;
+    if (!(await askYesNo('<h3>Received</h3><p>Once marked as received, this post will be removed.</p>'))) return;
     x.disabled = true;
-    try { await api('lbReceive', { ...medWho(), id: x.dataset.lrcv }); lb.posts = lb.posts.filter(p => p.id !== x.dataset.lrcv); renderLB(); toast('수령 완료했습니다', 'ok'); }
+    try { await api('lbReceive', { ...medWho(), id: x.dataset.lrcv }); lb.posts = lb.posts.filter(p => p.id !== x.dataset.lrcv); renderLB(); toast('Marked as received.', 'ok'); }
     catch (e) { toast(e.message, 'err'); x.disabled = false; loadLB(); }
   });
   $$('#lbList [data-ldel]').forEach(x => x.onclick = async () => {
-    if (!(await askYesNo('<h3>글 삭제</h3><p>이 승무원 L/B 글을 삭제할까요? 사진도 함께 삭제됩니다.</p>'))) return;
-    try { await api('lbDel', { ...medWho(), id: x.dataset.ldel }); lb.posts = lb.posts.filter(p => p.id !== x.dataset.ldel); renderLB(); toast('삭제했습니다', 'ok'); }
+    if (!(await askYesNo('<h3>Delete Post</h3><p>Delete this Crew L/B post? Photos will also be deleted.</p>'))) return;
+    try { await api('lbDel', { ...medWho(), id: x.dataset.ldel }); lb.posts = lb.posts.filter(p => p.id !== x.dataset.ldel); renderLB(); toast('Deleted.', 'ok'); }
     catch (e) { toast(e.message, 'err'); }
   });
 }
 async function lbShowPhoto(pid, thumb) {
   const box = document.createElement('div');
   box.className = 'lb-viewer';
-  box.innerHTML = `<img src="${thumb || ''}" alt="L/B 사진"><button type="button" aria-label="닫기">✕</button>`;
+  box.innerHTML = `<img src="${thumb || ''}" alt="L/B photo"><button type="button" aria-label="Close">✕</button>`;
   box.onclick = () => box.remove();
   document.body.appendChild(box);
   try { const r = await api('lbPhoto', { ...medWho(), pid }); if (r.data && box.isConnected) box.querySelector('img').src = r.data; } catch (e) {}
@@ -2386,18 +2397,18 @@ function lbForm() {
   const box = document.createElement('div');
   box.className = 'revise-modal';
   box.innerHTML = `<div class="revise-card med-form lb-form"><h3>🧳 Register</h3>
-    <div class="lb-2"><label><span class="mf-lbl">발견일 <i>*</i></span><input type="date" id="lfDate" value="${todayStr()}"></label><label><span class="mf-lbl">편명</span><input id="lfFlt" placeholder="ex: WE513" autocapitalize="characters"></label></div>
-    <label><span class="mf-lbl">물품 <i>*</i></span><input id="lfItem" placeholder="ex: 검정 카디건, 사원증, 보조배터리"></label>
-    <label><span class="mf-lbl">Found at <i>*</i></span><input id="lfFound" placeholder="직접 입력 (ex: AFT 크루 레스트 벙크 3번)"></label>
-    <label><span class="mf-lbl">Kept at <i>*</i></span><input id="lfKeep" placeholder="직접 입력 (ex: 인천사무실 승무원 L/B 보관함)"></label>
+    <div class="lb-2"><label><span class="mf-lbl">Date Found <i>*</i></span><input type="date" id="lfDate" value="${todayStr()}"></label><label><span class="mf-lbl">FLT No.</span><input id="lfFlt" placeholder="ex: WE513" autocapitalize="characters"></label></div>
+    <label><span class="mf-lbl">Item <i>*</i></span><input id="lfItem" placeholder="ex: black cardigan, ID card, power bank"></label>
+    <label><span class="mf-lbl">Found at <i>*</i></span><input id="lfFound" placeholder="ex: AFT crew rest bunk 3"></label>
+    <label><span class="mf-lbl">Kept at <i>*</i></span><input id="lfKeep" placeholder="ex: ICN office L/B locker"></label>
     <div class="mf-lbl">Photos <span class="hint">(max ${LB_MAX})</span></div>
     <div class="lb-pick" id="lfPhotos"></div>
     <label class="btn small lb-addph"><input type="file" accept="image/*" multiple hidden id="lfFile">📷 Add Photo</label>
-    <label><span class="mf-lbl">Memo</span><textarea id="lfNote" rows="2" placeholder="특징, 전달 사항 등"></textarea></label>
+    <label><span class="mf-lbl">Memo</span><textarea id="lfNote" rows="2" placeholder="Details, notes, etc."></textarea></label>
     <div class="st-row"><button class="btn" data-c="close">Cancel</button><button class="btn primary" data-c="go">Register</button></div></div>`;
   document.body.appendChild(box);
   const drawPh = () => {
-    $('#lfPhotos', box).innerHTML = photos.map((p, i) => `<div class="lb-th"><img src="${p.thumb || p.data}" alt=""><button type="button" data-rm="${i}" aria-label="사진 삭제">✕</button></div>`).join('');
+    $('#lfPhotos', box).innerHTML = photos.map((p, i) => `<div class="lb-th"><img src="${p.thumb || p.data}" alt=""><button type="button" data-rm="${i}" aria-label="Delete photo">✕</button></div>`).join('');
     $$('[data-rm]', box).forEach(x => x.onclick = () => { photos.splice(+x.dataset.rm, 1); drawPh(); });
     box.querySelector('.lb-addph').classList.toggle('hidden', photos.length >= LB_MAX);
   };
@@ -2413,17 +2424,17 @@ function lbForm() {
   $('[data-c=close]', box).onclick = close;
   $('[data-c=go]', box).onclick = async e => {
     const v = id => $(id, box).value.trim();
-    if (!v('#lfItem')) return toast('물품을 적어 주세요', 'err');
-    if (!v('#lfFound')) return toast('발견 위치를 적어 주세요', 'err');
-    if (!v('#lfKeep')) return toast('보관 위치를 적어 주세요', 'err');
-    if (!navigator.onLine) return toast('인터넷에 연결된 상태에서 등록해 주세요', 'err');
+    if (!v('#lfItem')) return toast('Please enter the item.', 'err');
+    if (!v('#lfFound')) return toast('Please enter where it was found.', 'err');
+    if (!v('#lfKeep')) return toast('Please enter where it is kept.', 'err');
+    if (!navigator.onLine) return toast('Please connect to the internet first.', 'err');
     const btn = e.currentTarget; if (btn.disabled) return;
-    if (!(await askYesNo(`<h3>승무원 L/B 등록</h3><p style="margin:6px 0 0"><b>${esc(v('#lfItem'))}</b><br>발견 ${esc(v('#lfFound'))} · 보관 ${esc(v('#lfKeep'))}${photos.length ? `<br>사진 ${photos.length}장` : ''}</p><p style="margin:8px 0 0">등록할까요?</p>`))) return;
-    btn.disabled = true; btn.textContent = '등록 중…';
+    if (!(await askYesNo(`<h3>Register Crew L/B</h3><p style="margin:6px 0 0"><b>${esc(v('#lfItem'))}</b><br>Found at ${esc(v('#lfFound'))} · Kept at ${esc(v('#lfKeep'))}${photos.length ? `<br>${photos.length} ${photos.length === 1 ? 'Photo' : 'Photos'}` : ''}</p><p style="margin:8px 0 0">Register now?</p>`))) return;
+    btn.disabled = true; btn.textContent = 'Registering…';
     try {
       await api('lbAdd', { ...medWho(), date: v('#lfDate'), flt: v('#lfFlt').toUpperCase(), item: v('#lfItem'), found: v('#lfFound'), keep: v('#lfKeep'), note: v('#lfNote'), photos, cid: uuid() });
-      close(); toast('등록했습니다', 'ok'); loadLB();
-    } catch (err) { toast(err.message, 'err'); btn.disabled = false; btn.textContent = '등록'; }
+      close(); toast('Registered.', 'ok'); loadLB();
+    } catch (err) { toast(err.message, 'err'); btn.disabled = false; btn.textContent = 'Register'; }
   };
 }
 </script>
@@ -2458,7 +2469,7 @@ function lbForm() {
     : sec === 'med' ? 'med' : sec === 'lb' ? 'lb' : sec === 'calv' ? 'calv'
     : !$('#tab-sent').classList.contains('hidden') ? 'sent' : !$('#tab-drafts').classList.contains('hidden') ? 'drafts' : '';
   async function refresh(k) {
-    if (!navigator.onLine) { toast('오프라인 상태입니다'); return; }
+    if (!navigator.onLine) { toast('You\'re offline.'); return; }
     if (k === 'med') return loadMed();
     if (k === 'lb') return loadLB();
     if (k === 'calv') { await loadCal(true); return renderCal(); }
@@ -2633,11 +2644,11 @@ const dayCodes = day => [...new Set((((calCache()[day.slice(0, 7)] || {}).duties
 function showSchedHist(d) {
   const box = document.createElement('div');
   box.className = 'revise-modal';
-  const rows = d.h.slice().reverse().map((x, i) => `<li><span class="sh-n">${d.h.length - i}</span><b>${esc(x.std || '-')} ~ ${esc(x.sta || '-')}</b><small>${esc(String(x.at || '').slice(5).replace('-', '/'))} 확인</small></li>`).join('');
-  box.innerHTML = `<div class="revise-card sh-card"><button type="button" class="day-x" data-c="close" aria-label="닫기">✕</button>
-    <h3>STD · STA 변경 이력</h3><p class="sh-flt">${esc(d.f)} <span>${esc(d.r)}</span></p>
-    <div class="sh-now"><small>현재 (최종)</small><b>${esc(d.now[0] || '-')} ~ ${esc(d.now[1] || '-')}</b></div>
-    <p class="sh-lbl">이전 시각 · ${d.h.length}회 변경</p><ul class="sh-list">${rows}</ul>
+  const rows = d.h.slice().reverse().map((x, i) => `<li><span class="sh-n">${d.h.length - i}</span><b>${esc(x.std || '-')} ~ ${esc(x.sta || '-')}</b><small>${esc(String(x.at || '').slice(5).replace('-', '/'))} checked</small></li>`).join('');
+  box.innerHTML = `<div class="revise-card sh-card"><button type="button" class="day-x" data-c="close" aria-label="Close">✕</button>
+    <h3>STD · STA Change History</h3><p class="sh-flt">${esc(d.f)} <span>${esc(d.r)}</span></p>
+    <div class="sh-now"><small>Current (latest)</small><b>${esc(d.now[0] || '-')} ~ ${esc(d.now[1] || '-')}</b></div>
+    <p class="sh-lbl">Previous times · ${d.h.length} change${d.h.length === 1 ? '' : 's'}</p><ul class="sh-list">${rows}</ul>
 </div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
@@ -2665,8 +2676,8 @@ function renderSched() {
   const row = ([d, lb]) => {
     const day = ymd(d), list = linked ? dayFlights(day) : [];
     // STD·STA가 처음 확인한 시각과 달라졌으면 빨간색 (길게 누르면 변경 전 시각)
-    const tm = (v, chg, org) => chg ? `<em class="t hs-chg" title="변경 전 ${esc(org)}">${esc(v)}</em>` : `<em class="t">${esc(v)}</em>`;   // 시각마다 같은 폭 → LEG끼리 열이 맞음
-    const fl = list.map(f => { const sd = pickT(f.dep, f.std || f.depL, f.stdB || f.depB), sa = pickT(f.arr, f.sta || f.arrL || f.ata, f.staB || f.arrB || f.ataB); return `<div class="hs-fl"><b>${esc(fltNos(f.fltNo))}</b><span class="hs-rt">${esc([f.dep, f.arr].filter(Boolean).join(' → '))}</span>${sd || sa ? `<span class="hs-tm">${tm(sd, f.chgStd && f.std, f.stdOrg)}${sa ? ' ~ ' + tm(sa, f.chgSta && f.sta, f.staOrg) : ''}${(f.schedHist || []).length ? `<button type="button" class="hs-hist" data-hist="${esc(JSON.stringify({ f: fltNos(f.fltNo), r: [f.dep, f.arr].filter(Boolean).join(' → '), now: [f.std, f.sta], h: f.schedHist }))}" aria-label="시간 변경 이력 ${f.schedHist.length}회">!</button>` : '<i class="hs-hist-sp" aria-hidden="true"></i>'}</span>` : ''}</div>`; }).join('');
+    const tm = (v, chg, org, lb) => `<em class="t${chg ? ' hs-chg' : ''}"${chg ? ` title="Before: ${esc(org)}"` : ''}>${esc(v)}<small class="t-lb">${lb}</small></em>`;   // 시각 아래 STD(B)·STA(L) — 국내 공항 B · 해외 공항 L   // 시각마다 같은 폭 → LEG끼리 열이 맞음
+    const fl = list.map(f => { const sd = pickT(f.dep, f.std || f.depL, f.stdB || f.depB), sa = pickT(f.arr, f.sta || f.arrL || f.ata, f.staB || f.arrB || f.ataB); return `<div class="hs-fl"><b>${esc(fltNos(f.fltNo))}</b><span class="hs-rt">${esc([f.dep, f.arr].filter(Boolean).join(' → '))}</span>${sd || sa ? `<span class="hs-tm">${tm(sd, f.chgStd && f.std, f.stdOrg, 'STD(' + (isKR(f.dep) ? 'B' : 'L') + ')')}${sa ? '<i class="t-sep">~</i>' + tm(sa, f.chgSta && f.sta, f.staOrg, 'STA(' + (isKR(f.arr) ? 'B' : 'L') + ')') : ''}${(f.schedHist || []).length ? `<button type="button" class="hs-hist" data-hist="${esc(JSON.stringify({ f: fltNos(f.fltNo), r: [f.dep, f.arr].filter(Boolean).join(' → '), now: [f.std, f.sta], h: f.schedHist }))}" aria-label="${f.schedHist.length} schedule change(s)">!</button>` : '<i class="hs-hist-sp" aria-hidden="true"></i>'}</span>` : ''}</div>`; }).join('');
     const tap = list.length || (typeof memoAll === 'function' && memoAll()[day]);
     return `<div class="hs-day${tap ? ' has' : ''}" data-d="${day}"${tap ? ' role="button" tabindex="0"' : ''}>
       <div class="hs-date"><b>${d.getDate()}</b><span>${EN_WD[d.getDay()]}</span><small>${lb}</small></div>
@@ -2674,7 +2685,7 @@ function renderSched() {
   };
   box.innerHTML = `<div class="hs-hd"><b>MY SCHEDULES</b><button type="button" class="hs-cv" id="hsCal">Calendar view ›</button></div>
     ${days.map(row).join('')}
-    ${linked ? '' : '<button type="button" class="hs-link" id="hsLink">📅 캘린더를 연동하면 스케줄이 보여요</button>'}`;
+    ${linked ? '' : '<button type="button" class="hs-link" id="hsLink">📅 Connect your calendar to see your schedule</button>'}`;
   $('#hsCal').onclick = () => openCalv();
   const lk = $('#hsLink'); if (lk) lk.onclick = () => openCalModal();
   $$('#hSched .hs-day.has').forEach(el => el.onclick = () => showDayFlights(el.dataset.d, dayFlights(el.dataset.d), { view: true }));
@@ -2686,7 +2697,7 @@ function marqueeHi() {
   const txt = h.dataset.txt === undefined || !h.querySelector('.mq') ? h.textContent.trim() : h.dataset.txt;
   if (h.dataset.txt === txt && h.querySelector('.mq')) return;
   h.dataset.txt = txt;
-  const emo = /\p{Extended_Pictographic}/u.test(txt) ? '' : /안전 비행/.test(txt) ? '✈️ ' : '☀️ ';
+  const emo = /\p{Extended_Pictographic}/u.test(txt) ? '' : /safe flight/i.test(txt) ? '✈️ ' : '☀️ ';
   h.innerHTML = `<span class="mq">${emo}${esc(txt)}</span>`;   // 한 문장이 오른쪽에서 왼쪽으로 한 번 지나감 (반복 문장 없음)
   h.setAttribute('aria-label', txt);
 }
@@ -2759,14 +2770,14 @@ function renderMemo(focus) {
       : codes.length ? `<div class="cvm-code">${codes.map(esc).join(' · ')}</div>` : '');
   const fb = $('#cvmFl'); if (fb) fb.onclick = () => showDayFlights(cvDay, fl);
   $('#cvmText').value = memoAll()[cvDay] || '';
-  $('#cvmSaved').textContent = memoAll()[cvDay] ? '저장된 메모' : '';
+  $('#cvmSaved').textContent = memoAll()[cvDay] ? 'Saved' : '';
 }
 if ($('#cvmSave')) $('#cvmSave').onclick = async () => {
   const v = $('#cvmText').value.trim(), all = memoAll();
-  if (!v && !all[cvDay]) return toast('메모를 입력해 주세요', 'err');
-  if (!(await askYesNo('<p style="margin:4px 0 0;font-size:16px;font-weight:700">저장하시겠습니까?</p>'))) return;
+  if (!v && !all[cvDay]) return toast('Please enter a memo.', 'err');
+  if (!(await askYesNo('<p style="margin:4px 0 0;font-size:16px;font-weight:700">Save?</p>'))) return;
   if (v) all[cvDay] = v.slice(0, 2000); else delete all[cvDay];
-  try { localStorage.setItem(memoKey(), JSON.stringify(all)); toast(v ? '메모를 저장했어요' : '메모를 지웠어요', 'ok'); } catch (e) { toast('저장하지 못했어요', 'err'); }
+  try { localStorage.setItem(memoKey(), JSON.stringify(all)); toast(v ? 'Memo saved.' : 'Memo cleared.', 'ok'); } catch (e) { toast('Couldn\'t save.', 'err'); }
   markCalDays(); renderMemo();
 };
 { const _rc = renderCal; renderCal = function () { const r = _rc.apply(this, arguments); markCalDays(); renderMemo(); return r; }; }
@@ -2794,7 +2805,7 @@ if ($('#cvmSave')) $('#cvmSave').onclick = async () => {
     const r = _uh.apply(this, arguments);
     if (!profile) return r;
     const st = homeStats(), nCR = st.rv + st.msg + st.drCR, nSD = st.drSD;
-    [['#dotCR', nCR, `수정필요 ${st.rv} · 전달사항 ${st.msg} · 임시저장 ${st.drCR}`], ['#dotSD', nSD, `임시저장 ${nSD}`]].forEach(([q, n, t]) => {
+    [['#dotCR', nCR, `Revise ${st.rv} · Message ${st.msg} · Drafts ${st.drCR}`], ['#dotSD', nSD, `Drafts ${nSD}`]].forEach(([q, n, t]) => {
       const el = $(q); if (!el) return;
       el.textContent = n > 99 ? '99+' : n; el.classList.add('cnt'); el.classList.toggle('hidden', !n); el.title = t;
       el.closest('button').setAttribute('aria-label', el.closest('button').querySelector('span').textContent + (n ? ` (${t})` : ''));
@@ -2854,7 +2865,7 @@ async function openDoc(id) {
   let meta = docMeta[id];
   if (!meta) {
     try { meta = docMeta[id] = await docIndex(id); }
-    catch (e) { return toast(navigator.onLine ? `${d.title}를 불러오지 못했어요` : `${d.title}는 아직 이 폰에 저장되지 않았어요. 인터넷에 연결되면 자동으로 저장돼요`, 'err'); }
+    catch (e) { return toast(navigator.onLine ? `Couldn\'t load ${d.title}.` : `${d.title} hasn\'t been saved to this phone yet. It will be saved automatically once you\'re online.`, 'err'); }
   }
   const N = meta.pages.length, urls = [];
   let zoom = 100;
@@ -2866,18 +2877,18 @@ async function openDoc(id) {
     return docChunks[k];
   };
   // PDF 안의 이동 링크(목차의 공지 제목, '전체 목차' 버튼 등)를 그림 위에 투명 버튼으로
-  const lk = i => ((meta.links || {})[i] || []).map(a => `<button type="button" class="dv-lk" data-p="${a[4]}" style="left:${a[0] * 100}%;top:${a[1] * 100}%;width:${a[2] * 100}%;height:${a[3] * 100}%" aria-label="${a[4]}쪽으로 이동"></button>`).join('');
+  const lk = i => ((meta.links || {})[i] || []).map(a => `<button type="button" class="dv-lk" data-p="${a[4]}" style="left:${a[0] * 100}%;top:${a[1] * 100}%;width:${a[2] * 100}%;height:${a[3] * 100}%" aria-label="Go to page ${a[4]}"></button>`).join('');
   const box = document.createElement('div');
   box.className = 'guide-view doc-view';
   box.innerHTML = `<div class="gv-bar"><b>${esc(d.title)}</b>
       <button type="button" class="dv-btn dv-off" data-a="off"></button>
-      ${meta.outline && meta.outline.length ? '<button type="button" class="dv-btn" data-a="toc">목차</button>' : ''}
-      <button type="button" class="dv-btn" data-a="out" aria-label="축소">－</button><button type="button" class="dv-btn" data-a="in" aria-label="확대">＋</button>
-      <button type="button" class="gv-x" aria-label="닫기">✕</button></div>
+      ${meta.outline && meta.outline.length ? '<button type="button" class="dv-btn" data-a="toc">Contents</button>' : ''}
+      <button type="button" class="dv-btn" data-a="out" aria-label="Zoom out">－</button><button type="button" class="dv-btn" data-a="in" aria-label="Zoom in">＋</button>
+      <button type="button" class="gv-x" aria-label="Close">✕</button></div>
     <div class="gv-body doc"><div class="dv-pages">${meta.pages.map((p, i) => `<div class="dv-pg" data-i="${i}" style="aspect-ratio:${p[3]}/${p[4]}"><span>${i + 1}</span>${lk(i)}</div>`).join('')}</div></div>
     <div class="dv-num"><span id="dvNum">1</span> / ${N}</div>
-    <button type="button" class="dv-back hidden" data-a="back">↩ 목차로</button>
-    <div class="dv-toc hidden"><div class="dv-toc-hd"><b>목차</b><button type="button" class="gv-x" data-a="tocx" aria-label="목차 닫기">✕</button></div>
+    <button type="button" class="dv-back hidden" data-a="back">↩ Back to Contents</button>
+    <div class="dv-toc hidden"><div class="dv-toc-hd"><b>Contents</b><button type="button" class="gv-x" data-a="tocx" aria-label="Close contents">✕</button></div>
       <ul>${(meta.outline || []).map(o => `<li class="d${Math.min(o[0], 3)}"><button type="button" data-p="${o[2]}"><span>${esc(o[1])}</span><small>${o[2]}</small></button></li>`).join('')}</ul></div>`;
   document.body.appendChild(box); document.body.style.overflow = 'hidden';
   const body = box.querySelector('.gv-body'), wrap = box.querySelector('.dv-pages'), toc = box.querySelector('.dv-toc');
@@ -2887,8 +2898,8 @@ async function openDoc(id) {
     try {
       const buf = await getChunk(p[0]);
       const u = URL.createObjectURL(new Blob([buf.slice(p[1], p[1] + p[2])], { type: 'image/jpeg' })); urls.push(u);
-      el.innerHTML = `<img src="${u}" alt="${esc(d.title)} ${+el.dataset.i + 1}쪽">` + lk(+el.dataset.i);
-    } catch (e) { delete el.dataset.ok; el.querySelector('span') && (el.querySelector('span').textContent = '불러오지 못했어요 · 다시 시도'); }
+      el.innerHTML = `<img src="${u}" alt="${esc(d.title)} page ${+el.dataset.i + 1}">` + lk(+el.dataset.i);
+    } catch (e) { delete el.dataset.ok; el.querySelector('span') && (el.querySelector('span').textContent = 'Couldn\'t load · Tap to retry'); }
   };
   const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) load(x.target); }), { root: body, rootMargin: '1200px 0px' });
   // 메모리 보호: 화면에서 멀어진 쪽은 그림을 내려놓음 (470쪽을 넘겨도 휴대폰이 버벅이지 않게)
@@ -2910,9 +2921,9 @@ async function openDoc(id) {
   box.querySelector('[data-a=out]').onclick = () => setZoom(zoom - 40);
   // 오프라인 저장 상태 (자동 저장 · 눌러서 지금 저장)
   const offBtn = box.querySelector('[data-a=off]');
-  const offDraw = () => { const st = docState[id]; offBtn.textContent = st && st.busy ? `저장 ${st.done}/${st.total}` : localStorage.getItem('we_docs_' + id) === meta.v ? '✓ Offline' : '📥 저장'; };
+  const offDraw = () => { const st = docState[id]; offBtn.textContent = st && st.busy ? `Saving ${st.done}/${st.total}` : localStorage.getItem('we_docs_' + id) === meta.v ? '✓ Offline' : '📥 Save'; };
   offDraw(); const offT = setInterval(offDraw, 800);
-  offBtn.onclick = () => { if (localStorage.getItem('we_docs_' + id) === meta.v) return toast('이 폰에 저장되어 있어 오프라인에서도 볼 수 있어요', 'ok'); if (!navigator.onLine) return toast('인터넷에 연결된 뒤 저장할 수 있어요', 'err'); docOffline(id, true); };
+  offBtn.onclick = () => { if (localStorage.getItem('we_docs_' + id) === meta.v) return toast('Saved on this phone — available offline.', 'ok'); if (!navigator.onLine) return toast('Please connect to the internet to save.', 'err'); docOffline(id, true); };
   const tb = box.querySelector('[data-a=toc]'); if (tb) tb.onclick = () => toc.classList.remove('hidden');
   box.querySelector('[data-a=tocx]').onclick = () => toc.classList.add('hidden');
   $$('.dv-toc [data-p]', box).forEach(b => b.onclick = () => { markBack(true); toc.classList.add('hidden'); goPage(+b.dataset.p); });
@@ -2948,8 +2959,8 @@ async function docOffline(id, loud) {
     // 같은 문서의 예전 판 묶음 지우기
     for (const req of await c.keys()) { const pu = new URL(req.url); if (pu.pathname.startsWith(absPath(d.dir + '/')) && pu.pathname.endsWith('.bin') && pu.searchParams.get('v') !== meta.v) await c.delete(req); }
     localStorage.setItem('we_docs_' + id, meta.v);
-    if (loud) toast(`${d.title}를 이 폰에 저장했어요 · 오프라인에서도 볼 수 있어요`, 'ok');
-  } catch (e) { if (loud) toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요', 'err'); }
+    if (loud) toast(`${d.title} saved — available offline.`, 'ok');
+  } catch (e) { if (loud) toast('Couldn\'t save. Please try again later.', 'err'); }
   finally { if (docState[id]) docState[id].busy = false; }
 }
 async function guideOffline() {   // 작성 안내 그림 16장
@@ -2988,7 +2999,7 @@ $('#tab-board').addEventListener('click', e => { if (e.target.closest('button'))
 updateHomeStats();
 </script>
 <style>
-#home .h-menu{grid-template-columns:1fr}
+#home .h-menu{grid-template-columns:1fr 1fr}#home .h-menu [data-doc=notice]{grid-column:1/-1}
 #tab-board{padding-top:8px}
 .bd-menu{grid-template-columns:1fr;gap:10px}
 .bd-menu button{min-height:64px;padding:0 16px;font-size:15.5px;gap:12px}
@@ -3023,13 +3034,13 @@ addEventListener('online', () => { if (profile && profile.cal) loadCal(true); })
  *  날씨: Open-Meteo (무료·키 없음) · 위치는 이 기기에서만 사용하고 서버에 보내지 않음 · 30분마다 갱신 */
 const WX_KEY = 'we_wx', WX_POS = 'we_wx_pos', WX_FALLBACK = { lat: 37.5665, lon: 126.978, city: 'Seoul' };
 function wxKind(code, day) {
-  if ([95, 96, 99].includes(code)) return { k: 'rain', ic: '⛈️', t: '뇌우' };
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { k: 'snow', ic: '❄️', t: '눈' };
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { k: 'rain', ic: '🌧️', t: '비' };
-  if (code === 45 || code === 48) return { k: 'fog', ic: '🌫️', t: '안개' };
-  if (code === 3) return { k: 'cloud', ic: '☁️', t: '흐림' };
-  if (code === 1 || code === 2) return { k: day ? 'sun' : 'night', ic: day ? '⛅' : '☁️', t: '구름 조금' };
-  return { k: day ? 'sun' : 'night', ic: day ? '☀️' : '🌙', t: '맑음' };
+  if ([95, 96, 99].includes(code)) return { k: 'rain', ic: '⛈️', t: 'Thunderstorm' };
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { k: 'snow', ic: '❄️', t: 'Snow' };
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { k: 'rain', ic: '🌧️', t: 'Rain' };
+  if (code === 45 || code === 48) return { k: 'fog', ic: '🌫️', t: 'Fog' };
+  if (code === 3) return { k: 'cloud', ic: '☁️', t: 'Cloudy' };
+  if (code === 1 || code === 2) return { k: day ? 'sun' : 'night', ic: day ? '⛅' : '☁️', t: 'Partly cloudy' };
+  return { k: day ? 'sun' : 'night', ic: day ? '☀️' : '🌙', t: 'Clear' };
 }
 function wxPos() {
   return new Promise(res => {
@@ -3058,7 +3069,7 @@ async function loadWx(force) {
 let wxNow = '';
 function drawWx(v) {
   const w = wxKind(v.code, v.day), el = $('#hWx');
-  if (el) { el.textContent = `${w.ic} ${v.temp}°`; el.title = `${w.t} ${v.temp}°C`; el.setAttribute('aria-label', `날씨 ${w.t} ${v.temp}도`); el.classList.remove('hidden'); }
+  if (el) { el.textContent = `${w.ic} ${v.temp}°`; el.title = `${w.t} ${v.temp}°C`; el.setAttribute('aria-label', `Weather ${w.t} ${v.temp}°`); el.classList.remove('hidden'); }
   if (wxNow === w.k) return; wxNow = w.k;
   const fx = $('#wxFx'); if (!fx) return;
   const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
@@ -3110,7 +3121,10 @@ $('#home [data-station]').onclick = () => openStation();
 /* ===== Station INFO (PDF) — 객실승무팀이 관리자 화면에서 올린 PDF를 앱 안에서 보기 =====
  *  · 받은 PDF는 기기 저장소(we-docs)에 보관 → 오프라인에서도 열림 · 새 PDF가 올라오면 자동으로 다시 받음
  *  · 화면 그리기는 pdf.js (pdfjs 폴더) · 목차(PDF 책갈피)·문서 안 링크 이동 · 확대/축소 · '↩ 목차로' */
-const ST_CATS = ['KOR', 'JPN', 'CHN', 'VNM', 'USA'];   // 지역별 PDF (국가 3글자 코드)
+const ST_CATS = ['KOR', 'JPN', 'CHN', 'VNM', 'USA'];   // Station INFO 국가별 PDF (국가 3글자 코드)
+const DOC_CATS = ['DP', 'CC', 'NOTICE', 'TOGETHER', 'GUIDE'].concat(ST_CATS);   // 관리자가 올리는 PDF 전체
+const DOC_TITLE = { DP: 'DP Procedures', CC: 'CC Procedures', NOTICE: 'Cabin Crew Notice', TOGETHER: 'WE: Together', GUIDE: 'Cabin Report Guide' };
+const docInfo = () => { try { return JSON.parse(localStorage.getItem('we_doc_info') || '{}'); } catch (e) { return {}; } };
 const stKey = c => '/__station_' + c + '.pdf', stVk = c => 'we_st_v_' + c;
 const stWho = () => ({ name: profile.name, empNo: profile.empNo, password: profile.pw });
 const b64ToBytes = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
@@ -3137,7 +3151,7 @@ function loadPdfjs() {
   return pdfjsP || (pdfjsP = new Promise((res, rej) => {
     const sc = document.createElement('script'); sc.src = 'pdfjs/pdf.min.js';
     sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs/pdf.worker.min.js'; res(window.pdfjsLib); };
-    sc.onerror = () => { pdfjsP = null; rej(new Error('뷰어를 불러오지 못했어요')); };
+    sc.onerror = () => { pdfjsP = null; rej(new Error('Couldn\'t load the viewer.')); };
     document.head.appendChild(sc);
   }));
 }
@@ -3147,7 +3161,8 @@ async function stSync() {
   const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
   try {
     const r = await api('stPdfInfo', stWho()), all = r.pdfs || {};
-    for (const c of ST_CATS) {
+    try { localStorage.setItem('we_doc_info', JSON.stringify(Object.fromEntries(DOC_CATS.map(c => [c, all[c] ? all[c].v : ''])))); } catch (e) {}
+    for (const c of DOC_CATS) {
       const inf = all[c];
       if (!inf) { if (localStorage.getItem(stVk(c))) { localStorage.removeItem(stVk(c)); try { (await caches.open('we-docs')).delete(stKey(c)); } catch (e) {} } continue; }
       if (localStorage.getItem(stVk(c)) !== inf.v || !(await stCached(c))) await stDownload(c, inf);
@@ -3159,7 +3174,7 @@ async function stSync() {
 async function openStation() {
   const box = document.createElement('div');
   box.className = 'guide-view st-pick';
-  box.innerHTML = `<div class="gv-bar"><b>Station INFO</b><button type="button" class="gv-x" aria-label="닫기">✕</button></div>
+  box.innerHTML = `<div class="gv-bar"><b>Station INFO</b><button type="button" class="gv-x" aria-label="Close">✕</button></div>
     <div class="st-body"><div class="st-list">${ST_CATS.map(c => `<button type="button" class="st-item" data-c="${c}"><b>${c}</b><span class="st-sub" data-s="${c}"></span><i aria-hidden="true">›</i></button>`).join('')}</div></div>`;
   document.body.appendChild(box); document.body.style.overflow = 'hidden';
   box.querySelector('.gv-x').onclick = () => { box.remove(); document.body.style.overflow = ''; };
@@ -3168,18 +3183,18 @@ async function openStation() {
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => openStationPdf(b.dataset.c));
   if (navigator.onLine && profile && sessionValid()) { try { draw((await api('stPdfInfo', stWho())).pdfs || {}); } catch (e) {} }
 }
-async function openStationPdf(cat) {
+async function openStationPdf(cat, title) {
   const box = document.createElement('div');
   box.className = 'guide-view doc-view st-pdf';
-  box.innerHTML = `<div class="gv-bar"><b>Station INFO · ${cat}</b>
+  box.innerHTML = `<div class="gv-bar"><b>${esc(title || DOC_TITLE[cat] || 'Station INFO · ' + cat)}</b>
       <button type="button" class="dv-btn dv-off" data-a="off"></button>
-      <button type="button" class="dv-btn hidden" data-a="toc">목차</button>
-      <button type="button" class="dv-btn" data-a="out" aria-label="축소">－</button><button type="button" class="dv-btn" data-a="in" aria-label="확대">＋</button>
-      <button type="button" class="gv-x" data-a="x" aria-label="닫기">✕</button></div>
+      <button type="button" class="dv-btn hidden" data-a="toc">Contents</button>
+      <button type="button" class="dv-btn" data-a="out" aria-label="Zoom out">－</button><button type="button" class="dv-btn" data-a="in" aria-label="Zoom in">＋</button>
+      <button type="button" class="gv-x" data-a="x" aria-label="Close">✕</button></div>
     <div class="gv-body doc"><div class="st-msg">Loading...</div><div class="dv-pages"></div></div>
     <div class="dv-num hidden"><span class="st-num">1</span> / <span class="st-tot">1</span></div>
-    <button type="button" class="dv-back hidden" data-a="back">↩ 목차로</button>
-    <div class="dv-toc hidden"><div class="dv-toc-hd"><b>목차</b><button type="button" class="gv-x" data-a="tocx" aria-label="목차 닫기">✕</button></div><ul></ul></div>`;
+    <button type="button" class="dv-back hidden" data-a="back">↩ Back to Contents</button>
+    <div class="dv-toc hidden"><div class="dv-toc-hd"><b>Contents</b><button type="button" class="gv-x" data-a="tocx" aria-label="Close contents">✕</button></div><ul></ul></div>`;
   document.body.appendChild(box); document.body.style.overflow = 'hidden';
   const q = s => box.querySelector(s), body = q('.gv-body'), wrap = q('.dv-pages'), msg = q('.st-msg'), toc = q('.dv-toc'), offBtn = q('[data-a=off]'), backBtn = q('[data-a=back]');
   let pdf = null, closed = false, zoom = 100, io = null, unload = null, seen = null;
@@ -3187,7 +3202,7 @@ async function openStationPdf(cat) {
   q('[data-a=x]').onclick = cleanup;
   const setMsg = t => { msg.textContent = t; msg.classList.toggle('hidden', !t); };
   const offDraw = () => { offBtn.textContent = localStorage.getItem(stVk(cat)) ? '✓ Offline' : '📥'; };
-  offDraw(); offBtn.onclick = () => toast(localStorage.getItem(stVk(cat)) ? '이 폰에 저장되어 오프라인에서도 볼 수 있어요' : '인터넷에 연결되면 자동으로 저장돼요');
+  offDraw(); offBtn.onclick = () => toast(localStorage.getItem(stVk(cat)) ? 'Saved on this phone — available offline.' : 'It will be saved automatically once you\'re online.');
   // 1) PDF 가져오기: 최신판이 저장되어 있으면 그대로, 아니면 받아서 저장
   let buf = null, info = null;
   if (navigator.onLine && profile && sessionValid()) {
@@ -3198,21 +3213,21 @@ async function openStationPdf(cat) {
     if (localStorage.getItem(stVk(cat)) === info.v) buf = await stCached(cat);
     if (!buf) {
       try { buf = await stDownload(cat, info, (n, t) => setMsg(`Loading... ${Math.round(n / t * 100)}%`)); offDraw(); }
-      catch (e) { buf = await stCached(cat); if (!buf) return setMsg('불러오지 못했어요. 잠시 후 다시 열어 주세요'); }
+      catch (e) { buf = await stCached(cat); if (!buf) return setMsg('Couldn\'t load. Please try again later.'); }
     }
   } else if (info === null && navigator.onLine) {
     return setMsg('No data');
   } else {
     buf = await stCached(cat);
-    if (!buf) return setMsg(navigator.onLine ? 'No data' : '아직 이 폰에 저장되지 않았어요. 인터넷에 연결되면 자동으로 저장돼요');
+    if (!buf) return setMsg(navigator.onLine ? 'No data' : 'Not saved on this phone yet. It will be saved automatically once you\'re online.');
   }
   if (closed) return;
   // 2) 그리기
-  setMsg('여는 중…');
+  setMsg('Opening…');
   try {
     const lib = await loadPdfjs();
     pdf = await lib.getDocument({ data: new Uint8Array(buf), cMapUrl: 'pdfjs/cmaps/', cMapPacked: true, isEvalSupported: false }).promise;
-  } catch (e) { return setMsg('PDF를 열지 못했어요 (' + (e && e.message || '') + ')'); }
+  } catch (e) { return setMsg('Couldn\'t open the PDF (' + (e && e.message || '') + ')'); }
   if (closed) return;
   setMsg('');
   const N = pdf.numPages, p1 = await pdf.getPage(1), v1 = p1.getViewport({ scale: 1 });
@@ -3237,7 +3252,7 @@ async function openStationPdf(cat) {
         if (a.subtype !== 'Link' || !a.dest) continue;
         const to = await pageOf(a.dest); if (!to) continue;
         const [x1, y1, x2, y2] = a.rect, W = vp0.width, H = vp0.height;
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'dv-lk'; b.dataset.p = to; b.setAttribute('aria-label', to + '쪽으로 이동');
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'dv-lk'; b.dataset.p = to; b.setAttribute('aria-label', 'Go to page ' + to);
         Object.assign(b.style, { left: (Math.min(x1, x2) / W * 100) + '%', top: ((H - Math.max(y1, y2)) / H * 100) + '%', width: (Math.abs(x2 - x1) / W * 100) + '%', height: (Math.abs(y2 - y1) / H * 100) + '%' });
         el.appendChild(b);
       }
@@ -3313,6 +3328,25 @@ updTz();
 .crg-wrap .crg-title::before{content:'';display:inline-block;flex:0 0 auto;width:0;height:0;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent;border-left:8px solid currentColor;margin-right:0;transform:rotate(90deg);transition:transform .15s}
 .crg-wrap.folded .crg-title::before{transform:none}
 .cal-re{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0!important;border-radius:50%}.cal-re .ic-reload{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hs-tm .t{display:inline-flex!important;flex-direction:column;align-items:center;line-height:1.15}.hs-tm .t .t-lb{font-size:9.5px;font-weight:700;color:#8aa0b8;letter-spacing:.2px;margin-top:1px}.hs-tm .t-sep{font-style:normal;padding:0 3px;align-self:flex-start;line-height:1.15}.hs-tm{align-items:flex-start!important}.hs-tm .hs-hist,.hs-tm .hs-hist-sp{align-self:flex-start}
+.day-flt .day-tm{display:flex!important;margin:6px 0 0;color:#26415f;font-variant-numeric:tabular-nums}.day-flt .day-tm .t{width:3.2em;font-weight:700;font-size:15px}
+#guideBox h3.g-tog{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;margin-bottom:0;padding:2px 0;display:flex;align-items:center;flex-wrap:wrap}
+#guideBox:not(.folded) h3.g-tog{margin-bottom:10px}
+#guideBox h3.g-tog::before{content:'';display:inline-block;flex:0 0 auto;width:0;height:0;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent;border-left:8px solid currentColor;margin-right:8px;transition:transform .15s;transform:rotate(90deg);color:var(--navy,#1b2a5e)}
+#guideBox.folded h3.g-tog::before{transform:none}
+#guideBox.folded{padding-bottom:14px}
+#acType[hidden]{display:none!important}.ac-pair{grid-template-columns:1fr!important}
+.vid-add.hidden{display:none!important}
 </style>
+<script>
+/* 문서 버튼: 관리자가 올린 PDF가 있으면 PDF로 보기 (없으면 앱에 들어 있는 기본 문서) — DP·CC 업무절차는 PDF만 */
+const DOC_MAP = { notice: 'NOTICE', together: 'TOGETHER', guide: 'GUIDE' };
+const hasPdf = c => !!(docInfo()[c] || localStorage.getItem(stVk(c)));
+{ const _od = openDoc; openDoc = function (id) { const c = DOC_MAP[id]; if (c && hasPdf(c)) return openStationPdf(c); return _od.apply(this, arguments); }; }
+$$('.h-menu [data-doc]').forEach(b => b.onclick = () => openDoc(b.dataset.doc));
+$$('.h-menu [data-pdoc]').forEach(b => b.onclick = () => openStationPdf(b.dataset.pdoc));
+// 기본 문서(그림) 자동 저장은 관리자 PDF가 없을 때만
+{ const _dof = docOffline; docOffline = function (id) { const c = DOC_MAP[id]; if (c && hasPdf(c)) return Promise.resolve(); return _dof.apply(this, arguments); }; }
+</script>
 </body>
 </html>
