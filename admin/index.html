@@ -782,47 +782,140 @@ const ST_NAME = { DP: 'DP Procedures', CC: 'CC Procedures', NOTICE: 'Cabin Crew 
 const stDT = iso => iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
 const stMB = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + 'MB';
 let stAll = {};
+const stSortF = (a, b) => String(a.name).localeCompare(String(b.name), 'en', { numeric: true, sensitivity: 'base' });
 async function loadStations() {
   $('#stRows').innerHTML = '<p class="hint">Loading...</p>';
   try { stAll = (await api('stPdfInfo', { team: auth.team, password: auth.password })).pdfs || {}; drawStRows(); }
   catch (e) { $('#stRows').innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
 }
 function drawStRows() {
-  $('#stRows').innerHTML = ST_CATS.map(c => { const m = stAll[c]; return `<div class="st-row2" data-c="${c}">
-    <div class="st-hd2"><b>${ST_NAME[c]}</b>${m ? `<span>📄 ${esc(m.name)} · ${stMB(m.size)} · ${stDT(m.at)}${m.by ? ' · ' + esc(m.by) : ''}</span>` : '<span class="none">No data</span>'}</div>
-    <div class="st-up"><input type="file" accept="application/pdf,.pdf"><button class="btn primary small" data-up>PDF 올리기</button>${m ? '<button class="btn small" data-del>삭제</button>' : ''}</div>
-    <div class="st-prog hidden"><div><i></i></div><span></span></div></div>`; }).join('');
+  $('#stRows').innerHTML = ST_CATS.map(c => { const fs = ((stAll[c] || {}).files || []).slice().sort(stSortF); return `<div class="st-row2" data-c="${c}">
+    <div class="st-hd2"><b>${ST_NAME[c]}</b><span class="${fs.length ? '' : 'none'}">${fs.length ? 'Total ' + fs.length : 'No data'}</span></div>
+    ${fs.length ? `<ul class="st-files">${fs.map(x => `<li><div><b>📄 ${esc(x.name)}</b><span>${stMB(x.size)} · ${stDT(x.at)}${x.by ? ' · ' + esc(x.by) : ''}</span></div><button class="btn small" data-del="${esc(x.f)}" data-n="${esc(x.name)}">삭제</button></li>`).join('')}</ul>` : ''}
+    <div class="st-up"><input type="file" accept="application/pdf,.pdf" multiple><button class="btn primary small" data-up>PDF 추가</button></div>
+    <div class="st-prog hidden"><div><i></i></div><span></span></div><p class="st-msg2 hidden"></p></div>`; }).join('');
   $$('#stRows .st-row2').forEach(row => {
     const c = row.dataset.c;
     row.querySelector('[data-up]').onclick = () => stUpload(c, row);
-    const d = row.querySelector('[data-del]'); if (d) d.onclick = () => stDelete(c);
+    row.querySelectorAll('[data-del]').forEach(d => d.onclick = () => stDelete(c, d.dataset.del, d.dataset.n));
   });
 }
 $('#stReload').onclick = loadStations;
-async function stUpload(c, row) {
-  const f = row.querySelector('input[type=file]').files[0];
-  if (!f) return toast('PDF 파일을 선택해 주세요', 'err');
-  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return toast('PDF 파일만 올릴 수 있습니다', 'err');
-  if (f.size > 100 * 1048576) return toast('PDF는 100MB까지 올릴 수 있습니다', 'err');
-  if (!confirm(`[${ST_NAME[c]}] ${f.name} (${stMB(f.size)})\n\n이 PDF로 바꿀까요?\n승무원 앱에 바로 반영됩니다.`)) return;
-  const btn = row.querySelector('[data-up]'), pg = row.querySelector('.st-prog'); btn.disabled = true;
-  const prog = p => { pg.classList.remove('hidden'); pg.querySelector('i').style.width = Math.round(p * 100) + '%'; pg.querySelector('span').textContent = Math.round(p * 100) + '%'; };
-  try {
-    const who = { team: auth.team, password: auth.password, cat: c };
-    const st = await api('stUpBegin', Object.assign({ size: f.size, name: f.name }, who));
-    const PART = st.part || 1500000, n = Math.ceil(f.size / PART), buf = new Uint8Array(await f.arrayBuffer());
-    for (let i = 0; i < n; i++) {
-      const sl = buf.subarray(i * PART, Math.min(f.size, (i + 1) * PART)); let bin = '';
-      for (let j = 0; j < sl.length; j += 0x8000) bin += String.fromCharCode.apply(null, sl.subarray(j, j + 0x8000));
-      await api('stUpPart', Object.assign({ id: st.id, i, data: btoa(bin) }, who)); prog((i + 1) / (n + 1));
+
+/* ---- PDF 용량 줄이기: 각 쪽을 화면용 그림(JPEG)으로 다시 만들어 새 PDF로 저장 (목차·문서 안 링크는 그대로 유지)
+ *  · 줄어든 크기가 원본의 80%보다 크면 원본을 그대로 올림 (글자만 있는 가벼운 PDF 등) */
+let stPdfjsP = null;
+function stPdfjs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return stPdfjsP || (stPdfjsP = new Promise((res, rej) => {
+    const sc = document.createElement('script'); sc.src = '../pdfjs/pdf.min.js';
+    sc.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = '../pdfjs/pdf.worker.min.js'; res(pdfjsLib); };
+    sc.onerror = () => { stPdfjsP = null; rej(new Error('pdf.js')); }; document.head.appendChild(sc);
+  }));
+}
+const ST_W = 1100, ST_Q = 0.72;   // 쪽 너비(px) · JPEG 품질
+async function stShrink(buf, onProg) {
+  const lib = await stPdfjs();
+  const doc = await lib.getDocument({ data: buf.slice(0), cMapUrl: '../pdfjs/cmaps/', cMapPacked: true, isEvalSupported: false }).promise;
+  const N = doc.numPages, pages = [];
+  const idxOf = async dest => { try { const d = typeof dest === 'string' ? await doc.getDestination(dest) : dest; if (!d) return -1; return typeof d[0] === 'number' ? d[0] : await doc.getPageIndex(d[0]); } catch (e) { return -1; } };
+  for (let i = 1; i <= N; i++) {
+    const page = await doc.getPage(i), v1 = page.getViewport({ scale: 1 });
+    const sc = Math.min(2.2, ST_W / v1.width), vp = page.getViewport({ scale: sc });
+    const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    const jpg = new Uint8Array(await (await new Promise(r => cv.toBlob(r, 'image/jpeg', ST_Q))).arrayBuffer());
+    const links = [];
+    for (const a of await page.getAnnotations()) {
+      if (a.subtype !== 'Link') continue;
+      const [x1, y1, x2, y2] = v1.convertToViewportRectangle(a.rect), r = [Math.min(x1, x2), v1.height - Math.max(y1, y2), Math.max(x1, x2), v1.height - Math.min(y1, y2)];
+      if (a.dest) { const to = await idxOf(a.dest); if (to >= 0) links.push({ r, to }); }
+      else if (a.url) links.push({ r, url: a.url });
     }
-    const r = await api('stUpEnd', Object.assign({ id: st.id, n, name: f.name, size: f.size }, who)); prog(1);
-    stAll[c] = r.pdf; toast(`${ST_NAME[c]} PDF를 올렸습니다`, 'ok'); setTimeout(drawStRows, 600);
+    pages.push({ w: v1.width, h: v1.height, iw: cv.width, ih: cv.height, jpg, links });
+    cv.width = cv.height = 1; page.cleanup(); onProg && onProg(i, N);
+  }
+  const outline = [];
+  const walk = async (arr, into) => { for (const o of arr || []) { const it = { t: String(o.title || ''), p: await idxOf(o.dest), k: [] }; if (o.items && o.items.length) await walk(o.items, it.k); if (it.p >= 0 || it.k.length) into.push(it); } };
+  try { await walk(await doc.getOutline(), outline); } catch (e) {}
+  doc.destroy();
+  return stWritePdf(pages, outline);
+}
+function stWritePdf(pages, outline) {
+  const enc = new TextEncoder(), chunks = [], offs = [];
+  let len = 0;
+  const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; chunks.push(u); len += u.length; };
+  const hex = t => { let h = 'FEFF'; for (const ch of t) { const c = ch.codePointAt(0); if (c > 0xFFFF) { const v = c - 0x10000; h += (0xD800 + (v >> 10)).toString(16).padStart(4, '0') + (0xDC00 + (v & 1023)).toString(16).padStart(4, '0'); } else h += c.toString(16).padStart(4, '0'); } return '<' + h.toUpperCase() + '>'; };
+  const lit = t => '(' + String(t).replace(/[^\x20-\x7e]/g, c => encodeURI(c)).replace(/[\\()]/g, '\\$&') + ')';
+  const n2 = x => (Math.round(x * 100) / 100).toString();
+  const P = i => 3 + i * 3;   // 쪽 i: 쪽(P) · 내용(P+1) · 그림(P+2)
+  let next = 3 + pages.length * 3;
+  const items = [];   // 목차 객체 번호 매기기
+  const number = (arr, parent) => arr.map(o => { const it = { o, id: next++, parent }; it.kids = number(o.k, it.id); return it; });
+  const outRoot = outline.length ? next++ : 0, tree = outline.length ? number(outline, outRoot) : [];
+  const obj = (id, body) => { offs[id] = len; put(id + ' 0 obj\n'); put(body); put('\nendobj\n'); };
+  put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, `<</Type/Catalog/Pages 2 0 R${outRoot ? `/Outlines ${outRoot} 0 R/PageMode/UseOutlines` : ''}>>`);
+  obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => P(i) + ' 0 R').join(' ')}]>>`);
+  pages.forEach((pg, i) => {
+    const annots = pg.links.map(l => `<</Type/Annot/Subtype/Link/Border[0 0 0]/Rect[${l.r.map(n2).join(' ')}]${l.url ? `/A<</S/URI/URI${lit(l.url)}>>` : `/Dest[${P(l.to)} 0 R/Fit]`}>>`).join('');
+    obj(P(i), `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${n2(pg.w)} ${n2(pg.h)}]/Resources<</XObject<</Im0 ${P(i) + 2} 0 R>>>>/Contents ${P(i) + 1} 0 R${annots ? `/Annots[${annots}]` : ''}>>`);
+    const cs = `q ${n2(pg.w)} 0 0 ${n2(pg.h)} 0 0 cm /Im0 Do Q`;
+    obj(P(i) + 1, `<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+    offs[P(i) + 2] = len; put(`${P(i) + 2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${pg.iw}/Height ${pg.ih}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${pg.jpg.length}>>\nstream\n`); put(pg.jpg); put('\nendstream\nendobj\n');
+  });
+  const count = arr => arr.reduce((s, it) => s + 1 + count(it.kids), 0);
+  const writeItems = arr => arr.forEach((it, j) => {
+    const prev = arr[j - 1], nx = arr[j + 1], k = it.kids;
+    obj(it.id, `<</Title ${hex(it.o.t)}/Parent ${it.parent} 0 R${prev ? `/Prev ${prev.id} 0 R` : ''}${nx ? `/Next ${nx.id} 0 R` : ''}${k.length ? `/First ${k[0].id} 0 R/Last ${k[k.length - 1].id} 0 R/Count -${k.length}` : ''}${it.o.p >= 0 ? `/Dest[${P(it.o.p)} 0 R/Fit]` : ''}>>`);
+    writeItems(k);
+  });
+  if (outRoot) { obj(outRoot, `<</Type/Outlines/First ${tree[0].id} 0 R/Last ${tree[tree.length - 1].id} 0 R/Count ${count(tree)}>>`); writeItems(tree); }
+  const xref = len;
+  let x = `xref\n0 ${next}\n0000000000 65535 f \n`;
+  for (let i = 1; i < next; i++) x += String(offs[i] || 0).padStart(10, '0') + ' 00000 n \n';
+  put(x + `trailer\n<</Size ${next}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF\n`);
+  const out = new Uint8Array(len); let o = 0; chunks.forEach(c => { out.set(c, o); o += c.length; }); return out;
+}
+
+async function stUpload(c, row) {
+  const files = [...row.querySelector('input[type=file]').files];
+  if (!files.length) return toast('PDF 파일을 선택해 주세요', 'err');
+  if (files.some(f => !/\.pdf$/i.test(f.name) && f.type !== 'application/pdf')) return toast('PDF 파일만 올릴 수 있습니다', 'err');
+  if (files.some(f => f.size > 100 * 1048576)) return toast('PDF는 100MB까지 올릴 수 있습니다', 'err');
+  const names = ((stAll[c] || {}).files || []).map(x => x.name.toLowerCase()), dup = files.filter(f => names.includes(f.name.toLowerCase()));
+  if (!confirm(`[${ST_NAME[c]}] ${files.length}개 파일을 올릴까요?\n\n${files.map(f => '· ' + f.name).join('\n')}${dup.length ? '\n\n같은 이름의 파일은 새 파일로 바뀝니다.' : ''}\n승무원 앱에 바로 반영됩니다.`)) return;
+  const btn = row.querySelector('[data-up]'), pg = row.querySelector('.st-prog'), msg = row.querySelector('.st-msg2'); btn.disabled = true;
+  const prog = (p, t) => { pg.classList.remove('hidden'); pg.querySelector('i').style.width = Math.round(p * 100) + '%'; pg.querySelector('span').textContent = Math.round(p * 100) + '%'; msg.classList.remove('hidden'); msg.textContent = t; };
+  const who = { team: auth.team, password: auth.password, cat: c }, report = [];
+  try {
+    for (let k = 0; k < files.length; k++) {
+      const f = files[k], tag = files.length > 1 ? `(${k + 1}/${files.length}) ` : '';
+      let bytes = new Uint8Array(await f.arrayBuffer());
+      // 1) 용량 줄이기
+      try {
+        const small = await stShrink(bytes, (i, n) => prog(i / n, `${tag}${f.name} · 용량 줄이는 중 ${i}/${n}쪽`));
+        if (small.length < bytes.length * 0.8) { report.push(`${f.name}: ${stMB(bytes.length)} → ${stMB(small.length)}`); bytes = small; }
+        else report.push(`${f.name}: ${stMB(bytes.length)} (원본 유지)`);
+      } catch (e) { report.push(`${f.name}: ${stMB(bytes.length)} (원본 유지)`); }
+      if (bytes.length > 100 * 1048576) throw new Error(f.name + ' — 100MB 초과');
+      // 2) 나눠서 올리기 (3조각씩 동시에)
+      const st = await api('stUpBegin', Object.assign({ size: bytes.length, name: f.name }, who));
+      const PART = st.part || 1500000, n = Math.ceil(bytes.length / PART); let done = 0, nextI = 0;
+      const b64 = sl => { let bin = ''; for (let j = 0; j < sl.length; j += 0x8000) bin += String.fromCharCode.apply(null, sl.subarray(j, j + 0x8000)); return btoa(bin); };
+      prog(0, `${tag}${f.name} · 올리는 중`);
+      const worker = async () => { while (nextI < n) { const i = nextI++; await api('stUpPart', Object.assign({ id: st.id, i, data: b64(bytes.subarray(i * PART, Math.min(bytes.length, (i + 1) * PART))) }, who)); done++; prog(done / (n + 1), `${tag}${f.name} · 올리는 중`); } };
+      await Promise.all([worker(), worker(), worker()]);
+      const r = await api('stUpEnd', Object.assign({ id: st.id, n, name: f.name, size: bytes.length }, who));
+      stAll[c] = r.pdf; prog(1, `${tag}${f.name} · 완료`);
+    }
+    toast(`${ST_NAME[c]} PDF를 올렸습니다`, 'ok'); alert('올리기 완료\n\n' + report.join('\n')); drawStRows();
   } catch (e) { toast('올리지 못했습니다: ' + e.message, 'err'); btn.disabled = false; }
 }
-async function stDelete(c) {
-  if (!confirm(`${ST_NAME[c]} PDF를 삭제할까요?\n승무원 앱에서도 볼 수 없게 됩니다.`)) return;
-  try { await api('stPdfDel', { team: auth.team, password: auth.password, cat: c }); stAll[c] = null; drawStRows(); toast('삭제했습니다', 'ok'); }
+async function stDelete(c, f, name) {
+  if (!confirm(`[${ST_NAME[c]}] ${name}\n\n이 PDF를 삭제할까요?\n승무원 앱에서도 볼 수 없게 됩니다.`)) return;
+  try { const r = await api('stPdfDel', { team: auth.team, password: auth.password, cat: c, f }); stAll[c] = r.pdf; drawStRows(); toast('삭제했습니다', 'ok'); }
   catch (e) { toast(e.message, 'err'); }
 }
 </script>
@@ -830,6 +923,7 @@ async function stDelete(c) {
 .st-row2{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
 .st-hd2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.st-hd2 b{font-size:15.5px;color:#042C53;min-width:44px}.st-hd2 span{color:#5f7186;font-size:13px}.st-hd2 .none{color:#9aa5b1}
 .st-cur{display:flex;flex-direction:column;gap:4px;border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;background:#f7fafe;margin-bottom:12px}.st-cur b{color:#042C53}.st-cur span{color:#6b7684;font-size:13px}
+.st-files{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}.st-files li{display:flex;align-items:center;gap:10px;background:#f7fafe;border:1px solid #e3e8ef;border-radius:10px;padding:8px 10px}.st-files li>div{flex:1;min-width:0;display:flex;flex-direction:column}.st-files b{font-size:14px;color:#042C53;word-break:break-all}.st-files span{font-size:12px;color:#6b7684}.st-msg2{font-size:12.5px;color:#5f7186;margin:6px 0 0}.st-msg2.hidden{display:none}
 .st-up{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.st-up input{flex:1;min-width:200px}
 .st-prog{display:flex;align-items:center;gap:10px;margin-top:10px}.st-prog>div{flex:1;height:8px;background:#e6edf5;border-radius:99px;overflow:hidden}.st-prog i{display:block;height:100%;width:0;background:#185FA5;transition:width .2s}.st-prog span{font-size:12.5px;color:#5f7186;min-width:38px;text-align:right}.st-prog.hidden{display:none}
 </style>
