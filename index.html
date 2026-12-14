@@ -2973,7 +2973,8 @@ function autoOffline() {   // 로그인 후 · 인터넷 연결될 때 자동으
   const cn = navigator.connection || {};
   if (!navigator.onLine || cn.saveData || /2g/.test(cn.effectiveType || '') || !profile || !('caches' in window)) return;
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-  setTimeout(async () => { await docOffline('guide'); await docOffline('together'); await docOffline('notice'); }, 4000);
+  // 앱에 들어 있던 기본 문서(그림 묶음)는 더 이상 쓰지 않음 → 폰에 저장된 것 지우기 (관리자 화면에서 올린 PDF만 사용)
+  setTimeout(async () => { try { const c = await caches.open('we-docs'); for (const req of await c.keys()) if (/\/(docs|guide)\//.test(new URL(req.url).pathname)) await c.delete(req); Object.keys(localStorage).filter(k => /^we_docs_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {} }, 3000);
 }
 window.addEventListener('online', autoOffline);
 { const _sa = startApp; startApp = async function () { const r = await _sa.apply(this, arguments); autoOffline(); return r; }; }
@@ -3128,7 +3129,7 @@ const DOC_CATS = ['DP', 'CC', 'NOTICE', 'TOGETHER', 'GUIDE'].concat(ST_CATS);   
 const DOC_TITLE = { DP: 'DP Procedures', CC: 'CC Procedures', NOTICE: 'Cabin Crew Notice', TOGETHER: 'WE: Together', GUIDE: 'Cabin Report Guide' };
 const docInfo = () => { try { return JSON.parse(localStorage.getItem('we_doc_info') || '{}'); } catch (e) { return {}; } };
 const docFiles = () => { try { return JSON.parse(localStorage.getItem('we_doc_files') || '{}'); } catch (e) { return {}; } };
-const stSortF = (a, b) => String(a.name).localeCompare(String(b.name), 'en', { numeric: true, sensitivity: 'base' });
+const stSortF = (a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(a.name).localeCompare(String(b.name), 'en', { numeric: true, sensitivity: 'base' });
 const stKey = (c, f) => '/__station_' + c + '_' + f + '.pdf', stVk = (c, f) => 'we_st_v_' + c + '_' + f;
 const stHas = (c, x) => localStorage.getItem(stVk(c, x.f)) === x.v;   // 이 기기에 최신판이 저장되어 있는지
 const stWho = () => ({ name: profile.name, empNo: profile.empNo, password: profile.pw });
@@ -3141,7 +3142,17 @@ function stSaveInfo(all) {
   } catch (e) {}
 }
 async function stInfo() { const all = (await api('stPdfInfo', stWho())).pdfs || {}; stSaveInfo(all); return all; }
-// 조각을 4개씩 동시에 받아 하나의 PDF로 합쳐 기기에 저장
+// 조각 하나 받기 — 60초 안에 안 오거나 실패하면 최대 3번까지 다시 시도 (파일이 바뀌었거나 지워졌으면 바로 중단)
+async function stPart(c, x, i) {
+  let err;
+  for (let k = 0; k < 3; k++) {
+    try {
+      return await Promise.race([api('stPdfPart', Object.assign(stWho(), { cat: c, f: x.f, i, v: x.v })), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 60000))]);
+    } catch (e) { err = e; if (/new file|removed|password|employee|birth/i.test(e.message || '')) throw e; await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
+  }
+  throw err;
+}
+// 조각을 3개씩 동시에 받아 하나의 PDF로 합쳐 기기에 저장
 const stDl = {};
 function stDownload(c, x, onProg) {
   const k = c + '_' + x.f;
@@ -3149,8 +3160,8 @@ function stDownload(c, x, onProg) {
   const job = { v: x.v, cbs: [onProg] };
   job.p = (async () => {
     const parts = new Array(x.parts); let next = 0, done = 0;
-    const worker = async () => { while (next < x.parts) { const i = next++; const r = await api('stPdfPart', Object.assign(stWho(), { cat: c, f: x.f, i, v: x.v })); parts[i] = b64ToBytes(r.data); done++; job.cbs.forEach(f => f && f(done, x.parts)); } };
-    await Promise.all(Array.from({ length: Math.min(4, x.parts) }, worker));
+    const worker = async () => { while (next < x.parts) { const i = next++; const r = await stPart(c, x, i); parts[i] = b64ToBytes(r.data); done++; job.cbs.forEach(f => f && f(done, x.parts)); } };
+    await Promise.all(Array.from({ length: Math.min(3, x.parts) }, worker));
     const blob = new Blob(parts, { type: 'application/pdf' });
     try { await (await caches.open('we-docs')).put(stKey(c, x.f), new Response(blob, { headers: { 'Content-Type': 'application/pdf' } })); localStorage.setItem(stVk(c, x.f), x.v); } catch (e) {}
     return blob.arrayBuffer();
@@ -3199,36 +3210,38 @@ async function openStation() {
   box.querySelector('.gv-x').onclick = () => { box.remove(); document.body.style.overflow = ''; };
   const draw = all => ST_CATS.forEach(c => { const el = box.querySelector(`[data-s="${c}"]`), fs = (all[c] && all[c].files) || []; el.textContent = !fs.length ? 'No data' : fs.every(x => stHas(c, x)) ? '✓ Offline' : ''; });
   draw(Object.fromEntries(ST_CATS.map(c => [c, { files: docFiles()[c] || [] }])));
-  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => openStationPdf(b.dataset.c));
+  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => openStationPdf(b.dataset.c, 'Station INFO · ' + b.dataset.c, { list: true }));
   if (navigator.onLine && profile && sessionValid()) { try { draw(await stInfo()); } catch (e) {} }
 }
 // 문서 열기: 파일이 1개면 바로 열고, 여러 개면 목록(abc 순)에서 고르기
-async function openStationPdf(cat, title) {
+async function openStationPdf(cat, title, opt) {
+  opt = opt || {};
   title = title || DOC_TITLE[cat] || 'Station INFO · ' + cat;
   let fs = docFiles()[cat];
   if (navigator.onLine && profile && sessionValid() && !(fs && fs.length)) { try { fs = (await stInfo())[cat]; fs = fs ? fs.files : []; } catch (e) {} }
   fs = (fs || []).slice().sort(stSortF);
-  if (fs.length <= 1) return openPdfFile(cat, fs[0] || null, title);
+  if (!opt.list && fs.length <= 1) return openPdfFile(cat, fs[0] || null, title);
   const box = document.createElement('div');
   box.className = 'guide-view st-pick st-files';
   const nm = n => String(n).replace(/\.pdf$/i, '');
-  const list = arr => arr.map(x => `<button type="button" class="st-item" data-f="${esc(x.f)}"><b>${esc(nm(x.name))}</b><span class="st-sub">${stHas(cat, x) ? '✓ Offline' : ''}</span><i aria-hidden="true">›</i></button>`).join('');
-  box.innerHTML = `<div class="gv-bar"><b>${esc(title)}</b><button type="button" class="gv-x" aria-label="Close">✕</button></div>
-    <div class="st-body"><div class="st-list">${list(fs)}</div></div>`;
+  const list = arr => arr.map(x => `<button type="button" class="st-item" data-f="${esc(x.f)}"><b>${x.pin ? '📌 ' : ''}${esc(nm(x.name))}</b><span class="st-sub">${stHas(cat, x) ? '✓ Offline' : ''}</span><i aria-hidden="true">›</i></button>`).join('');
+  box.innerHTML = `<div class="gv-bar">${opt.list ? '<button type="button" class="gv-x gv-back" aria-label="Back">‹</button>' : ''}<b>${esc(title)}</b>${opt.list ? '' : '<button type="button" class="gv-x" aria-label="Close">✕</button>'}</div>
+    <div class="st-body"><div class="st-list">${fs.length ? list(fs) : '<p class="st-none">No data</p>'}</div></div>`;
   document.body.appendChild(box); document.body.style.overflow = 'hidden';
   box.querySelector('.gv-x').onclick = () => { box.remove(); if (!document.querySelector('.guide-view')) document.body.style.overflow = ''; };
-  const bind = () => box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const x = fs.find(y => y.f === b.dataset.f); if (x) openPdfFile(cat, x, nm(x.name)); });
+  const bind = () => box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const x = fs.find(y => y.f === b.dataset.f); if (x) openPdfFile(cat, x, nm(x.name), { back: true }); });
   bind();
   if (navigator.onLine && profile && sessionValid()) { try { const a = (await stInfo())[cat]; fs = (a ? a.files : []).slice().sort(stSortF); box.querySelector('.st-list').innerHTML = fs.length ? list(fs) : '<p class="st-none">No data</p>'; bind(); } catch (e) {} }
 }
-async function openPdfFile(cat, file, title) {
+async function openPdfFile(cat, file, title, opt) {
+  opt = opt || {};
   const box = document.createElement('div');
   box.className = 'guide-view doc-view st-pdf';
-  box.innerHTML = `<div class="gv-bar"><b>${esc(title)}</b>
+  box.innerHTML = `<div class="gv-bar">${opt.back ? '<button type="button" class="gv-x gv-back" data-a="x" aria-label="Back">‹</button>' : ''}<b>${esc(title)}</b>
       <button type="button" class="dv-btn dv-off" data-a="off"></button>
       <button type="button" class="dv-btn hidden" data-a="toc">Contents</button>
       <button type="button" class="dv-btn" data-a="out" aria-label="Zoom out">－</button><button type="button" class="dv-btn" data-a="in" aria-label="Zoom in">＋</button>
-      <button type="button" class="gv-x" data-a="x" aria-label="Close">✕</button></div>
+      ${opt.back ? '' : '<button type="button" class="gv-x" data-a="x" aria-label="Close">✕</button>'}</div>
     <div class="gv-body doc"><div class="st-msg">Loading...</div><div class="dv-pages"></div></div>
     <div class="dv-num hidden"><span class="st-num">1</span> / <span class="st-tot">1</span></div>
     <button type="button" class="dv-back hidden" data-a="back">↩ Back to Contents</button>
@@ -3244,22 +3257,25 @@ async function openPdfFile(cat, file, title) {
   offDraw(); offBtn.onclick = () => toast(fid && localStorage.getItem(stVk(cat, fid)) ? 'Saved on this phone — available offline.' : 'It will be saved automatically once you\'re online.');
   // 1) PDF 가져오기: 최신판이 저장되어 있으면 그대로, 아니면 받아서 저장
   if (!fid) return setMsg(navigator.onLine ? 'No data' : 'Not saved on this phone yet. It will be saved automatically once you\'re online.');
-  let buf = null, info = null;
-  if (navigator.onLine && profile && sessionValid()) {
-    try { const a = (await stInfo())[cat]; info = (a ? a.files : []).find(x => x.f === fid) || null; } catch (e) { info = undefined; }
-  }
-  if (closed) return;
-  if (info) {
-    if (stHas(cat, info)) buf = await stCached(cat, fid);
-    if (!buf) {
-      try { buf = await stDownload(cat, info, (n, t) => setMsg(`Loading... ${Math.round(n / t * 100)}%`)); offDraw(); }
-      catch (e) { buf = await stCached(cat, fid); if (!buf) return setMsg('Couldn\'t load. Please try again later.'); }
-    }
-  } else if (info === null && navigator.onLine) {
-    return setMsg('No data');
+  // 저장된 파일이 있으면 서버 확인 없이 바로 열기 (새 판은 뒤에서 확인해서 받아 둠)
+  let buf = localStorage.getItem(stVk(cat, fid)) ? await stCached(cat, fid) : null;
+  const online = navigator.onLine && profile && sessionValid();
+  if (buf) {
+    if (online) stInfo().then(all => { const x = ((all[cat] || {}).files || []).find(y => y.f === fid); if (x && !stHas(cat, x)) stDownload(cat, x).then(() => { if (!closed) toast('A newer version is ready. Reopen to see it.', 'ok'); }).catch(() => {}); }).catch(() => {});
+  } else if (!online) {
+    return setMsg('Not saved on this phone yet. It will be saved automatically once you\'re online.');
   } else {
-    buf = await stCached(cat, fid);
-    if (!buf) return setMsg(navigator.onLine ? 'No data' : 'Not saved on this phone yet. It will be saved automatically once you\'re online.');
+    let info = file.parts ? file : null;
+    const get = x => stDownload(cat, x, (n, t) => setMsg(`Loading... ${Math.round(n / t * 100)}%`));
+    try {
+      if (!info) throw new Error('info');
+      buf = await get(info);
+    } catch (e) {   // 목록이 오래됐으면 서버에서 다시 확인 후 한 번 더
+      if (closed) return;
+      try { const all = await stInfo(); info = ((all[cat] || {}).files || []).find(y => y.f === fid); if (!info) return setMsg('This file has been removed.'); buf = await get(info); }
+      catch (e2) { return setMsg('Couldn\'t load. Please check your connection and try again.'); }
+    }
+    offDraw();
   }
   if (closed) return;
   // 2) 그리기
@@ -3349,7 +3365,7 @@ async function openStationApt(apt) {
   if (hit.length) return openPdfFile(cat, hit[0], String(hit[0].name).replace(/\.pdf$/i, ''));
   return openStationPdf(cat, 'Station INFO · ' + cat);
 }
-{ const _sa = startApp; startApp = async function () { const r = await _sa.apply(this, arguments); setTimeout(stSync, 4000); return r; }; }
+{ const _sa = startApp; startApp = async function () { const r = await _sa.apply(this, arguments); setTimeout(stSync, 8000); return r; }; }
 addEventListener('online', () => setTimeout(stSync, 3000));
 </script>
 <style>
@@ -3358,6 +3374,7 @@ addEventListener('online', () => setTimeout(stSync, 3000));
 .st-pick .st-item{display:flex;align-items:center;gap:12px;border:0;background:#fff;border-radius:16px;min-height:62px;padding:0 18px;text-align:left;cursor:pointer;box-shadow:0 1px 3px rgba(4,44,83,.06);font:inherit}
 .st-pick .st-item b{font-size:19px;color:#042C53;letter-spacing:1px;flex:1}.st-pick .st-sub{color:#2E9E6A;font-size:12.5px;font-weight:700}.st-pick .st-item i{font-style:normal;color:#9DB3CC;font-size:22px}
 .day-st{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #cfe0f3;background:#f3f8fe;border-radius:12px;padding:11px 14px;margin:10px 0 0;font:inherit;cursor:pointer;text-align:left}.day-st b{flex:1;color:#185FA5;font-size:15px}.day-st i{font-style:normal;color:#9DB3CC;font-size:20px}.day-st+.day-note,.day-st+.day-st{margin-top:8px}.day-st+.day-note{margin-top:12px}
+.gv-back{font-size:30px!important;line-height:1;padding-bottom:4px;margin-right:4px}.gv-bar .gv-back+b{flex:1}
 .st-pdf{z-index:401}.st-files{z-index:400}.st-pick .st-item b{word-break:break-word}.st-files .st-item b{font-size:16px;letter-spacing:0}.st-none{text-align:center;color:#5f7186;font-weight:600;padding:30px 0}
 .st-pdf .st-msg{color:#5f7186;text-align:center;padding:40px 16px;font-weight:600}.st-pdf .st-msg.hidden{display:none}
 .st-pdf .dv-pg canvas{display:block;width:100%;height:auto}
@@ -3408,11 +3425,11 @@ updTz();
 /* 문서 버튼: 관리자가 올린 PDF가 있으면 PDF로 보기 (없으면 앱에 들어 있는 기본 문서) — DP·CC 업무절차는 PDF만 */
 const DOC_MAP = { notice: 'NOTICE', together: 'TOGETHER', guide: 'GUIDE' };
 const hasPdf = c => !!(docInfo()[c] || (docFiles()[c] || []).length);
-{ const _od = openDoc; openDoc = function (id) { const c = DOC_MAP[id]; if (c && hasPdf(c)) return openStationPdf(c); return _od.apply(this, arguments); }; }
+{ const _od = openDoc; openDoc = function (id) { const c = DOC_MAP[id]; if (c) return openStationPdf(c); return _od.apply(this, arguments); }; }
 $$('.h-menu [data-doc]').forEach(b => b.onclick = () => openDoc(b.dataset.doc));
 $$('.h-menu [data-pdoc]').forEach(b => b.onclick = () => openStationPdf(b.dataset.pdoc));
 // 기본 문서(그림) 자동 저장은 관리자 PDF가 없을 때만
-{ const _dof = docOffline; docOffline = function (id) { const c = DOC_MAP[id]; if (c && hasPdf(c)) return Promise.resolve(); return _dof.apply(this, arguments); }; }
+{ docOffline = function () { return Promise.resolve(); }; }
 </script>
 </body>
 </html>
