@@ -1860,6 +1860,7 @@ function showDayFlights(day, list, opt) {
     ${list.length && !view ? `<button type="button" class="day-crew-btn" data-c="crew">👥 Crew Information <span>▾</span></button>
     <div class="day-memo hidden" id="dayMemo"></div>
     <button class="btn primary day-go" data-c="go">Write Cabin Report</button>` : ''}
+    ${view && list.length && typeof aptStations === 'function' ? aptStations(list).map(a => `<button type="button" class="day-st" data-st="${esc(a)}"><span>📍</span><b>Station INFO · ${esc(a)}</b><i aria-hidden="true">›</i></button>`).join('') : ''}
     ${view ? `<div class="day-note"><div class="dn-hd"><b>📝 Memo</b><small>🔒 Private</small></div>${memoTxt ? `<div class="dn-view">${esc(memoTxt)}</div>` : '<p class="hint" style="margin:0">No data</p>'}</div>${list.length ? '<button class="btn primary day-go" data-c="go" style="margin-top:12px">Write Cabin Report</button>' : ''}</div>`
     : `<div class="day-note"><div class="dn-hd"><b>📝 Memo</b><small>🔒 Private</small></div>
       <textarea id="dayNote" rows="3">${esc(memoTxt)}</textarea>
@@ -1881,6 +1882,7 @@ function showDayFlights(day, list, opt) {
     toast('Memo deleted.', 'ok');
     if (typeof markCalDays === 'function') markCalDays();
   };
+  box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => openStationApt(b.dataset.st));
   const memo = $('#dayMemo', box);
   const draw = () => { if (!memo) return; memo.innerHTML = memoHTML(); const ed = memo.querySelector('[data-c=duty]'); if (ed) ed.onclick = editDuty; };
   draw();
@@ -3125,25 +3127,44 @@ const ST_CATS = ['KOR', 'JPN', 'CHN', 'VNM', 'USA'];   // Station INFO 국가별
 const DOC_CATS = ['DP', 'CC', 'NOTICE', 'TOGETHER', 'GUIDE'].concat(ST_CATS);   // 관리자가 올리는 PDF 전체
 const DOC_TITLE = { DP: 'DP Procedures', CC: 'CC Procedures', NOTICE: 'Cabin Crew Notice', TOGETHER: 'WE: Together', GUIDE: 'Cabin Report Guide' };
 const docInfo = () => { try { return JSON.parse(localStorage.getItem('we_doc_info') || '{}'); } catch (e) { return {}; } };
-const stKey = c => '/__station_' + c + '.pdf', stVk = c => 'we_st_v_' + c;
+const docFiles = () => { try { return JSON.parse(localStorage.getItem('we_doc_files') || '{}'); } catch (e) { return {}; } };
+const stSortF = (a, b) => String(a.name).localeCompare(String(b.name), 'en', { numeric: true, sensitivity: 'base' });
+const stKey = (c, f) => '/__station_' + c + '_' + f + '.pdf', stVk = (c, f) => 'we_st_v_' + c + '_' + f;
+const stHas = (c, x) => localStorage.getItem(stVk(c, x.f)) === x.v;   // 이 기기에 최신판이 저장되어 있는지
 const stWho = () => ({ name: profile.name, empNo: profile.empNo, password: profile.pw });
 const b64ToBytes = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
-async function stCached(c) { try { const r = await (await caches.open('we-docs')).match(stKey(c)); return r ? await r.arrayBuffer() : null; } catch (e) { return null; } }
+async function stCached(c, f) { try { const r = await (await caches.open('we-docs')).match(stKey(c, f)); return r ? await r.arrayBuffer() : null; } catch (e) { return null; } }
+function stSaveInfo(all) {
+  try {
+    localStorage.setItem('we_doc_info', JSON.stringify(Object.fromEntries(DOC_CATS.map(c => [c, all[c] ? all[c].v : '']))));
+    localStorage.setItem('we_doc_files', JSON.stringify(Object.fromEntries(DOC_CATS.map(c => [c, all[c] ? all[c].files : []]))));
+  } catch (e) {}
+}
+async function stInfo() { const all = (await api('stPdfInfo', stWho())).pdfs || {}; stSaveInfo(all); return all; }
+// 조각을 4개씩 동시에 받아 하나의 PDF로 합쳐 기기에 저장
 const stDl = {};
-function stDownload(c, info, onProg) {
-  if (stDl[c] && stDl[c].v === info.v) { stDl[c].cbs.push(onProg); return stDl[c].p; }
-  const job = { v: info.v, cbs: [onProg] };
+function stDownload(c, x, onProg) {
+  const k = c + '_' + x.f;
+  if (stDl[k] && stDl[k].v === x.v) { stDl[k].cbs.push(onProg); return stDl[k].p; }
+  const job = { v: x.v, cbs: [onProg] };
   job.p = (async () => {
-    const parts = [];
-    for (let i = 0; i < info.parts; i++) {
-      const r = await api('stPdfPart', Object.assign(stWho(), { cat: c, i, v: info.v }));
-      parts.push(b64ToBytes(r.data)); job.cbs.forEach(f => f && f(i + 1, info.parts));
-    }
+    const parts = new Array(x.parts); let next = 0, done = 0;
+    const worker = async () => { while (next < x.parts) { const i = next++; const r = await api('stPdfPart', Object.assign(stWho(), { cat: c, f: x.f, i, v: x.v })); parts[i] = b64ToBytes(r.data); done++; job.cbs.forEach(f => f && f(done, x.parts)); } };
+    await Promise.all(Array.from({ length: Math.min(4, x.parts) }, worker));
     const blob = new Blob(parts, { type: 'application/pdf' });
-    try { await (await caches.open('we-docs')).put(stKey(c), new Response(blob, { headers: { 'Content-Type': 'application/pdf' } })); localStorage.setItem(stVk(c), info.v); } catch (e) {}
+    try { await (await caches.open('we-docs')).put(stKey(c, x.f), new Response(blob, { headers: { 'Content-Type': 'application/pdf' } })); localStorage.setItem(stVk(c, x.f), x.v); } catch (e) {}
     return blob.arrayBuffer();
-  })().finally(() => { if (stDl[c] === job) delete stDl[c]; });
-  stDl[c] = job; return job.p;
+  })().finally(() => { if (stDl[k] === job) delete stDl[k]; });
+  stDl[k] = job; return job.p;
+}
+// 더 이상 없는 파일·예전 형식으로 저장된 파일 지우기
+async function stPrune(all) {
+  try {
+    const cache = await caches.open('we-docs'), keep = new Set();
+    DOC_CATS.forEach(c => ((all[c] || {}).files || []).forEach(x => keep.add(stKey(c, x.f))));
+    for (const req of await cache.keys()) { const u = new URL(req.url).pathname; if (/\/__station_/.test(u) && !keep.has(u.slice(u.lastIndexOf('/__station_')))) await cache.delete(req); }
+    Object.keys(localStorage).filter(k => /^we_st_v_/.test(k)).forEach(k => { const m = k.match(/^we_st_v_([A-Z]+)_(.+)$/); if (!m || !keep.has(stKey(m[1], m[2]))) localStorage.removeItem(k); });
+  } catch (e) {}
 }
 let pdfjsP = null;
 function loadPdfjs() {
@@ -3158,14 +3179,12 @@ function loadPdfjs() {
 // 로그인·온라인일 때 새 Station INFO가 있으면 미리 받아 둠 (데이터 절약 모드·2G에서는 건너뜀) + 뷰어 파일도 미리 저장
 async function stSync() {
   if (!navigator.onLine || !profile || !profile.pw || !sessionValid()) return;
-  const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+  const cn = navigator.connection; if (cn && (cn.saveData || /2g/.test(cn.effectiveType || ''))) return;
   try {
-    const r = await api('stPdfInfo', stWho()), all = r.pdfs || {};
-    try { localStorage.setItem('we_doc_info', JSON.stringify(Object.fromEntries(DOC_CATS.map(c => [c, all[c] ? all[c].v : ''])))); } catch (e) {}
-    for (const c of DOC_CATS) {
-      const inf = all[c];
-      if (!inf) { if (localStorage.getItem(stVk(c))) { localStorage.removeItem(stVk(c)); try { (await caches.open('we-docs')).delete(stKey(c)); } catch (e) {} } continue; }
-      if (localStorage.getItem(stVk(c)) !== inf.v || !(await stCached(c))) await stDownload(c, inf);
+    const all = await stInfo();
+    await stPrune(all);
+    for (const c of DOC_CATS) for (const x of ((all[c] || {}).files || [])) {
+      if (!stHas(c, x) || !(await stCached(c, x.f))) { try { await stDownload(c, x); } catch (e) {} }
     }
     ['pdfjs/pdf.min.js', 'pdfjs/pdf.worker.min.js'].forEach(u => fetch(u).catch(() => {}));
   } catch (e) {}
@@ -3178,15 +3197,34 @@ async function openStation() {
     <div class="st-body"><div class="st-list">${ST_CATS.map(c => `<button type="button" class="st-item" data-c="${c}"><b>${c}</b><span class="st-sub" data-s="${c}"></span><i aria-hidden="true">›</i></button>`).join('')}</div></div>`;
   document.body.appendChild(box); document.body.style.overflow = 'hidden';
   box.querySelector('.gv-x').onclick = () => { box.remove(); document.body.style.overflow = ''; };
-  const draw = all => ST_CATS.forEach(c => { const el = box.querySelector(`[data-s="${c}"]`); const has = localStorage.getItem(stVk(c)); el.textContent = all ? (all[c] ? (has === all[c].v ? '✓ Offline' : '') : 'No data') : (has ? '✓ Offline' : ''); });
-  draw(null);
+  const draw = all => ST_CATS.forEach(c => { const el = box.querySelector(`[data-s="${c}"]`), fs = (all[c] && all[c].files) || []; el.textContent = !fs.length ? 'No data' : fs.every(x => stHas(c, x)) ? '✓ Offline' : ''; });
+  draw(Object.fromEntries(ST_CATS.map(c => [c, { files: docFiles()[c] || [] }])));
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => openStationPdf(b.dataset.c));
-  if (navigator.onLine && profile && sessionValid()) { try { draw((await api('stPdfInfo', stWho())).pdfs || {}); } catch (e) {} }
+  if (navigator.onLine && profile && sessionValid()) { try { draw(await stInfo()); } catch (e) {} }
 }
+// 문서 열기: 파일이 1개면 바로 열고, 여러 개면 목록(abc 순)에서 고르기
 async function openStationPdf(cat, title) {
+  title = title || DOC_TITLE[cat] || 'Station INFO · ' + cat;
+  let fs = docFiles()[cat];
+  if (navigator.onLine && profile && sessionValid() && !(fs && fs.length)) { try { fs = (await stInfo())[cat]; fs = fs ? fs.files : []; } catch (e) {} }
+  fs = (fs || []).slice().sort(stSortF);
+  if (fs.length <= 1) return openPdfFile(cat, fs[0] || null, title);
+  const box = document.createElement('div');
+  box.className = 'guide-view st-pick st-files';
+  const nm = n => String(n).replace(/\.pdf$/i, '');
+  const list = arr => arr.map(x => `<button type="button" class="st-item" data-f="${esc(x.f)}"><b>${esc(nm(x.name))}</b><span class="st-sub">${stHas(cat, x) ? '✓ Offline' : ''}</span><i aria-hidden="true">›</i></button>`).join('');
+  box.innerHTML = `<div class="gv-bar"><b>${esc(title)}</b><button type="button" class="gv-x" aria-label="Close">✕</button></div>
+    <div class="st-body"><div class="st-list">${list(fs)}</div></div>`;
+  document.body.appendChild(box); document.body.style.overflow = 'hidden';
+  box.querySelector('.gv-x').onclick = () => { box.remove(); if (!document.querySelector('.guide-view')) document.body.style.overflow = ''; };
+  const bind = () => box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const x = fs.find(y => y.f === b.dataset.f); if (x) openPdfFile(cat, x, nm(x.name)); });
+  bind();
+  if (navigator.onLine && profile && sessionValid()) { try { const a = (await stInfo())[cat]; fs = (a ? a.files : []).slice().sort(stSortF); box.querySelector('.st-list').innerHTML = fs.length ? list(fs) : '<p class="st-none">No data</p>'; bind(); } catch (e) {} }
+}
+async function openPdfFile(cat, file, title) {
   const box = document.createElement('div');
   box.className = 'guide-view doc-view st-pdf';
-  box.innerHTML = `<div class="gv-bar"><b>${esc(title || DOC_TITLE[cat] || 'Station INFO · ' + cat)}</b>
+  box.innerHTML = `<div class="gv-bar"><b>${esc(title)}</b>
       <button type="button" class="dv-btn dv-off" data-a="off"></button>
       <button type="button" class="dv-btn hidden" data-a="toc">Contents</button>
       <button type="button" class="dv-btn" data-a="out" aria-label="Zoom out">－</button><button type="button" class="dv-btn" data-a="in" aria-label="Zoom in">＋</button>
@@ -3198,27 +3236,29 @@ async function openStationPdf(cat, title) {
   document.body.appendChild(box); document.body.style.overflow = 'hidden';
   const q = s => box.querySelector(s), body = q('.gv-body'), wrap = q('.dv-pages'), msg = q('.st-msg'), toc = q('.dv-toc'), offBtn = q('[data-a=off]'), backBtn = q('[data-a=back]');
   let pdf = null, closed = false, zoom = 100, io = null, unload = null, seen = null;
-  const cleanup = () => { closed = true; [io, unload, seen].forEach(o => o && o.disconnect()); try { pdf && pdf.destroy(); } catch (e) {} box.remove(); document.body.style.overflow = ''; };
+  const cleanup = () => { closed = true; [io, unload, seen].forEach(o => o && o.disconnect()); try { pdf && pdf.destroy(); } catch (e) {} box.remove(); if (!document.querySelector('.guide-view')) document.body.style.overflow = ''; };
   q('[data-a=x]').onclick = cleanup;
   const setMsg = t => { msg.textContent = t; msg.classList.toggle('hidden', !t); };
-  const offDraw = () => { offBtn.textContent = localStorage.getItem(stVk(cat)) ? '✓ Offline' : '📥'; };
-  offDraw(); offBtn.onclick = () => toast(localStorage.getItem(stVk(cat)) ? 'Saved on this phone — available offline.' : 'It will be saved automatically once you\'re online.');
+  const fid = file && file.f;
+  const offDraw = () => { offBtn.textContent = fid && localStorage.getItem(stVk(cat, fid)) ? '✓ Offline' : '📥'; };
+  offDraw(); offBtn.onclick = () => toast(fid && localStorage.getItem(stVk(cat, fid)) ? 'Saved on this phone — available offline.' : 'It will be saved automatically once you\'re online.');
   // 1) PDF 가져오기: 최신판이 저장되어 있으면 그대로, 아니면 받아서 저장
+  if (!fid) return setMsg(navigator.onLine ? 'No data' : 'Not saved on this phone yet. It will be saved automatically once you\'re online.');
   let buf = null, info = null;
   if (navigator.onLine && profile && sessionValid()) {
-    try { info = ((await api('stPdfInfo', stWho())).pdfs || {})[cat] || null; } catch (e) { info = undefined; }
+    try { const a = (await stInfo())[cat]; info = (a ? a.files : []).find(x => x.f === fid) || null; } catch (e) { info = undefined; }
   }
   if (closed) return;
   if (info) {
-    if (localStorage.getItem(stVk(cat)) === info.v) buf = await stCached(cat);
+    if (stHas(cat, info)) buf = await stCached(cat, fid);
     if (!buf) {
       try { buf = await stDownload(cat, info, (n, t) => setMsg(`Loading... ${Math.round(n / t * 100)}%`)); offDraw(); }
-      catch (e) { buf = await stCached(cat); if (!buf) return setMsg('Couldn\'t load. Please try again later.'); }
+      catch (e) { buf = await stCached(cat, fid); if (!buf) return setMsg('Couldn\'t load. Please try again later.'); }
     }
   } else if (info === null && navigator.onLine) {
     return setMsg('No data');
   } else {
-    buf = await stCached(cat);
+    buf = await stCached(cat, fid);
     if (!buf) return setMsg(navigator.onLine ? 'No data' : 'Not saved on this phone yet. It will be saved automatically once you\'re online.');
   }
   if (closed) return;
@@ -3284,6 +3324,31 @@ async function openStationPdf(cat, title) {
     }
   } catch (e) {}
 }
+/* 노선별 Station INFO — 공항 3글자 코드 → 국가 */
+const APT_CC = {
+  JPN: 'NRT HND KIX ITM UKB FUK CTS OKA NGO KOJ KMJ HIJ OKJ TAK MYJ SDJ KIJ NGS OIT FSZ TOY KMQ AOJ AXT HKD ISG MMY KMI IBR UBJ',
+  CHN: 'PEK PKX PVG SHA CAN SZX TAO YNT DLC SHE HRB CGQ TSN NKG HGH XMN CSX WUH CTU TFU CKG XIY KMG SYX HAK NGB WEH YNJ JMU',
+  VNM: 'SGN HAN DAD CXR PQC HPH VCA HUI VDO DLI VII',
+  USA: 'LAX SFO SEA JFK LAS HNL GUM SPN ANC ORD ATL DFW IAD EWR BOS',
+  KOR: KR_APT.join(' ')
+};
+const aptCat = a => { a = String(a || '').toUpperCase(); return Object.keys(APT_CC).find(c => APT_CC[c].split(' ').includes(a)) || ''; };
+// 그날 비행의 Station: 노선의 모든 공항 (비행 순서대로, 중복 없이)
+function aptStations(list) {
+  const all = [], add = a => { a = String(a || '').trim().toUpperCase(); if (/^[A-Z]{3}$/.test(a) && !all.includes(a)) all.push(a); };
+  list.forEach(f => { add(f.dep); add(f.arr); });
+  return all;
+}
+// 공항 버튼 → 그 나라 Station INFO (파일 이름에 공항 코드가 있으면 그 파일을 바로 열기)
+async function openStationApt(apt) {
+  const cat = aptCat(apt);
+  if (!cat) return openStation();
+  let fs = docFiles()[cat] || [];
+  if (!fs.length && navigator.onLine && profile && sessionValid()) { try { const a = (await stInfo())[cat]; fs = a ? a.files : []; } catch (e) {} }
+  const nm = x => String(x.name).toUpperCase(), hit = fs.filter(x => nm(x).startsWith(apt)).concat(fs.filter(x => !nm(x).startsWith(apt) && new RegExp('(^|[^A-Z])' + apt + '([^A-Z]|$)').test(nm(x))));   // 파일 이름이 공항 코드로 시작 (예: KIXStation_INFO.pdf) 또는 이름 안에 코드가 따로 있음
+  if (hit.length) return openPdfFile(cat, hit[0], String(hit[0].name).replace(/\.pdf$/i, ''));
+  return openStationPdf(cat, 'Station INFO · ' + cat);
+}
 { const _sa = startApp; startApp = async function () { const r = await _sa.apply(this, arguments); setTimeout(stSync, 4000); return r; }; }
 addEventListener('online', () => setTimeout(stSync, 3000));
 </script>
@@ -3292,7 +3357,8 @@ addEventListener('online', () => setTimeout(stSync, 3000));
 .st-pick .st-list{display:flex;flex-direction:column;gap:10px}
 .st-pick .st-item{display:flex;align-items:center;gap:12px;border:0;background:#fff;border-radius:16px;min-height:62px;padding:0 18px;text-align:left;cursor:pointer;box-shadow:0 1px 3px rgba(4,44,83,.06);font:inherit}
 .st-pick .st-item b{font-size:19px;color:#042C53;letter-spacing:1px;flex:1}.st-pick .st-sub{color:#2E9E6A;font-size:12.5px;font-weight:700}.st-pick .st-item i{font-style:normal;color:#9DB3CC;font-size:22px}
-.st-pdf{z-index:401}
+.day-st{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #cfe0f3;background:#f3f8fe;border-radius:12px;padding:11px 14px;margin:10px 0 0;font:inherit;cursor:pointer;text-align:left}.day-st b{flex:1;color:#185FA5;font-size:15px}.day-st i{font-style:normal;color:#9DB3CC;font-size:20px}.day-st+.day-note,.day-st+.day-st{margin-top:8px}.day-st+.day-note{margin-top:12px}
+.st-pdf{z-index:401}.st-files{z-index:400}.st-pick .st-item b{word-break:break-word}.st-files .st-item b{font-size:16px;letter-spacing:0}.st-none{text-align:center;color:#5f7186;font-weight:600;padding:30px 0}
 .st-pdf .st-msg{color:#5f7186;text-align:center;padding:40px 16px;font-weight:600}.st-pdf .st-msg.hidden{display:none}
 .st-pdf .dv-pg canvas{display:block;width:100%;height:auto}
 .st-pdf .gv-bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -3341,7 +3407,7 @@ updTz();
 <script>
 /* 문서 버튼: 관리자가 올린 PDF가 있으면 PDF로 보기 (없으면 앱에 들어 있는 기본 문서) — DP·CC 업무절차는 PDF만 */
 const DOC_MAP = { notice: 'NOTICE', together: 'TOGETHER', guide: 'GUIDE' };
-const hasPdf = c => !!(docInfo()[c] || localStorage.getItem(stVk(c)));
+const hasPdf = c => !!(docInfo()[c] || (docFiles()[c] || []).length);
 { const _od = openDoc; openDoc = function (id) { const c = DOC_MAP[id]; if (c && hasPdf(c)) return openStationPdf(c); return _od.apply(this, arguments); }; }
 $$('.h-menu [data-doc]').forEach(b => b.onclick = () => openDoc(b.dataset.doc));
 $$('.h-menu [data-pdoc]').forEach(b => b.onclick = () => openStationPdf(b.dataset.pdoc));
