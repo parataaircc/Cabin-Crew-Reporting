@@ -26,114 +26,114 @@
   <div class="gate-box">
     <img class="gate-logo" src="logo-navy.png" alt="PARATA AIR">
     <div class="brand">WE Connect</div>
-    <p class="lead">관계 부서 전용 조회 페이지입니다.<br>부서를 선택하고 비밀번호를 입력해 주세요.</p>
-    <label class="f"><span>부서</span><select id="lTeam"></select></label>
-    <label class="f"><span>비밀번호</span><input type="password" id="lPw" placeholder="부서 비밀번호"></label>
+    <p class="lead">For authorized departments only.<br>Select your department and enter the password.</p>
+    <label class="f"><span>Department</span><select id="lTeam"></select></label>
+    <label class="f"><span>Password</span><input type="password" id="lPw" placeholder="Department password"></label>
     <button class="btn-enter" id="lGo">Enter</button>
-    <a class="mode-link" href="../">‹ 승무원 로그인으로 돌아가기</a>
-    <div class="note" id="lHint">접속 인증은 2시간 동안 유지됩니다.</div>
+    <a class="mode-link" href="../">‹ Back to Crew Login</a>
+    <div class="note" id="lHint">You will stay logged in for 2 hours.</div>
     <div class="ver">Ver.1.0</div>
   </div>
 </div>
 
 <div id="app" class="hidden">
   <header class="topbar">
-    <button class="icon-btn" id="backBtn" aria-label="뒤로">‹ 뒤로</button>
+    <button class="icon-btn" id="backBtn" aria-label="Back">‹ Back</button>
     <img class="tb-logo" src="symbol-white.png" alt="">
     <h1>WE Connect <small id="teamLabel"></small></h1>
-    <span class="chip demo hidden" id="demoChip">데모</span>
-    <button class="icon-btn" id="pwBtn">비밀번호 변경</button>
+    <span class="chip demo hidden" id="demoChip">Demo</span>
+    <button class="icon-btn" id="pwBtn">Change Password</button>
     <button class="icon-btn" id="logout">Logout</button>
   </header>
   <nav class="tabs hidden" id="viewTabs">
     <button data-view="report" class="on">Cabin Report</button>
-    <button data-view="selfdev">자기개발</button>
-    <button data-view="med" class="hidden">물품신청</button>
+    <button data-view="selfdev">Qualifications</button>
+    <button data-view="med" class="hidden">Supply Request</button>
     <button data-view="station" class="hidden">Documents</button>
   </nav>
   <main id="view-station" class="hidden">
     <section class="card">
-      <div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><h3 style="margin:0;flex:1">Documents (PDF)</h3><button class="btn small btn-reload" id="stReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
-      <p class="hint" style="margin:0 0 10px">승무원 앱 홈 화면 문서 버튼에 보이는 PDF입니다. 종류마다 PDF 1개씩 올리며, 새 PDF를 올리면 기존 파일을 바꾸고 승무원 앱에 바로 반영됩니다(앱에 자동 저장되어 오프라인에서도 열림). Cabin Crew Notice · WE: Together · Cabin Report Guide는 PDF를 올리지 않으면 앱에 들어 있는 기본 문서가 보입니다. PDF 책갈피가 있으면 앱에서 목차로 보입니다. · 최대 100MB</p>
+      <div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><h3 style="margin:0;flex:1">Documents (PDF)</h3><button class="btn small btn-reload" id="stReload" aria-label="Refresh" title="Refresh"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button></div>
+      <p class="hint" style="margin:0 0 10px">PDFs shown on the crew app. You can add several files per category (listed A–Z; 📌 pinned files come first). A file with the same name replaces the old one. Use Delete, or tick 'Delete existing files' when uploading, to remove old files. Files are saved on crew phones for offline use. Large PDFs are compressed automatically. Up to 100MB each.</p>
       <div id="stRows"></div>
     </section>
   </main>
   <main id="view-med" class="hidden">
     <section class="card">
-      <div class="mc-tabs" id="mCats"><button type="button" data-cat="med" class="on">💊 메디컬</button><button type="button" data-cat="sup">🧰 상시기용품</button></div>
+      <div class="mc-tabs" id="mCats"><button type="button" data-cat="med" class="on">💊 Medical</button><button type="button" data-cat="sup">🧰 Item</button></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 8px">
-        <h3 style="margin:0;flex:1" id="mTitle">메디컬 신청</h3>
+        <h3 style="margin:0;flex:1" id="mTitle">Medical Requests</h3>
         <select id="mBoard"></select>
-        <select id="mStatus"><option value="open">처리 전 (신청·수령 완료)</option><option value="">전체</option><option value="requested">신청</option><option value="received">수령 완료</option><option value="done">보충 완료</option></select>
-        <button class="btn small btn-reload" id="mReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button>
+        <select id="mStatus"><option value="open">Open (Requested · Received)</option><option value="">All</option><option value="requested">Requested</option><option value="received">Received</option><option value="done">Restocked</option></select>
+        <button class="btn small btn-reload" id="mReload" aria-label="Refresh" title="Refresh"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button>
       </div>
-      <p class="hint" style="margin:0 0 8px">승무원 게시판에는 '신청' 상태만 보입니다(수령 완료하면 사라짐). 기종(A330/A320)은 관리자 화면에만 표시됩니다. 보충이 끝나면 '보충 완료'를 눌러 주세요.</p>
+      <p class="hint" style="margin:0 0 8px">Crew boards show 'Requested' items only (hidden once received). Aircraft type (A330/A320) is shown to admins only. Press 'Restocked' when done.</p>
       <div id="mList"></div>
     </section>
     <section class="card">
-      <h3 id="mItemsTitle">약품 목록</h3>
-      <p class="hint" style="margin:0 0 6px">한 줄에 하나씩 · 승무원 화면에는 가나다순으로 보이고, 맨 아래에 '기타(직접 입력)'가 자동으로 붙습니다.</p>
+      <h3 id="mItemsTitle">Medical List</h3>
+      <p class="hint" style="margin:0 0 6px">One per line · Shown to crew in alphabetical order, with 'Other (enter manually)' added at the end.</p>
       <textarea id="mItems" rows="8"></textarea>
-      <button class="btn accent" id="mItemsSave" style="margin-top:8px;width:100%">목록 저장</button>
+      <button class="btn accent" id="mItemsSave" style="margin-top:8px;width:100%">Save List</button>
     </section>
     <section class="card">
-      <h3>게시판 관리 <span class="hint" style="margin:0;font-weight:400">· 메디컬·상시기용품 공통 · 항공기가 늘면 추가하세요</span></h3>
+      <h3>Boards <span class="hint" style="margin:0;font-weight:400">· Shared by Medical and Item · Add new aircraft here</span></h3>
       <div id="mBoards"></div>
       <div class="mb-add">
-        <select id="mbKind"><option value="aircraft">항공기</option><option value="office">사무실</option></select>
-        <input id="mbName" placeholder="ex: HL8800 / 제주사무실">
-        <select id="mbType"><option value="A330">A330 (FWD/AFT 구분)</option><option value="A320">A320</option></select>
-        <button class="btn small" id="mbAdd">+ 게시판 추가</button>
+        <select id="mbKind"><option value="aircraft">Aircraft</option><option value="office">Office</option></select>
+        <input id="mbName" placeholder="ex: HL8800 / CJU Office">
+        <select id="mbType"><option value="A330">A330 (FWD/AFT)</option><option value="A320">A320</option></select>
+        <button class="btn small" id="mbAdd">+ Add Board</button>
       </div>
     </section>
   </main>
   <main id="view-report">
     <section class="card">
       <div class="filters">
-        <label class="f span2"><span>기간 (분기 · 월)</span><select id="fQuarter"></select></label>
-        <label class="f"><span>카테고리</span><select id="fCat"></select></label>
-        <label class="f"><span>SSM 보고 (Safety)</span><select id="fSsm"><option value="">전체</option><option>완료</option><option>예정</option><option>해당 없음</option></select></label>
-        <label class="f"><span>상태</span><select id="fStatus"><option value="">전체</option><option value="submitted">접수중</option><option value="revise">수정 요청</option><option value="done">제출 완료</option></select></label>
-        <label class="f span2"><span>검색 (제목·내용·편명·HL·보고자)</span><input type="search" id="fQ" placeholder="ex: WE701, 기내식, HL8709"></label>
+        <label class="f span2"><span>Period (Quarter · Month)</span><select id="fQuarter"></select></label>
+        <label class="f"><span>Category</span><select id="fCat"></select></label>
+        <label class="f"><span>SSM Report (Safety)</span><select id="fSsm"><option value="">All</option><option value="완료">Done</option><option value="예정">Planned</option><option value="해당 없음">N/A</option></select></label>
+        <label class="f"><span>Status</span><select id="fStatus"><option value="">All</option><option value="submitted">Pending</option><option value="revise">Revise</option><option value="done">Completed</option></select></label>
+        <label class="f span2"><span>Search (Title · Content · FLT · HL · Reporter)</span><input type="search" id="fQ" placeholder="ex: WE701, MEAL, HL8709"></label>
       </div>
       <div class="stat" id="stat"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn small btn-reload" id="reload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button>
-        <button class="btn small accent" id="csv">분기 엑셀 저장 (.xlsx)</button>
+        <button class="btn small btn-reload" id="reload" aria-label="Refresh" title="Refresh"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button>
+        <button class="btn small accent" id="csv">Export Excel (.xlsx)</button>
       </div>
     </section>
     <section class="card" style="padding:0;overflow:hidden">
       <div class="tbl-wrap">
         <table class="list">
           <thead><tr>
-            <th data-k="date">날짜</th><th data-k="fltNo">FLT</th><th data-k="sector">Sector</th><th data-k="hlNo">HL</th>
-            <th data-k="category">카테고리</th><th data-k="title">제목</th><th data-k="reporter">보고자</th>
-            <th data-k="ssm">SSM</th><th data-k="photoCount">사진</th><th data-k="status">상태</th>
+            <th data-k="date">Date</th><th data-k="fltNo">FLT</th><th data-k="sector">Sector</th><th data-k="hlNo">HL</th>
+            <th data-k="category">Category</th><th data-k="title">Title</th><th data-k="reporter">Reporter</th>
+            <th data-k="ssm">SSM</th><th data-k="photoCount">Photos</th><th data-k="status">Status</th>
           </tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
-      <div class="empty hidden" id="noRows">조건에 맞는 보고서가 없습니다</div>
+      <div class="empty hidden" id="noRows">No records found.</div>
     </section>
   </main>
   <main id="view-selfdev" class="hidden">
     <section class="card">
       <div class="filters">
-        <label class="f span2"><span>기간 (분기 · 월)</span><select id="sQuarter"></select></label>
-        <label class="f span2"><span>검색 (이름·사번)</span><input type="search" id="sQ" placeholder="ex: 홍길동, 123456"></label>
-        <label class="f span2"><span>보기</span><select id="sGroup"><option value="">제출 건별</option><option value="person">사람별 합계</option></select></label>
+        <label class="f span2"><span>Period (Quarter · Month)</span><select id="sQuarter"></select></label>
+        <label class="f span2"><span>Search (Name · Emp. No.)</span><input type="search" id="sQ" placeholder="ex: 홍길동, 123456"></label>
+        <label class="f span2"><span>View</span><select id="sGroup"><option value="">By Submission</option><option value="person">By Person</option></select></label>
       </div>
       <div class="stat" id="sStat"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn small btn-reload" id="sReload" aria-label="새로고침" title="새로고침"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button>
-        <button class="btn small accent" id="sCsv">분기 엑셀 저장 (.xlsx)</button>
+        <button class="btn small btn-reload" id="sReload" aria-label="Refresh" title="Refresh"><svg class="ic-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button>
+        <button class="btn small accent" id="sCsv">Export Excel (.xlsx)</button>
       </div>
     </section>
     <section class="card" style="padding:0;overflow:hidden">
       <div class="tbl-wrap">
         <table class="list" style="min-width:560px"><thead id="sHead"></thead><tbody id="sRows"></tbody></table>
       </div>
-      <div class="empty hidden" id="sNoRows">조건에 맞는 제출 내역이 없습니다</div>
+      <div class="empty hidden" id="sNoRows">No records found.</div>
     </section>
   </main>
 
@@ -142,9 +142,9 @@
 <div class="drawer-bg" id="dBg"></div>
 <aside class="drawer" id="drawer">
   <div class="drawer-top">
-    <button class="btn small" id="dClose">← 닫기</button>
+    <button class="btn small" id="dClose">← Back</button>
     <div class="grow" id="dTitle"></div>
-    <button class="btn small accent" id="dPrint" title="보고자·승무원 이름과 관리자 코멘트는 비공개로 인쇄됩니다">인쇄 / PDF (이름·코멘트 비공개)</button>
+    <button class="btn small accent" id="dPrint" title="Reporter and crew names and messages are hidden when printed">Print / PDF (names hidden)</button>
   </div>
   <div class="drawer-body"><div id="printArea"></div><div id="adminBox" class="admin-box no-print"></div></div>
 </aside>
@@ -157,7 +157,17 @@ const PURSER_CATS = ['Service', 'VOC'];
 const needPurser = c => PURSER_CATS.includes(c);
 Object.values(CONFIG.ROUTING).forEach(rt => { rt.cc = rt.cc.filter(t => t !== 'PURSER'); });
 // 처리 상태 표시: 접수중 / 수정 요청 / 제출 완료 (common.js의 statusPill 대신 사용)
-const stPill = s => s === 'done' ? '<span class="pill done">제출 완료</span>' : s === 'revise' ? '<span class="pill revise">수정 요청</span>' : '<span class="pill wait">접수중</span>';
+const MON3 = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// 보고서 양식(common.js)의 한국어 머리글 → 영어 (common.js 수정 없이)
+const SH_EN = [['<th>날짜</th>', '<th>Date</th>'], ['<th>보고자</th>', '<th>Reporter</th>'], ['<th>카테고리</th>', '<th>Category</th>'], ['<th>SSM 보고</th>', '<th>SSM Report</th>'],
+  ['<th>수신 · 참조</th>', '<th>To · CC</th>'], ['<th>제목</th>', '<th>Title</th>'], ['<th>내용</th>', '<th>Content</th>'], ['<th>기타<br>(증빙자료)</th>', '<th>ETC<br>(Evidence)</th>'],
+  ['<th>관리자<br>코멘트</th>', '<th>Message</th>'], ['아직 관리자 코멘트가 없습니다', 'No messages yet.'], ['<th>승객수</th>', '<th>PAX</th>']];
+const shEn = h => { SH_EN.forEach(([a, b]) => { h = h.split(a).join(b); });
+  return h.replace(/<td colspan="3">수신 ([^<]*?)(?: · 참조 ([^<]*))?<\/td>/, (m, a, b) => `<td colspan="3">To ${a}${b ? ' · CC ' + b : ''}</td>`)
+    .replace(/사진 (\d+)장 첨부/, (m, n) => n + ' Photo' + (n === '1' ? '' : 's'))
+    .replace(/<b class="(ok-t|warn-t)">(완료|예정)<\/b>/, (m, c, v) => `<b class="${c}">${v === '완료' ? 'Done' : 'Planned'}</b>`)
+    .replace(/<div class="sheet-foot">제출일 /, '<div class="sheet-foot">Submitted ').replace(/ · 수정 (\d{4}-\d\d-\d\d)/, ' · Edited $1').replace(/ · 제출 완료 (\d{4}-\d\d-\d\d)/, ' · Completed $1'); };
+const stPill = s => s === 'done' ? '<span class="pill done">Completed</span>' : s === 'revise' ? '<span class="pill revise">Revise</span>' : '<span class="pill wait">Pending</span>';
 // 객실지원파트 (자기개발 참조·조회 전용) — common.js 수정 없이 추가
 (() => { if (!CONFIG.TEAMS.some(t => t.id === 'SUPPORT')) CONFIG.TEAMS.splice(CONFIG.TEAMS.length - 1, 0, { id: 'SUPPORT', name: '객실지원파트' });
   if (!CONFIG.SELFDEV_TEAMS.includes('SUPPORT')) CONFIG.SELFDEV_TEAMS.push('SUPPORT'); })();
@@ -174,10 +184,10 @@ const lbFix = (h, r) => h.replace(/<th>STD-STA<\/th><td>[\s\S]*?<\/td><th>ATD-AT
   renderReportSheet = function (r, opt) {
     let h = lbFix(base(Object.assign({}, r, { cabin: sortCabin(r.cabin) }), opt), r).replace(statusPill(r.status), stPill(r.status))
       .replace('<div class="sheet">', '<div class="sheet cr-sheet"><img class="sheet-wm" src="logo-navy.png" alt="" aria-hidden="true">');
-    if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · 제안 분야: ' + esc(r.proposalArea)); }
-    return h.replace('<th>객실사무장<br>보고</th>', '<th>객실사무장<br>보고 여부</th>')
-      .replace('<th>승객수</th>', '<th>PAX</th>').replace('<th>HL No.</th><td>', '<th>기종 /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
-      .replace('<th>Duty + Cockpit<br>/ Cabin Crew</th>', '<th>Flight Crew</th>');
+    if (r.proposalArea) { const l = esc(catLabelOf(r)); h = h.replace(l, l + ' · Category: ' + esc(r.proposalArea)); }
+    return shEn(h.replace('<th>객실사무장<br>보고</th>', '<th>Purser<br>Report</th>')
+      .replace('<th>승객수</th>', '<th>PAX</th>').replace('<th>HL No.</th><td>', '<th>A/C /<br>HL No.</th><td>' + (r.acType ? esc(r.acType) + ' / ' : ''))
+      .replace('<th>Duty + Cockpit<br>/ Cabin Crew</th>', '<th>Flight Crew</th>'));
   }; })();
 // ETC 세부 구분(ETC / 제안) — 이전 버전 common.js를 쓰고 있어도 적용되도록
 (() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e) { e.subs = ['기타', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
@@ -195,12 +205,12 @@ function quarterList() {
   const pad = v => String(v).padStart(2, '0');
   const mk = (y, q) => {
     const m1 = (q - 1) * 3 + 1, m3 = m1 + 2;
-    const months = [m3, m3 - 1, m1].map(m => ({ key: `${y}-${pad(m)}`, kind: 'month', short: `${y}년 ${m}월`, label: `${y}년 ${m}월`, from: `${y}-${pad(m)}-01`, to: `${y}-${pad(m)}-${new Date(y, m, 0).getDate()}` }));
-    return { key: `${y}-Q${q}`, kind: 'quarter', short: `${y}년 ${q}분기`, label: `${y}년 ${q}분기 전체 (${m1}~${m3}월)`, from: `${y}-${pad(m1)}-01`, to: `${y}-${pad(m3)}-${new Date(y, m3, 0).getDate()}`, months };
+    const months = [m3, m3 - 1, m1].map(m => ({ key: `${y}-${pad(m)}`, kind: 'month', short: `${MON3[m]} ${y}`, label: `${MON3[m]} ${y}`, from: `${y}-${pad(m)}-01`, to: `${y}-${pad(m)}-${new Date(y, m, 0).getDate()}` }));
+    return { key: `${y}-Q${q}`, kind: 'quarter', short: `${y} Q${q}`, label: `${y} Q${q} (${MON3[m1]}–${MON3[m3]})`, from: `${y}-${pad(m1)}-01`, to: `${y}-${pad(m3)}-${new Date(y, m3, 0).getDate()}`, months };
   };
   const out = [4, 3, 2, 1].map(q => mk(Y, q));
   for (let q = 4; q > Q; q--) out.push(mk(Y - 1, q));
-  return { list: out, current: `${Y}-Q${Q}`, year: { key: `${Y}`, kind: 'year', short: `${Y}년`, label: `${Y}년 전체 (1~12월)`, from: `${Y}-01-01`, to: `${Y}-12-31` } };
+  return { list: out, current: `${Y}-Q${Q}`, year: { key: `${Y}`, kind: 'year', short: `${Y}`, label: `${Y} (Jan–Dec)`, from: `${Y}-01-01`, to: `${Y}-12-31` } };
 }
 const QL = quarterList();
 const QUARTERS = QL.list;
@@ -211,23 +221,23 @@ const quarterOf = id => PERIODS.find(q => q.key === $('#' + id).value) || QUARTE
     QUARTERS.map(q => `<optgroup label="${q.short}"><option value="${q.key}">${q.label}</option>${q.months.map(m => `<option value="${m.key}">　${m.label}</option>`).join('')}</optgroup>`).join('');
   $('#' + id).value = QL.current;   // 처음에는 지금 분기
 });
-const xlsxLabel = id => `${({ month: '월별', quarter: '분기', year: '연간' })[quarterOf(id).kind]} 엑셀 저장 (.xlsx)`;
+const xlsxLabel = id => `Export ${({ month: 'Monthly', quarter: 'Quarterly', year: 'Yearly' })[quarterOf(id).kind]} Excel (.xlsx)`;
 const syncXlsxBtn = () => { $('#csv').textContent = xlsxLabel('fQuarter'); $('#sCsv').textContent = xlsxLabel('sQuarter'); };
 if (auth && Date.now() - (auth.at || 0) > SESSION_MS) { auth = null; sessionStorage.removeItem('cr_admin'); }
 let reports = [];
 let sortKey = 'date', sortDir = -1;
 const photoCache = {};
 
-$('#lTeam').innerHTML = '<option value="" disabled selected>부서를 선택하세요</option>' + ADMIN_TEAMS().slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('') ;
+$('#lTeam').innerHTML = '<option value="" disabled selected>Select department</option>' + ADMIN_TEAMS().slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('') ;
 const visibleCats = () => CONFIG.CATEGORIES.filter(c => { const rt = routeOf({ category: c.id }); return !auth || rt.to.includes(auth.team) || rt.cc.includes(auth.team); });
-const buildCatFilter = () => $('#fCat').innerHTML = '<option value="">전체</option>' + visibleCats().map(c =>
+const buildCatFilter = () => $('#fCat').innerHTML = '<option value="">All</option>' + visibleCats().map(c =>
   `<option value="${esc(c.id)}">${esc(c.id)}</option>` + (c.subs || []).map(sb => `<option value="${esc(c.id + '|' + sb)}">　${esc(c.id)} · ${esc(sb)}</option>`).join('')).join('');
 $('#demoChip').classList.toggle('hidden', !DEMO);
-if (DEMO) $('#lHint').innerHTML += '<br><b>데모 모드</b> — 비밀번호를 확인하지 않습니다';
+if (DEMO) $('#lHint').innerHTML += '<br><b>Demo Mode</b> — passwords are not checked.';
 
 $('#lGo').onclick = async () => {
   const team = $('#lTeam').value, password = $('#lPw').value;
-  if (!team) return toast('부서를 선택해 주세요', 'err');
+  if (!team) return toast('Please select a department.', 'err');
   $('#lGo').disabled = true;
   try {
     await api('adminLogin', { team, password });
@@ -242,32 +252,32 @@ $('#lPw').addEventListener('keydown', e => e.key === 'Enter' && $('#lGo').click(
 $('#pwBtn').onclick = () => {
   const box = document.createElement('div');
   box.className = 'pw-modal';
-  box.innerHTML = `<div class="pw-card"><h3>비밀번호 변경 · ${esc(teamName(auth.team))}</h3>
-    <label class="f"><span>현재 비밀번호</span><input type="password" id="pwOld" autocomplete="current-password"></label>
-    <label class="f"><span>새 비밀번호 (6~30자, 영문·숫자)</span><input type="password" id="pwNew" autocomplete="new-password"></label>
-    <label class="f"><span>새 비밀번호 확인</span><input type="password" id="pwNew2" autocomplete="new-password"></label>
-    <p class="hint" style="margin:6px 0 0">바꾼 비밀번호는 같은 부서 모든 담당자에게 적용됩니다. 부서 안에서 함께 공유해 주세요.</p>
-    <div class="pw-btns"><button class="btn" id="pwCancel">취소</button><button class="btn primary" id="pwSave">변경</button></div></div>`;
+  box.innerHTML = `<div class="pw-card"><h3>Change Password · ${esc(teamName(auth.team))}</h3>
+    <label class="f"><span>Current Password</span><input type="password" id="pwOld" autocomplete="current-password"></label>
+    <label class="f"><span>New Password (6–30 letters/numbers)</span><input type="password" id="pwNew" autocomplete="new-password"></label>
+    <label class="f"><span>Confirm New Password</span><input type="password" id="pwNew2" autocomplete="new-password"></label>
+    <p class="hint" style="margin:6px 0 0">The new password applies to everyone in your department. Please share it within your team.</p>
+    <div class="pw-btns"><button class="btn" id="pwCancel">Cancel</button><button class="btn primary" id="pwSave">Change</button></div></div>`;
   document.body.appendChild(box);
   $('#pwOld', box).focus();
   $('#pwCancel', box).onclick = () => box.remove();
   $('#pwSave', box).onclick = async () => {
     const oldPw = $('#pwOld', box).value, np = $('#pwNew', box).value, np2 = $('#pwNew2', box).value;
-    if (!oldPw || !np) return toast('비밀번호를 입력해 주세요', 'err');
-    if (np !== np2) return toast('새 비밀번호가 서로 다릅니다', 'err');
-    if (np.length < 6) return toast('새 비밀번호는 6자 이상으로 입력해 주세요', 'err');
-    if (!confirm('부서 비밀번호를 변경할까요? 같은 부서 모든 담당자에게 적용됩니다.')) return;
-    const b = $('#pwSave', box); if (b.disabled) return; b.disabled = true; b.textContent = '변경 중…';
+    if (!oldPw || !np) return toast('Please enter the password.', 'err');
+    if (np !== np2) return toast('New passwords do not match.', 'err');
+    if (np.length < 6) return toast('New password must be at least 6 characters.', 'err');
+    if (!confirm('Change the department password? It applies to everyone in your department.')) return;
+    const b = $('#pwSave', box); if (b.disabled) return; b.disabled = true; b.textContent = 'Changing…';
     try {
       await api('changePw', { team: auth.team, password: oldPw, newPassword: np });
       let note = '';
       if (canSelfDev() && CONFIG.SELFDEV_API_URL) {
         try { await api('changePw', { team: auth.team, password: oldPw, newPassword: np }, 'sd'); }
-        catch (e) { note = ' (자기개발 조회 비밀번호는 바뀌지 않았습니다: ' + e.message + ')'; }
+        catch (e) { note = ' (Qualifications password was not changed: ' + e.message + ')'; }
       }
       auth.password = np; auth.at = Date.now(); sessionStorage.setItem('cr_admin', JSON.stringify(auth));
-      box.remove(); toast('비밀번호를 변경했습니다' + note, note ? 'err' : 'ok');
-    } catch (e) { toast(e.message, 'err'); b.disabled = false; b.textContent = '변경'; }
+      box.remove(); toast('Password changed.' + note, note ? 'err' : 'ok');
+    } catch (e) { toast(e.message, 'err'); b.disabled = false; b.textContent = 'Change'; }
   };
 };
 // 로그아웃하면 승무원 로그인 화면(사이트 첫 화면)으로 이동
@@ -309,15 +319,15 @@ function byPerson(list) {
 function renderSd() {
   const list = sdFiltered(), group = $('#sGroup').value === 'person';
   $('#sHead').innerHTML = group
-    ? '<tr><th>이름</th><th>사번</th><th>제출 건수</th><th>증빙 수</th><th>마지막 제출</th></tr>'
-    : '<tr><th>제출일</th><th>이름</th><th>사번</th><th>제목</th><th>증빙</th><th>상태</th></tr>';
+    ? '<tr><th>Name</th><th>Emp. No.</th><th>Submissions</th><th>Evidence</th><th>Last Submitted</th></tr>'
+    : '<tr><th>Submitted</th><th>Name</th><th>Emp. No.</th><th>Title</th><th>Evidence</th><th>Status</th></tr>';
   $('#sRows').innerHTML = group
     ? byPerson(list).map(p => `<tr class="row" data-q="${esc(p.empNo)}"><td><b>${esc(p.name)}</b></td><td>${esc(p.empNo)}</td><td>${p.count}</td><td>${p.photos}</td><td>${fmtDate(p.last)}</td></tr>`).join('')
     : list.map(r => `<tr class="row" data-id="${esc(r.id)}"><td>${fmtDate(r.submittedAt)}</td><td><b>${esc(r.name)}</b></td>
         <td>${esc(r.empNo)}</td><td>${esc(r.title || '-')}</td><td>📎 ${r.photoCount}</td><td>${stPill(r.status)}</td></tr>`).join('');
   $('#sNoRows').classList.toggle('hidden', list.length > 0);
   const sdDone = list.filter(r => r.status === 'done').length;
-  $('#sStat').innerHTML = `<span>총 <b>${list.length}</b>건</span><span>제출 인원 <b>${new Set(list.map(r => r.empNo)).size}</b>명</span><span>제출 완료 <b>${sdDone}</b> · 접수중 <b>${list.length - sdDone}</b></span>`;
+  $('#sStat').innerHTML = `<span>Total <b>${list.length}</b></span><span>Crew <b>${new Set(list.map(r => r.empNo)).size}</b></span><span>Completed <b>${sdDone}</b> · Pending <b>${list.length - sdDone}</b></span>`;
   $$('#sRows tr[data-id]').forEach(tr => tr.onclick = () => openSd(tr.dataset.id));
   $$('#sRows tr[data-q]').forEach(tr => tr.onclick = () => { $('#sQ').value = tr.dataset.q; $('#sGroup').value = ''; renderSd(); });
 }
@@ -326,27 +336,27 @@ $('#sQuarter').addEventListener('change', () => { syncXlsxBtn(); loadSd(); });
 $('#sReload').onclick = loadSd;
 function openSd(id) {
   const r = selfdev.find(x => x.id === id);
-  $('#dTitle').textContent = `자기개발 · ${r.name}`;
-  $('#printArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>자기개발 증빙</h2></div>${stPill(r.status)}</div>
-    <table class="form-table"><tr><th>이름</th><td>${esc(r.name)}</td><th>사번</th><td>${esc(r.empNo)}</td></tr>
-    <tr><th>제목</th><td colspan="3">${esc(r.title || '-')}</td></tr>
-    <tr><th>제출일</th><td colspan="3">${fmtDate(r.submittedAt)}${r.updatedAt ? ' · 자료 추가 ' + fmtDate(r.updatedAt) : ''}</td></tr>
-    <tr><th>증빙 자료</th><td colspan="3"><div class="sheet-photos" data-photos></div></td></tr></table></div>`;
+  $('#dTitle').textContent = `Qualifications · ${r.name}`;
+  $('#printArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>Qualifications</h2></div>${stPill(r.status)}</div>
+    <table class="form-table"><tr><th>Name</th><td>${esc(r.name)}</td><th>Emp. No.</th><td>${esc(r.empNo)}</td></tr>
+    <tr><th>Title</th><td colspan="3">${esc(r.title || '-')}</td></tr>
+    <tr><th>Submitted</th><td colspan="3">${fmtDate(r.submittedAt)}${r.updatedAt ? ' · Files added ' + fmtDate(r.updatedAt) : ''}</td></tr>
+    <tr><th>Evidence</th><td colspan="3"><div class="sheet-photos" data-photos></div></td></tr></table></div>`;
   const done = r.status === 'done';
-  $('#dPrint').textContent = '인쇄 / PDF';
+  $('#dPrint').textContent = 'Print / PDF';
   if (auth.team !== 'CABIN') {
-    $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${stPill(r.status)}</h3><p class="hint" style="margin:0">${esc(teamName(auth.team))}은(는) 자기개발 <b>참조</b> 부서로 <b>조회와 PDF 저장</b>만 할 수 있습니다. 제출 완료 처리는 객실승무팀에서 합니다.</p></section>`;
+    $('#adminBox').innerHTML = `<section class="card"><h3>Status ${stPill(r.status)}</h3><p class="hint" style="margin:0">${esc(teamName(auth.team))} is a <b>CC</b> department for Qualifications and can only <b>view and save PDFs</b>. The Cabin Crew Operation Team marks items as completed.</p></section>`;
     openDrawer(); loadPhotos(r, 'selfdev'); return;
   }
-  $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${stPill(r.status)}</h3>
-    <p class="hint" style="margin:0 0 10px">${done ? fmtDate(r.doneAt) + ' 제출 완료 처리 · 승무원은 사진을 더 추가할 수 없습니다.' : '제출 완료 처리하면 승무원이 사진을 더 추가할 수 없습니다.'}</p>
-    <button class="btn ${done ? '' : 'primary'}" id="sdStatusBtn" style="width:100%">${done ? '제출 완료 취소' : '제출 완료 처리'}</button></section>`;
+  $('#adminBox').innerHTML = `<section class="card"><h3>Status ${stPill(r.status)}</h3>
+    <p class="hint" style="margin:0 0 10px">${done ? 'Completed ' + fmtDate(r.doneAt) + ' · Crew can no longer add files.' : 'Once completed, crew can no longer add files.'}</p>
+    <button class="btn ${done ? '' : 'primary'}" id="sdStatusBtn" style="width:100%">${done ? 'Undo Completed' : 'Mark as Completed'}</button></section>`;
   $('#sdStatusBtn').onclick = async () => {
-    if (!confirm(done ? '제출 완료를 취소할까요?' : '제출 완료 처리할까요?')) return;
+    if (!confirm(done ? 'Undo completed?' : 'Mark as completed?')) return;
     try {
       const res = await api('setStatus', { team: auth.team, password: auth.password, id: r.id, status: done ? 'submitted' : 'done' }, 'sd');
       const i = selfdev.findIndex(x => x.id === r.id); selfdev[i] = res.item; renderSd();
-      toast(done ? '제출 완료를 취소했습니다' : '제출 완료 처리했습니다', 'ok');
+      toast(done ? 'Completed status removed.' : 'Marked as completed.', 'ok');
       openSd(r.id);   // 사진은 이미 불러온 것을 다시 사용
     } catch (e) { toast(e.message, 'err'); }
   };
@@ -354,10 +364,10 @@ function openSd(id) {
 }
 async function start() {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-  $('#teamLabel').textContent = teamName(auth.team) + (isReceiverTeam() ? ' · 수신' : ' · 참조');
+  $('#teamLabel').textContent = teamName(auth.team) + (isReceiverTeam() ? ' · To' : ' · CC');
   buildCatFilter(); syncXlsxBtn();
   if (!visibleCats().length && canSelfDev()) {   // 객실지원파트: 자기개발만 조회
-    $('#teamLabel').textContent = teamName(auth.team) + ' · 자기개발 참조';
+    $('#teamLabel').textContent = teamName(auth.team) + ' · Qualifications CC';
     $('#viewTabs').classList.remove('hidden'); $('#viewTabs [data-view="report"]').classList.add('hidden');
     $('#viewTabs [data-view="selfdev"]').click(); return;
   }
@@ -369,7 +379,7 @@ async function start() {
   await load();
 }
 async function load() {
-  if (Date.now() - auth.at > SESSION_MS) { toast('접속 인증 시간(2시간)이 지나 다시 로그인해 주세요'); sessionStorage.removeItem('cr_admin'); return setTimeout(() => location.reload(), 1200); }
+  if (Date.now() - auth.at > SESSION_MS) { toast('Your session (2 hours) has expired. Please log in again.'); sessionStorage.removeItem('cr_admin'); return setTimeout(() => location.reload(), 1200); }
   $('#rows').innerHTML = '<tr><td colspan="10" class="empty">Loading...</td></tr>';
   try {
     const q = quarterOf('fQuarter');
@@ -378,7 +388,7 @@ async function load() {
     render();
   } catch (e) {
     toast(e.message, 'err');
-    if (/인증|비밀번호/.test(e.message)) { sessionStorage.removeItem('cr_admin'); setTimeout(() => location.reload(), 1200); }
+    if (/인증|비밀번호|password|Unauthorized/i.test(e.message)) { sessionStorage.removeItem('cr_admin'); setTimeout(() => location.reload(), 1200); }
   }
 }
 
@@ -407,7 +417,7 @@ function render() {
   const ssmY = list.filter(r => r.ssm === '완료' || r.ssm === '예정').length;
   const byCat = {}; list.forEach(r => { const k = catLabelOf(r); byCat[k] = (byCat[k] || 0) + 1; });
   const doneN = list.filter(r => r.status === 'done').length;
-  $('#stat').innerHTML = `<span>총 <b>${list.length}</b>건</span><span>제출 완료 <b>${doneN}</b> · 접수중 <b>${list.length - doneN}</b></span><span>SSM 보고 <b>${ssmY}</b>건</span>` +
+  $('#stat').innerHTML = `<span>Total <b>${list.length}</b></span><span>Completed <b>${doneN}</b> · Pending <b>${list.length - doneN}</b></span><span>SSM Report <b>${ssmY}</b></span>` +
     Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span>${esc(k)} <b>${v}</b></span>`).join('');
   $$('#rows tr.row').forEach(tr => tr.onclick = () => openDetail(tr.dataset.id));
   $$('table.list th').forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.k === sortKey ? (sortDir > 0 ? ' ▲' : ' ▼') : ''));
@@ -422,7 +432,7 @@ async function openDetail(id) {
   const r = reports.find(x => x.id === id);
   $('#dTitle').textContent = `${r.fltNo} · ${r.title}`;
   $('#printArea').innerHTML = renderReportSheet(r, { photos: true });
-  $('#dPrint').textContent = '인쇄 / PDF (이름·코멘트 비공개)';
+  $('#dPrint').textContent = 'Print / PDF (names hidden)';
   renderAdminBox(r);
   openDrawer(); loadPhotos(r, 'report');
 }
@@ -430,45 +440,45 @@ const isReceiverTeam = () => Object.values(CONFIG.ROUTING).some(rt => rt.to.incl
 function renderAdminBox(r) {
   const done = r.status === 'done';
   if (!routeOf(r).to.includes(auth.team)) {   // 참조 부서: 상태는 보기만, 코멘트는 작성 가능 (다른 부서 코멘트는 비공개)
-    $('#adminBox').innerHTML = `<section class="card"><h3>처리 상태 ${stPill(r.status)}</h3>
-      <p class="hint" style="margin:0 0 6px">${r.anonymous ? '🔒 보고자·승무원 이름은 <b>비공개</b>입니다.' : ''}</p>
-      <p class="hint" style="margin:0">${esc(teamName(auth.team))}은(는) 이 보고서의 <b>참조</b> 부서입니다. 제출 완료·수정 요청은 수신 부서(${esc(routeOf(r).to.map(teamName).join(', '))})에서 합니다.</p></section>
+    $('#adminBox').innerHTML = `<section class="card"><h3>Status ${stPill(r.status)}</h3>
+      <p class="hint" style="margin:0 0 6px">${r.anonymous ? '🔒 Reporter and crew names are <b>hidden</b>.' : ''}</p>
+      <p class="hint" style="margin:0">${esc(teamName(auth.team))} is a <b>CC</b> department for this report. Completion and revision requests are handled by ${esc(routeOf(r).to.map(teamName).join(', '))}.</p></section>
       <section class="card">
-      <h3>관리자 코멘트 <span class="hint" style="margin:0;font-weight:400">· 승무원 '제출 내역'에 전달사항으로 보입니다 · 다른 부서의 코멘트는 비공개</span></h3>
-      <textarea id="cmtText" placeholder="보고서에 대한 확인 내용, 추가 요청 사항 등을 남겨 주세요"></textarea>
-      <button class="btn accent" id="cmtBtn" style="margin-top:8px;width:100%">코멘트 등록 (${esc(teamName(auth.team))})</button>
+      <h3>Message <span class="hint" style="margin:0;font-weight:400">· Shown to the crew in Submitted · Other departments' messages are hidden</span></h3>
+      <textarea id="cmtText" placeholder="Leave a message for the reporter"></textarea>
+      <button class="btn accent" id="cmtBtn" style="margin-top:8px;width:100%">Send Message (${esc(teamName(auth.team))})</button>
     </section>`;
     bindComment(r);
     return;
   }
   $('#adminBox').innerHTML = `
     <section class="card">
-      <h3>처리 상태 ${stPill(r.status)}</h3>
-      <p class="hint" style="margin:0 0 10px">${done ? `${fmtDate(r.doneAt)} ${esc(r.doneBy || '')} 제출 완료 처리 · 승무원은 더 이상 수정할 수 없습니다.` : r.status === 'revise' ? `${fmtDate(r.reviseAt)} 수정 요청 · 승무원이 고쳐서 다시 제출하면 '접수중'으로 바뀝니다.<br><b>요청 내용:</b> ${esc(r.reviseMsg || '')}` : '제출 완료 처리하면 승무원이 이 보고서를 더 이상 수정할 수 없습니다.'}</p>
-      <div class="st-btns"><button class="btn ${done ? '' : 'primary'}" id="statusBtn">${done ? '제출 완료 취소 (승무원 수정 허용)' : '제출 완료 처리'}</button>${done ? '' : '<button class="btn warn-btn" id="reviseOpen">수정 요청</button>'}</div>
+      <h3>Status ${stPill(r.status)}</h3>
+      <p class="hint" style="margin:0 0 10px">${done ? `Completed ${fmtDate(r.doneAt)} ${esc(r.doneBy || '')} · Crew can no longer edit.` : r.status === 'revise' ? `Revise requested ${fmtDate(r.reviseAt)} · Changes to 'Pending' when the crew resubmits.<br><b>Request:</b> ${esc(r.reviseMsg || '')}` : 'Once completed, crew can no longer edit this report.'}</p>
+      <div class="st-btns"><button class="btn ${done ? '' : 'primary'}" id="statusBtn">${done ? 'Undo Completed (allow crew edits)' : 'Mark as Completed'}</button>${done ? '' : '<button class="btn warn-btn" id="reviseOpen">Request Revision</button>'}</div>
       <div id="reviseBox" class="hidden" style="margin-top:10px">
-        <textarea id="reviseText" placeholder="승무원이 수정해야 할 내용을 적어 주세요 (승무원 로그인 시 팝업으로 보입니다)"></textarea>
-        <button class="btn warn-btn" id="reviseBtn" style="margin-top:8px;width:100%">수정 요청 보내기</button>
+        <textarea id="reviseText" placeholder="What should the crew revise? (shown as a popup when they log in)"></textarea>
+        <button class="btn warn-btn" id="reviseBtn" style="margin-top:8px;width:100%">Send Revision Request</button>
       </div>
     </section>
     <section class="card">
-      <h3>관리자 코멘트 <span class="hint" style="margin:0;font-weight:400">· 승무원 '제출 내역'에서 함께 보입니다</span></h3>
-      <textarea id="cmtText" placeholder="보고서에 대한 확인 내용, 추가 요청 사항 등을 남겨 주세요"></textarea>
-      <button class="btn accent" id="cmtBtn" style="margin-top:8px;width:100%">코멘트 등록 (${esc(teamName(auth.team))})</button>
+      <h3>Message <span class="hint" style="margin:0;font-weight:400">· Shown to the crew in Submitted</span></h3>
+      <textarea id="cmtText" placeholder="Leave a message for the reporter"></textarea>
+      <button class="btn accent" id="cmtBtn" style="margin-top:8px;width:100%">Send Message (${esc(teamName(auth.team))})</button>
     </section>`;
   $('#statusBtn').onclick = async () => {
-    if (!confirm(done ? '제출 완료를 취소할까요? 승무원이 다시 수정할 수 있게 됩니다.' : '제출 완료 처리할까요? 승무원은 이 보고서를 더 이상 수정할 수 없습니다.')) return;
-    await adminAction('setStatus', { id: r.id, status: done ? 'submitted' : 'done' }, done ? '제출 완료를 취소했습니다' : '제출 완료 처리했습니다');
+    if (!confirm(done ? 'Undo completed? The crew will be able to edit again.' : 'Mark as completed? The crew will no longer be able to edit this report.')) return;
+    await adminAction('setStatus', { id: r.id, status: done ? 'submitted' : 'done' }, done ? 'Completed status removed.' : 'Marked as completed.');
   };
   if ($('#reviseOpen')) $('#reviseOpen').onclick = () => { $('#reviseBox').classList.toggle('hidden'); $('#reviseText').focus(); };
   if ($('#reviseBtn')) $('#reviseBtn').onclick = async () => {
     const b = $('#reviseBtn'); if (b.disabled) return;
     const text = $('#reviseText').value.trim();
-    if (!text) return toast('수정 요청 내용을 입력해 주세요', 'err');
-    if (!confirm('작성자에게 수정 요청을 보낼까요?\n\n' + text)) return;
-    b.disabled = true; b.textContent = '보내는 중…';
-    await adminAction('setStatus', { id: r.id, status: 'revise', text }, '수정 요청을 보냈습니다');
-    if (document.body.contains(b)) { b.disabled = false; b.textContent = '수정 요청 보내기'; }
+    if (!text) return toast('Please enter the revision request.', 'err');
+    if (!confirm('Send this revision request to the reporter?\n\n' + text)) return;
+    b.disabled = true; b.textContent = 'Sending…';
+    await adminAction('setStatus', { id: r.id, status: 'revise', text }, 'Revision request sent.');
+    if (document.body.contains(b)) { b.disabled = false; b.textContent = 'Send Revision Request'; }
   };
   bindComment(r);
 }
@@ -476,11 +486,11 @@ function bindComment(r) {
   $('#cmtBtn').onclick = async () => {
     const b = $('#cmtBtn'); if (b.disabled) return;   // 두 번 눌러도 한 번만 등록
     const text = $('#cmtText').value.trim();
-    if (!text) return toast('코멘트를 입력해 주세요', 'err');
-    if (!confirm('이 코멘트를 등록할까요? 작성자에게 전달사항으로 보입니다.\n\n' + text)) return;
-    b.disabled = true; const label = b.textContent; b.textContent = '등록 중…';
+    if (!text) return toast('Please enter a message.', 'err');
+    if (!confirm('Send this message? The reporter will see it.\n\n' + text)) return;
+    b.disabled = true; const label = b.textContent; b.textContent = 'Sending…';
     const cid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    await adminAction('comment', { id: r.id, text, cid }, '코멘트를 등록했습니다');
+    await adminAction('comment', { id: r.id, text, cid }, 'Message sent.');
     if (document.body.contains(b)) { b.disabled = false; b.textContent = label; }
   };
 }
@@ -502,7 +512,7 @@ function openDrawer() { $('#drawer').classList.add('open'); $('#dBg').classList.
 // 뒤로: 보고서 상세가 열려 있으면 닫고, 아니면 관리자 화면에서 나가기 (휴대폰 뒤로가기 버튼도 같음)
 function goBackAdmin() {
   if ($('#drawer').classList.contains('open')) { closeDrawer(); return true; }
-  if (confirm('관리자 화면에서 나갈까요? (로그아웃됩니다)')) { sessionStorage.removeItem('cr_admin'); location.href = (CONFIG.CREW_URL || '../') + '?logout=admin'; }
+  if (confirm('Log out of the admin page?')) { sessionStorage.removeItem('cr_admin'); location.href = (CONFIG.CREW_URL || '../') + '?logout=admin'; }
   return false;
 }
 $('#backBtn').onclick = () => { if ($('#drawer').classList.contains('open')) history.back(); else goBackAdmin(); };
@@ -515,7 +525,7 @@ function showVideos(r) {
   if (!list.length) return;
   const box = document.createElement('section');
   box.id = 'vidAdmin'; box.className = 'card no-print';
-  box.innerHTML = `<h3>🎬 동영상 ${list.length}개</h3>` + list.map((v, i) => `<div class="vid-row"><span>${esc(v.name)} <small>${(v.size / 1048576).toFixed(1)}MB</small></span><button class="btn small" data-vplay="${i}">재생</button></div><div class="vid-slot" data-vslot="${i}"></div>`).join('');
+  box.innerHTML = `<h3>🎬 ${list.length} Video${list.length === 1 ? '' : 's'}</h3>` + list.map((v, i) => `<div class="vid-row"><span>${esc(v.name)} <small>${(v.size / 1048576).toFixed(1)}MB</small></span><button class="btn small" data-vplay="${i}">Play</button></div><div class="vid-slot" data-vslot="${i}"></div>`).join('');
   $('#printArea').after(box);
   $$('[data-vplay]', box).forEach(b => b.onclick = async () => {
     const v = list[+b.dataset.vplay], slot = $(`[data-vslot="${b.dataset.vplay}"]`, box);
@@ -525,15 +535,15 @@ function showVideos(r) {
         const d = (await api('videoGet', { team: auth.team, password: auth.password, reportId: r.id, fileId: v.id }, 'cr')).data;
         videoCache[v.id] = URL.createObjectURL(await (await fetch(d)).blob());
       }
-      slot.innerHTML = `<video controls playsinline src="${videoCache[v.id]}" style="width:100%;max-height:420px;border-radius:10px;background:#000"></video><a class="btn small" download="${esc(v.name)}" href="${videoCache[v.id]}">내려받기</a>`;
+      slot.innerHTML = `<video controls playsinline src="${videoCache[v.id]}" style="width:100%;max-height:420px;border-radius:10px;background:#000"></video><a class="btn small" download="${esc(v.name)}" href="${videoCache[v.id]}">Download</a>`;
       b.remove();
-    } catch (e) { b.disabled = false; b.textContent = '재생'; toast('동영상을 불러오지 못했습니다: ' + e.message, 'err'); }
+    } catch (e) { b.disabled = false; b.textContent = 'Play'; toast('Couldn\'t load the video: ' + e.message, 'err'); }
   });
 }
 async function loadPhotos(r, kind) {
   if (kind !== 'selfdev') showVideos(r); else { const o = $('#vidAdmin'); if (o) o.remove(); }
   const box = $('[data-photos]', $('#printArea'));
-  box.innerHTML = (r.photos || []).map(p => `<div class="ph-load" data-f="${esc(p.id)}">사진 Loading...</div>`).join('');
+  box.innerHTML = (r.photos || []).map(p => `<div class="ph-load" data-f="${esc(p.id)}">Loading...</div>`).join('');
   for (const p of r.photos || []) {
     const ph = $(`[data-f="${CSS.escape(p.id)}"]`, box);
     try {
@@ -542,7 +552,7 @@ async function loadPhotos(r, kind) {
       const img = new Image(); img.src = photoCache[p.id]; img.alt = p.name;
       img.onclick = () => { $('#lightbox img').src = img.src; $('#lightbox').classList.add('open'); };
       ph.replaceWith(img);
-    } catch (e) { ph.textContent = '사진을 불러오지 못했습니다'; }
+    } catch (e) { ph.textContent = 'Couldn\'t load the photo.'; }
   }
 }
 const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#dBg').classList.remove('open'); };
@@ -555,17 +565,17 @@ function hideNamesForPrint() {
   const saved = [];
   $$('table.form-table th', $('#printArea')).forEach(th => {
     const key = th.textContent.replace(/\s+/g, '');
-    if (key !== '보고자' && key !== 'FlightCrew' && key !== '관리자코멘트') return;
+    if (!['보고자', 'Reporter', 'FlightCrew', '관리자코멘트', 'Message'].includes(key)) return;
     const td = th.nextElementSibling; if (!td) return;
     saved.push([td, td.innerHTML]);
-    td.innerHTML = key === 'FlightCrew' ? '<div><b>Cockpit</b> 비공개</div><div><b>Cabin</b> 비공개</div>' : '비공개';
+    td.innerHTML = key === 'FlightCrew' ? '<div><b>Cockpit</b> Hidden</div><div><b>Cabin</b> Hidden</div>' : 'Hidden';
   });
   // 처리 상태 표시(접수중·수정 요청·제출 완료)도 PDF에서는 숨김
   const pills = $$('.sheet-head .pill', $('#printArea')); pills.forEach(el => { el.dataset.disp = el.style.display; el.style.display = 'none'; });
   return () => { saved.forEach(([td, h]) => { td.innerHTML = h; }); pills.forEach(el => { el.style.display = el.dataset.disp || ''; }); };
 }
 $('#dPrint').onclick = () => {
-  if ($$('.ph-load', $('#printArea')).length) return toast('사진을 모두 불러온 뒤 인쇄해 주세요');
+  if ($$('.ph-load', $('#printArea')).length) return toast('Please wait until all photos are loaded.');
   const restore = hideNamesForPrint();
   let done = false; const back = () => { if (!done) { done = true; restore(); } };
   addEventListener('afterprint', back, { once: true });
@@ -573,10 +583,10 @@ $('#dPrint').onclick = () => {
 };
 
 /* ---------- 분기 엑셀 저장 (구글 시트와 같은 구성) ---------- */
-const CR_COLS = ['날짜', '제안 분야', '이름', '사번', 'SSM 보고', '객실사무장 보고 여부', '제목', '기종', 'HL No.', 'PAX', 'FLT No.', 'Sector',
-  'STD-STA', 'ATD-ATA', 'Cockpit', 'Cabin Crew', '내용', '기타', '사진 수', '동영상', '제출일', '상태', '수신', '참조', '관리자 코멘트'];
-const CR_WIDTHS = { '제안 분야': 9, '날짜': 11, '구분': 14, '객실사무장 보고 여부': 12, '수신': 12, '참조': 24, '제출일': 11, '상태': 10, '관리자 코멘트': 40, '이름': 9, '사번': 9, 'SSM 보고': 8, '제목': 30, '기종': 7, 'HL No.': 9, 'PAX': 7, 'FLT No.': 9, 'Sector': 10,
-  'STD-STA': 13, 'ATD-ATA': 13, 'Cockpit': 20, 'Cabin Crew': 26, '내용': 50, '기타': 30, '사진 수': 7, '동영상': 8 };
+const CR_COLS = ['Date', 'Proposal Category', 'Name', 'Emp. No.', 'SSM Report', 'Purser Report', 'Title', 'A/C', 'HL No.', 'PAX', 'FLT No.', 'Sector',
+  'STD-STA', 'ATD-ATA', 'Cockpit', 'Cabin Crew', 'Content', 'ETC', 'Photos', 'Videos', 'Submitted', 'Status', 'To', 'CC', 'Message'];
+const CR_WIDTHS = { 'Proposal Category': 9, 'Date': 11, 'Sub-category': 14, 'Purser Report': 12, 'To': 12, 'CC': 24, 'Submitted': 11, 'Status': 10, 'Message': 40, 'Name': 9, 'Emp. No.': 9, 'SSM Report': 8, 'Title': 30, 'A/C': 7, 'HL No.': 9, 'PAX': 7, 'FLT No.': 9, 'Sector': 10,
+  'STD-STA': 13, 'ATD-ATA': 13, 'Cockpit': 20, 'Cabin Crew': 26, 'Content': 50, 'ETC': 30, 'Photos': 7, 'Videos': 8 };
 const fmtYMDHM = v => { if (!v) return ''; const d = new Date(v); const z = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
 function crRow(r, cols) {
@@ -584,23 +594,23 @@ function crRow(r, cols) {
   const pair = (a, b) => (a || b) ? `${a || '--:--'} - ${b || '--:--'}` : '';
   const cm = (r.comments || []).map(c => `[${c.team} ${fmtDate(c.at)}] ${c.text}`).join('\n');
   const rt = routeOf(r);
-  const v = { '날짜': r.date, '구분': r.reportType || '', '제안 분야': r.proposalArea || '', '객실사무장 보고 여부': r.purserReport || '', '수신': rt.to.map(teamName).join(', '), '참조': rt.cc.map(teamName).join(', '), '이름': r.reporter, '사번': r.empNo, 'SSM 보고': r.ssm, '제목': r.title, '기종': r.acType || '', 'HL No.': r.hlNo,
+  const v = { 'Date': r.date, 'Sub-category': r.reportType || '', 'Proposal Category': r.proposalArea || '', 'Purser Report': r.purserReport || '', 'To': rt.to.map(teamName).join(', '), 'CC': rt.cc.map(teamName).join(', '), 'Name': r.reporter, 'Emp. No.': r.empNo, 'SSM Report': r.ssm, 'Title': r.title, 'A/C': r.acType || '', 'HL No.': r.hlNo,
     'PAX': r.pax, 'FLT No.': r.fltNo, 'Sector': r.sector, 'STD-STA': (r.legTimes && r.legTimes.length > 1) ? r.legTimes.map(l => l.flt + ' ' + pair(l.std, l.sta)).join('\n') : (r.stdB || r.staB) ? [pair(r.std, r.sta) && pair(r.std, r.sta) + ' (L)', pair(r.stdB, r.staB) + ' (B)'].filter(Boolean).join('\n') : pair(r.std, r.sta), 'ATD-ATA': (r.legTimes && r.legTimes.length > 1) ? r.legTimes.map(l => l.flt + ' ' + pair(l.atd, l.ata)).join('\n') : (r.atdB || r.ataB) ? [pair(r.atd, r.ata) && pair(r.atd, r.ata) + ' (L)', pair(r.atdB, r.ataB) + ' (B)'].filter(Boolean).join('\n') : pair(r.atd, r.ata),
-    'Cockpit': crew(r.cockpit), 'Cabin Crew': crew(sortCabin(r.cabin)), '내용': r.content, '기타': r.etc, '사진 수': r.photoCount,
-    '동영상': (r.videos || []).length ? (r.videos || []).length + '개' : '', '제출일': fmtDate(r.submittedAt), '상태': r.status === 'done' ? '제출 완료' : r.status === 'revise' ? '수정 요청' : '접수중', '관리자 코멘트': cm };
+    'Cockpit': crew(r.cockpit), 'Cabin Crew': crew(sortCabin(r.cabin)), 'Content': r.content, 'ETC': r.etc, 'Photos': r.photoCount,
+    'Videos': (r.videos || []).length ? (r.videos || []).length + '' : '', 'Submitted': fmtDate(r.submittedAt), 'Status': r.status === 'done' ? 'Completed' : r.status === 'revise' ? 'Revise' : 'Pending', 'Message': cm };
   return cols.map(c => v[c] ?? '');
 }
 function sheetFrom(aoa, widths, merges) {
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   ws['!cols'] = widths.map(w => ({ wch: w }));
   if (merges.length) ws['!merges'] = merges;
-  // '상태'가 제출 완료가 아닌 칸은 빨간 굵은 글씨
+  // 'Status'가 제출 완료가 아닌 칸은 빨간 굵은 글씨
   let col = -1;
   aoa.forEach((row, i) => {
     if (!row || !row.length) return;
-    const h = row.indexOf('상태');
-    if (h >= 0 && row.includes('제출일')) { col = h; return; }   // 표 머리글 줄
-    if (col < 0 || row[col] == null || row[col] === '' || row[col] === '제출 완료') return;
+    const h = row.indexOf('Status');
+    if (h >= 0 && row.includes('Submitted')) { col = h; return; }   // 표 머리글 줄
+    if (col < 0 || row[col] == null || row[col] === '' || row[col] === 'Completed') return;
     const cell = ws[XLSX.utils.encode_cell({ r: i, c: col })];
     if (cell) cell.s = { font: { color: { rgb: 'FF0000' }, bold: true } };
   });
@@ -611,20 +621,20 @@ let xlsxPics = [];
 function crWorkbook(reports) {
   const wb = XLSX.utils.book_new(); xlsxPics = [];
   visibleCats().forEach(c => {
-    const base = CR_COLS.filter(x => (x !== 'SSM 보고' || c.id === 'Safety') && (x !== '객실사무장 보고 여부' || needPurser(c.id)) && (x !== '구분' || c.id !== 'ETC') && (x !== '제안 분야' || c.id === 'ETC'));
+    const base = CR_COLS.filter(x => (x !== 'SSM Report' || c.id === 'Safety') && (x !== 'Purser Report' || needPurser(c.id)) && (x !== 'Sub-category' || c.id !== 'ETC') && (x !== 'Proposal Category' || c.id === 'ETC'));
     const rows = reports.filter(r => r.category === c.id)
       .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.submittedAt).localeCompare(String(b.submittedAt)));
     const NP = rows.reduce((n, r) => Math.max(n, (r.photos || []).length), 0);
-    const cols = base.concat(Array.from({ length: NP }, (_, i) => '사진 ' + (i + 1)));
+    const cols = base.concat(Array.from({ length: NP }, (_, i) => 'Photo ' + (i + 1)));
     const crRowP = r => { (r.photos || []).forEach((p, i) => xlsxPics.push({ sheet: c.id, row: aoa.length, col: base.length + i, id: p.id })); return crRow(r, base); };
     const aoa = [], merges = [];
     const sections = c.subs ? c.subs.map(sb => [sb, rows.filter(r => (r.subCategory || c.subs[0]) === sb)]) : [];
     if (sections.length) {
       sections.forEach(([sb, list]) => {
         merges.push({ s: { r: aoa.length, c: 0 }, e: { r: aoa.length, c: cols.length - 1 } });
-        aoa.push([`■ ${c.id} · ${sb}  (${list.length}건)`]);
+        aoa.push([`■ ${c.id} · ${sb}  (Total ${list.length})`]);
         aoa.push(cols);
-        list.length ? list.forEach(r => aoa.push(crRowP(r))) : aoa.push(['(없음)']);
+        list.length ? list.forEach(r => aoa.push(crRowP(r))) : aoa.push(['(No data)']);
         aoa.push([]);
       });
     } else { aoa.push(cols); rows.forEach(r => aoa.push(crRowP(r))); }
@@ -633,9 +643,9 @@ function crWorkbook(reports) {
   return wb;
 }
 function sdWorkbook(items) {
-  const wb = XLSX.utils.book_new(), base = ['이름', '사번', '제목', '제출일', '증빙 수', '상태']; xlsxPics = [];
+  const wb = XLSX.utils.book_new(), base = ['Name', 'Emp. No.', 'Title', 'Submitted', 'Evidence', 'Status']; xlsxPics = [];
   const NP = items.reduce((n, r) => Math.max(n, (r.photos || []).length), 0);
-  const cols = base.concat(Array.from({ length: NP }, (_, i) => '사진 ' + (i + 1)));
+  const cols = base.concat(Array.from({ length: NP }, (_, i) => 'Photo ' + (i + 1)));
   const byMonth = {};
   items.forEach(r => { const m = localDate(r.submittedAt).slice(0, 7); (byMonth[m] = byMonth[m] || []).push(r); });
   const aoa = [], merges = [];
@@ -643,22 +653,22 @@ function sdWorkbook(items) {
     const list = byMonth[m].sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko') || String(a.submittedAt).localeCompare(String(b.submittedAt)));
     const [y, mm] = m.split('-');
     merges.push({ s: { r: aoa.length, c: 0 }, e: { r: aoa.length, c: cols.length - 1 } });
-    aoa.push([`■ ${y}년 ${+mm}월  (${list.length}건 · ${new Set(list.map(r => r.empNo)).size}명)`]);
+    aoa.push([`■ ${MON3[+mm]} ${y}  (Total ${list.length} · Crew ${new Set(list.map(r => r.empNo)).size})`]);
     aoa.push(cols);
-    list.forEach(r => { (r.photos || []).forEach((p, i) => xlsxPics.push({ sheet: '자기개발', row: aoa.length, col: base.length + i, id: p.id })); aoa.push([r.name, r.empNo, r.title || '', fmtDate(r.submittedAt), r.photoCount, r.status === 'done' ? '제출 완료' : '접수중']); });
+    list.forEach(r => { (r.photos || []).forEach((p, i) => xlsxPics.push({ sheet: 'Qualifications', row: aoa.length, col: base.length + i, id: p.id })); aoa.push([r.name, r.empNo, r.title || '', fmtDate(r.submittedAt), r.photoCount, r.status === 'done' ? 'Completed' : 'Pending']); });
     aoa.push([]);
   });
-  if (!aoa.length) aoa.push(cols, ['(제출 내역 없음)']);
-  XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, [10, 10, 22, 11, 7, 10].concat(Array(NP).fill(15)), merges), '자기개발');
+  if (!aoa.length) aoa.push(cols, ['(No records)']);
+  XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, [10, 10, 22, 11, 7, 10].concat(Array(NP).fill(15)), merges), 'Qualifications');
   return wb;
 }
 // 엑셀 저장 — 사진 칸에 미리보기 사진을 넣어서 저장 (ExcelJS)
 async function saveXlsx(wb, name, items, target) {
-  if (!window.XLSX) return toast('엑셀 기능을 불러오는 중입니다. 잠시 후 다시 눌러 주세요', 'err');
+  if (!window.XLSX) return toast('Loading Excel… Please try again in a moment.', 'err');
   const pics = xlsxPics.slice();
-  if (!pics.length || !window.ExcelJS) { if (pics.length) toast('사진 기능을 불러오지 못해 사진 없이 저장합니다', 'err'); return XLSX.writeFile(wb, name); }
+  if (!pics.length || !window.ExcelJS) { if (pics.length) toast('Saving without photos (photo module unavailable).', 'err'); return XLSX.writeFile(wb, name); }
   try {
-    toast(`엑셀에 사진 넣는 중… (사진 ${pics.length}장)`);
+    toast(`Adding ${pics.length} photos to Excel…`);
     const ids = [...new Set(items.filter(r => (r.photos || []).length).map(r => r.id))], thumbs = {};
     for (let i = 0; i < ids.length; i += 40) {
       const res = await api('thumbs', { team: auth.team, password: auth.password, reportIds: ids.slice(i, i + 40) }, target);
@@ -680,26 +690,26 @@ async function saveXlsx(wb, name, items, target) {
     const out = await ej.xlsx.writeBuffer();
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    toast('엑셀을 저장했습니다', 'ok');
-  } catch (e) { toast('사진을 넣지 못해 사진 없이 저장합니다: ' + e.message, 'err'); XLSX.writeFile(wb, name); }
+    toast('Excel saved.', 'ok');
+  } catch (e) { toast('Saved without photos: ' + e.message, 'err'); XLSX.writeFile(wb, name); }
 }
 // 엑셀 기능(약 1.4MB)은 엑셀 저장을 누를 때만 불러옴 — 관리자 화면이 빨리 열리도록
-const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error(src + '를 불러오지 못했습니다')); document.head.appendChild(el); });
+const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('Couldn\'t load ' + src)); document.head.appendChild(el); });
 let xlsxLoading = null;
 function loadXlsxLibs() {
   if (window.XLSX && window.ExcelJS) return Promise.resolve();
-  if (!xlsxLoading) { toast('엑셀 기능을 Loading...'); xlsxLoading = Promise.all([window.XLSX ? 0 : loadScript('xlsx-style.min.js'), window.ExcelJS ? 0 : loadScript('exceljs.min.js').catch(() => 0)]).finally(() => { xlsxLoading = null; }); }
+  if (!xlsxLoading) { toast('Loading Excel...'); xlsxLoading = Promise.all([window.XLSX ? 0 : loadScript('xlsx-style.min.js'), window.ExcelJS ? 0 : loadScript('exceljs.min.js').catch(() => 0)]).finally(() => { xlsxLoading = null; }); }
   return xlsxLoading;
 }
 $('#csv').onclick = async () => {
   try { await loadXlsxLibs(); } catch (e) { return toast(e.message, 'err'); }
   const q = quarterOf('fQuarter');
-  saveXlsx(crWorkbook(reports), `CabinReport_${q.key.replace('-Q', '_')}${({ month: '월', quarter: '분기', year: '년' })[q.kind]}.xlsx`, reports, 'cr');
+  saveXlsx(crWorkbook(reports), `CabinReport_${q.key.replace('-Q', '_')}${({ month: '', quarter: '', year: '' })[q.kind]}.xlsx`, reports, 'cr');
 };
 $('#sCsv').onclick = async () => {
   try { await loadXlsxLibs(); } catch (e) { return toast(e.message, 'err'); }
   const q = quarterOf('sQuarter');
-  saveXlsx(sdWorkbook(selfdev), `자기개발_${q.key.replace('-Q', '_')}${({ month: '월', quarter: '분기', year: '년' })[q.kind]}.xlsx`, selfdev, 'sd');
+  saveXlsx(sdWorkbook(selfdev), `Qualifications_${q.key.replace('-Q', '_')}${({ month: '', quarter: '', year: '' })[q.kind]}.xlsx`, selfdev, 'sd');
 };
 
 if (auth) start();
@@ -708,9 +718,9 @@ if (auth) start();
 <script>
 /* ===== 메디컬 (객실승무팀) ===== */
 let med = { boards: [], items: { med: [], sup: [] }, requests: [] }, mCat = 'med';
-const MCN = { med: ['메디컬', '약품'], sup: ['상시기용품', '물품'] };
+const MCN = { med: ['Medical', 'Medical'], sup: ['Item', 'Item'] };
 $$('#mCats [data-cat]').forEach(b => b.onclick = () => { mCat = b.dataset.cat; $$('#mCats [data-cat]').forEach(x => x.classList.toggle('on', x === b)); renderMed(); });
-const MST = { requested: ['신청', 'm-req'], received: ['수령 완료', 'm-rcv'], done: ['보충 완료', 'm-done'] };
+const MST = { requested: ['Requested', 'm-req'], received: ['Received', 'm-rcv'], done: ['Restocked', 'm-done'] };
 const medDT = iso => iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
 async function loadMed() {
   $('#mList').innerHTML = '<p class="hint">Loading...</p>';
@@ -720,44 +730,44 @@ async function loadMed() {
 function renderMed() {
   const vis = med.boards.filter(b => !b.hidden), cur = $('#mBoard').value;
   const REQ = med.requests.filter(r => (r.cat || 'med') === mCat);
-  $('#mTitle').textContent = MCN[mCat][0] + ' 신청'; $('#mItemsTitle').textContent = MCN[mCat][0] + ' ' + MCN[mCat][1] + ' 목록';
+  $('#mTitle').textContent = MCN[mCat][0] + ' Requests'; $('#mItemsTitle').textContent = MCN[mCat][0] + ' List';
   const openN = id => REQ.filter(r => r.board === id && r.status !== 'done').length;
-  $('#mBoard').innerHTML = '<option value="">전체 게시판</option>' + vis.map(b => `<option value="${esc(b.id)}">${esc(b.name)}${b.type ? ' (' + b.type + ')' : ''} · 처리 전 ${openN(b.id)}</option>`).join('');
+  $('#mBoard').innerHTML = '<option value="">All Boards</option>' + vis.map(b => `<option value="${esc(b.id)}">${esc(b.name)}${b.type ? ' (' + b.type + ')' : ''} · Open ${openN(b.id)}</option>`).join('');
   $('#mBoard').value = cur;
   const bf = $('#mBoard').value, sf = $('#mStatus').value;
   const list = REQ.filter(r => (!bf || r.board === bf) && (sf === 'open' ? r.status !== 'done' : !sf || r.status === sf));
   $('#mList').innerHTML = list.length ? list.map(r => `<div class="m-card"><div class="m-top"><b>${esc(r.boardName)}</b>${(med.boards.find(x => x.id === r.board) || {}).type ? `<span class="m-type">${esc(med.boards.find(x => x.id === r.board).type)}</span>` : ''}${r.pos ? `<span class="m-pos">${esc(r.pos)}</span>` : ''}<span class="m-st ${MST[r.status][1]}">${MST[r.status][0]}</span><span class="grow"></span><small>${esc(r.by)} · ${medDT(r.at)}</small></div>
     <ul class="m-items">${r.items.map(x => `<li>${esc(x.name)}${x.qty ? ` <b>${esc(x.qty)}</b>` : ''}</li>`).join('')}</ul>${r.note ? `<p class="m-note">${esc(r.note)}</p>` : ''}
-    <div class="m-foot"><small>${r.receivedAt ? `수령 ${esc(r.receivedBy)} ${medDT(r.receivedAt)}` : ''}${r.doneAt ? ` · 보충 ${esc(r.doneBy || '')} ${medDT(r.doneAt)}` : ''}</small>
-    <button class="btn small ${r.status === 'done' ? '' : 'primary'}" data-mdone="${esc(r.id)}" data-undo="${r.status === 'done' ? 1 : ''}">${r.status === 'done' ? '보충 완료 취소' : '보충 완료'}</button></div></div>`).join('') : '<p class="hint">해당하는 신청이 없습니다</p>';
+    <div class="m-foot"><small>${r.receivedAt ? `Received ${esc(r.receivedBy)} ${medDT(r.receivedAt)}` : ''}${r.doneAt ? ` · Restocked ${esc(r.doneBy || '')} ${medDT(r.doneAt)}` : ''}</small>
+    <button class="btn small ${r.status === 'done' ? '' : 'primary'}" data-mdone="${esc(r.id)}" data-undo="${r.status === 'done' ? 1 : ''}">${r.status === 'done' ? 'Undo Restocked' : 'Restocked'}</button></div></div>`).join('') : '<p class="hint">No records found.</p>';
   $$('[data-mdone]').forEach(b => b.onclick = async () => {
-    if (!confirm(b.dataset.undo ? '보충 완료를 취소할까요?' : '보충 완료 처리할까요?')) return;
+    if (!confirm(b.dataset.undo ? 'Undo restocked?' : 'Mark as restocked?')) return;
     b.disabled = true;
-    try { const res = await api('medDone', { team: auth.team, password: auth.password, id: b.dataset.mdone, undo: !!b.dataset.undo }); const i = med.requests.findIndex(x => x.id === res.request.id); med.requests[i] = res.request; renderMed(); toast(b.dataset.undo ? '보충 완료를 취소했습니다' : '보충 완료 처리했습니다', 'ok'); }
+    try { const res = await api('medDone', { team: auth.team, password: auth.password, id: b.dataset.mdone, undo: !!b.dataset.undo }); const i = med.requests.findIndex(x => x.id === res.request.id); med.requests[i] = res.request; renderMed(); toast(b.dataset.undo ? 'Restocked status removed.' : 'Marked as restocked.', 'ok'); }
     catch (e) { toast(e.message, 'err'); b.disabled = false; }
   });
   // 게시판 관리
-  $('#mBoards').innerHTML = vis.map((b, i) => `<div class="mb-row"><span class="mb-kind">${b.kind === 'office' ? '사무실' : '항공기'}</span><input value="${esc(b.name)}" data-bn="${esc(b.id)}"><span class="mb-type">${b.type ? esc(b.type) + (b.type === 'A330' ? ' · FWD/AFT' : '') : ''}</span><button class="btn small" data-bdel="${esc(b.id)}">숨기기</button></div>`).join('') +
-    '<button class="btn small" id="mbSave" style="margin-top:6px">이름 변경 저장</button>';
-  const saveBoards = async list => { try { const r = await api('medBoards', { team: auth.team, password: auth.password, boards: list }); med.boards = r.boards; renderMed(); toast('게시판을 저장했습니다', 'ok'); } catch (e) { toast(e.message, 'err'); } };
-  $('#mbSave').onclick = () => confirm('게시판 이름 변경을 저장할까요?') && saveBoards(vis.map(b => ({ ...b, name: ($(`[data-bn="${CSS.escape(b.id)}"]`).value || b.name).trim() })));
-  $$('[data-bdel]').forEach(b => b.onclick = () => { if (confirm('이 게시판을 숨길까요? 신청 기록은 남아 있습니다.')) saveBoards(vis.filter(x => x.id !== b.dataset.bdel)); });
+  $('#mBoards').innerHTML = vis.map((b, i) => `<div class="mb-row"><span class="mb-kind">${b.kind === 'office' ? 'Office' : 'Aircraft'}</span><input value="${esc(b.name)}" data-bn="${esc(b.id)}"><span class="mb-type">${b.type ? esc(b.type) + (b.type === 'A330' ? ' · FWD/AFT' : '') : ''}</span><button class="btn small" data-bdel="${esc(b.id)}">Hide</button></div>`).join('') +
+    '<button class="btn small" id="mbSave" style="margin-top:6px">Save Names</button>';
+  const saveBoards = async list => { try { const r = await api('medBoards', { team: auth.team, password: auth.password, boards: list }); med.boards = r.boards; renderMed(); toast('Boards saved.', 'ok'); } catch (e) { toast(e.message, 'err'); } };
+  $('#mbSave').onclick = () => confirm('Save board names?') && saveBoards(vis.map(b => ({ ...b, name: ($(`[data-bn="${CSS.escape(b.id)}"]`).value || b.name).trim() })));
+  $$('[data-bdel]').forEach(b => b.onclick = () => { if (confirm('Hide this board? Request records are kept.')) saveBoards(vis.filter(x => x.id !== b.dataset.bdel)); });
   $('#mItems').value = (med.items[mCat] || []).join('\n');
 }
 $('#mBoard').onchange = renderMed; $('#mStatus').onchange = renderMed; $('#mReload').onclick = loadMed;
 $('#mbKind').onchange = () => { $('#mbType').classList.toggle('hidden', $('#mbKind').value === 'office'); };
 $('#mbAdd').onclick = async () => {
   const name = $('#mbName').value.trim().toUpperCase().replace(/^(\d{4})$/, 'HL$1');
-  if (!name) return toast('게시판 이름을 입력해 주세요 (ex: HL8800)', 'err');
+  if (!name) return toast('Please enter a board name (ex: HL8800).', 'err');
   const kind = $('#mbKind').value, vis = med.boards.filter(b => !b.hidden);
   const old = med.boards.find(b => b.name === name || b.id === name);
-  if (!confirm(`'${name}' 게시판을 추가할까요?`)) return;
+  if (!confirm(`Add board '${name}'?`)) return;
   const list = old ? vis.concat([{ ...old, hidden: false, type: kind === 'office' ? '' : $('#mbType').value }]) : vis.concat([{ name: kind === 'office' ? $('#mbName').value.trim() : name, kind, type: kind === 'office' ? '' : $('#mbType').value }]);
-  try { const r = await api('medBoards', { team: auth.team, password: auth.password, boards: list }); med.boards = r.boards; $('#mbName').value = ''; renderMed(); toast('게시판을 추가했습니다', 'ok'); } catch (e) { toast(e.message, 'err'); }
+  try { const r = await api('medBoards', { team: auth.team, password: auth.password, boards: list }); med.boards = r.boards; $('#mbName').value = ''; renderMed(); toast('Board added.', 'ok'); } catch (e) { toast(e.message, 'err'); }
 };
 $('#mItemsSave').onclick = async () => {
-  if (!confirm('목록을 저장할까요? 승무원 신청 화면에 바로 반영됩니다.')) return;
-  try { const r = await api('medItems', { team: auth.team, password: auth.password, cat: mCat, items: $('#mItems').value.split('\n') }); med.items[r.cat] = r.items; renderMed(); toast(`${MCN[r.cat][0]} 목록을 저장했습니다 (${r.items.length}개)`, 'ok'); } catch (e) { toast(e.message, 'err'); }
+  if (!confirm('Save the list? It will appear on the crew app right away.')) return;
+  try { const r = await api('medItems', { team: auth.team, password: auth.password, cat: mCat, items: $('#mItems').value.split('\n') }); med.items[r.cat] = r.items; renderMed(); toast(`${MCN[r.cat][0]} list saved (Total ${r.items.length}).`, 'ok'); } catch (e) { toast(e.message, 'err'); }
 };
 </script>
 <style>
@@ -782,7 +792,7 @@ const ST_NAME = { DP: 'DP Procedures', CC: 'CC Procedures', NOTICE: 'Cabin Crew 
 const stDT = iso => iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
 const stMB = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + 'MB';
 let stAll = {};
-const stSortF = (a, b) => String(a.name).localeCompare(String(b.name), 'en', { numeric: true, sensitivity: 'base' });
+const stSortF = (a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(a.name).localeCompare(String(b.name), 'en', { numeric: true, sensitivity: 'base' });
 async function loadStations() {
   $('#stRows').innerHTML = '<p class="hint">Loading...</p>';
   try { stAll = (await api('stPdfInfo', { team: auth.team, password: auth.password })).pdfs || {}; drawStRows(); }
@@ -791,13 +801,18 @@ async function loadStations() {
 function drawStRows() {
   $('#stRows').innerHTML = ST_CATS.map(c => { const fs = ((stAll[c] || {}).files || []).slice().sort(stSortF); return `<div class="st-row2" data-c="${c}">
     <div class="st-hd2"><b>${ST_NAME[c]}</b><span class="${fs.length ? '' : 'none'}">${fs.length ? 'Total ' + fs.length : 'No data'}</span></div>
-    ${fs.length ? `<ul class="st-files">${fs.map(x => `<li><div><b>📄 ${esc(x.name)}</b><span>${stMB(x.size)} · ${stDT(x.at)}${x.by ? ' · ' + esc(x.by) : ''}</span></div><button class="btn small" data-del="${esc(x.f)}" data-n="${esc(x.name)}">삭제</button></li>`).join('')}</ul>` : ''}
-    <div class="st-up"><input type="file" accept="application/pdf,.pdf" multiple><button class="btn primary small" data-up>PDF 추가</button></div>
+    ${fs.length ? `<ul class="st-files">${fs.map(x => `<li class="${x.pin ? 'pinned' : ''}"><div><b>${x.pin ? '📌' : '📄'} ${esc(x.name)}</b><span>${stMB(x.size)} · ${stDT(x.at)}${x.by ? ' · ' + esc(x.by) : ''}</span></div><button class="btn small" data-pin="${esc(x.f)}" data-on="${x.pin ? '' : 1}">${x.pin ? 'Unpin' : '📌 Pin to Top'}</button><button class="btn small" data-del="${esc(x.f)}" data-n="${esc(x.name)}">Delete</button></li>`).join('')}</ul>` : ''}
+    <div class="st-up"><input type="file" accept="application/pdf,.pdf" multiple><button class="btn primary small" data-up>Add PDF</button></div>${fs.length ? '<label class="st-rep"><input type="checkbox" data-rep> Delete existing files in this category after upload</label>' : ''}
     <div class="st-prog hidden"><div><i></i></div><span></span></div><p class="st-msg2 hidden"></p></div>`; }).join('');
   $$('#stRows .st-row2').forEach(row => {
     const c = row.dataset.c;
     row.querySelector('[data-up]').onclick = () => stUpload(c, row);
     row.querySelectorAll('[data-del]').forEach(d => d.onclick = () => stDelete(c, d.dataset.del, d.dataset.n));
+    row.querySelectorAll('[data-pin]').forEach(d => d.onclick = async () => {
+      d.disabled = true;
+      try { const r = await api('stPdfPin', { team: auth.team, password: auth.password, cat: c, f: d.dataset.pin, pin: !!d.dataset.on }); stAll[c] = r.pdf; drawStRows(); toast(d.dataset.on ? 'Pinned to top.' : 'Unpinned.', 'ok'); }
+      catch (e) { toast(e.message, 'err'); d.disabled = false; }
+    });
   });
 }
 $('#stReload').onclick = loadStations;
@@ -881,11 +896,12 @@ function stWritePdf(pages, outline) {
 
 async function stUpload(c, row) {
   const files = [...row.querySelector('input[type=file]').files];
-  if (!files.length) return toast('PDF 파일을 선택해 주세요', 'err');
-  if (files.some(f => !/\.pdf$/i.test(f.name) && f.type !== 'application/pdf')) return toast('PDF 파일만 올릴 수 있습니다', 'err');
-  if (files.some(f => f.size > 100 * 1048576)) return toast('PDF는 100MB까지 올릴 수 있습니다', 'err');
-  const names = ((stAll[c] || {}).files || []).map(x => x.name.toLowerCase()), dup = files.filter(f => names.includes(f.name.toLowerCase()));
-  if (!confirm(`[${ST_NAME[c]}] ${files.length}개 파일을 올릴까요?\n\n${files.map(f => '· ' + f.name).join('\n')}${dup.length ? '\n\n같은 이름의 파일은 새 파일로 바뀝니다.' : ''}\n승무원 앱에 바로 반영됩니다.`)) return;
+  if (!files.length) return toast('Please select a PDF file.', 'err');
+  if (files.some(f => !/\.pdf$/i.test(f.name) && f.type !== 'application/pdf')) return toast('Only PDF files can be uploaded.', 'err');
+  if (files.some(f => f.size > 100 * 1048576)) return toast('PDFs must be 100MB or less.', 'err');
+  const olds = ((stAll[c] || {}).files || []).slice(), names = olds.map(x => x.name.toLowerCase()), dup = files.filter(f => names.includes(f.name.toLowerCase()));
+  const repAll = !!(row.querySelector('[data-rep]') || {}).checked, upNames = files.map(f => f.name.toLowerCase()), toDel = repAll ? olds.filter(x => !upNames.includes(x.name.toLowerCase())) : [];
+  if (!confirm(`[${ST_NAME[c]}] Upload ${files.length} file${files.length === 1 ? '' : 's'}?\n\n${files.map(f => '· ' + f.name).join('\n')}${dup.length ? '\n\nFiles with the same name will be replaced.' : ''}${toDel.length ? '\n\nThese existing files will be DELETED:\n' + toDel.map(x => '· ' + x.name).join('\n') : ''}\nIt will appear on the crew app right away.`)) return;
   const btn = row.querySelector('[data-up]'), pg = row.querySelector('.st-prog'), msg = row.querySelector('.st-msg2'); btn.disabled = true;
   const prog = (p, t) => { pg.classList.remove('hidden'); pg.querySelector('i').style.width = Math.round(p * 100) + '%'; pg.querySelector('span').textContent = Math.round(p * 100) + '%'; msg.classList.remove('hidden'); msg.textContent = t; };
   const who = { team: auth.team, password: auth.password, cat: c }, report = [];
@@ -895,27 +911,28 @@ async function stUpload(c, row) {
       let bytes = new Uint8Array(await f.arrayBuffer());
       // 1) 용량 줄이기
       try {
-        const small = await stShrink(bytes, (i, n) => prog(i / n, `${tag}${f.name} · 용량 줄이는 중 ${i}/${n}쪽`));
+        const small = await stShrink(bytes, (i, n) => prog(i / n, `${tag}${f.name} · Compressing ${i}/${n}`));
         if (small.length < bytes.length * 0.8) { report.push(`${f.name}: ${stMB(bytes.length)} → ${stMB(small.length)}`); bytes = small; }
-        else report.push(`${f.name}: ${stMB(bytes.length)} (원본 유지)`);
-      } catch (e) { report.push(`${f.name}: ${stMB(bytes.length)} (원본 유지)`); }
-      if (bytes.length > 100 * 1048576) throw new Error(f.name + ' — 100MB 초과');
+        else report.push(`${f.name}: ${stMB(bytes.length)} (original)`);
+      } catch (e) { report.push(`${f.name}: ${stMB(bytes.length)} (original)`); }
+      if (bytes.length > 100 * 1048576) throw new Error(f.name + ' — over 100MB');
       // 2) 나눠서 올리기 (3조각씩 동시에)
       const st = await api('stUpBegin', Object.assign({ size: bytes.length, name: f.name }, who));
       const PART = st.part || 1500000, n = Math.ceil(bytes.length / PART); let done = 0, nextI = 0;
       const b64 = sl => { let bin = ''; for (let j = 0; j < sl.length; j += 0x8000) bin += String.fromCharCode.apply(null, sl.subarray(j, j + 0x8000)); return btoa(bin); };
-      prog(0, `${tag}${f.name} · 올리는 중`);
-      const worker = async () => { while (nextI < n) { const i = nextI++; await api('stUpPart', Object.assign({ id: st.id, i, data: b64(bytes.subarray(i * PART, Math.min(bytes.length, (i + 1) * PART))) }, who)); done++; prog(done / (n + 1), `${tag}${f.name} · 올리는 중`); } };
+      prog(0, `${tag}${f.name} · Uploading`);
+      const worker = async () => { while (nextI < n) { const i = nextI++; await api('stUpPart', Object.assign({ id: st.id, i, data: b64(bytes.subarray(i * PART, Math.min(bytes.length, (i + 1) * PART))) }, who)); done++; prog(done / (n + 1), `${tag}${f.name} · Uploading`); } };
       await Promise.all([worker(), worker(), worker()]);
       const r = await api('stUpEnd', Object.assign({ id: st.id, n, name: f.name, size: bytes.length }, who));
-      stAll[c] = r.pdf; prog(1, `${tag}${f.name} · 완료`);
+      stAll[c] = r.pdf; prog(1, `${tag}${f.name} · Done`);
     }
-    toast(`${ST_NAME[c]} PDF를 올렸습니다`, 'ok'); alert('올리기 완료\n\n' + report.join('\n')); drawStRows();
-  } catch (e) { toast('올리지 못했습니다: ' + e.message, 'err'); btn.disabled = false; }
+    for (const x of toDel) { try { const r = await api('stPdfDel', { team: auth.team, password: auth.password, cat: c, f: x.f }); stAll[c] = r.pdf; report.push(`${x.name}: deleted`); } catch (e) { report.push(`${x.name}: couldn't delete (${e.message})`); } }
+    toast(`${ST_NAME[c]} uploaded.`, 'ok'); alert('Upload complete\n\n' + report.join('\n')); drawStRows();
+  } catch (e) { toast('Couldn\'t upload: ' + e.message, 'err'); btn.disabled = false; }
 }
 async function stDelete(c, f, name) {
-  if (!confirm(`[${ST_NAME[c]}] ${name}\n\n이 PDF를 삭제할까요?\n승무원 앱에서도 볼 수 없게 됩니다.`)) return;
-  try { const r = await api('stPdfDel', { team: auth.team, password: auth.password, cat: c, f }); stAll[c] = r.pdf; drawStRows(); toast('삭제했습니다', 'ok'); }
+  if (!confirm(`[${ST_NAME[c]}] ${name}\n\nDelete this PDF?\nIt will be removed from the crew app.`)) return;
+  try { const r = await api('stPdfDel', { team: auth.team, password: auth.password, cat: c, f }); stAll[c] = r.pdf; drawStRows(); toast('Deleted.', 'ok'); }
   catch (e) { toast(e.message, 'err'); }
 }
 </script>
@@ -923,7 +940,7 @@ async function stDelete(c, f, name) {
 .st-row2{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
 .st-hd2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.st-hd2 b{font-size:15.5px;color:#042C53;min-width:44px}.st-hd2 span{color:#5f7186;font-size:13px}.st-hd2 .none{color:#9aa5b1}
 .st-cur{display:flex;flex-direction:column;gap:4px;border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;background:#f7fafe;margin-bottom:12px}.st-cur b{color:#042C53}.st-cur span{color:#6b7684;font-size:13px}
-.st-files{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}.st-files li{display:flex;align-items:center;gap:10px;background:#f7fafe;border:1px solid #e3e8ef;border-radius:10px;padding:8px 10px}.st-files li>div{flex:1;min-width:0;display:flex;flex-direction:column}.st-files b{font-size:14px;color:#042C53;word-break:break-all}.st-files span{font-size:12px;color:#6b7684}.st-msg2{font-size:12.5px;color:#5f7186;margin:6px 0 0}.st-msg2.hidden{display:none}
+.st-files{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}.st-files li{display:flex;align-items:center;gap:10px;background:#f7fafe;border:1px solid #e3e8ef;border-radius:10px;padding:8px 10px}.st-files li>div{flex:1;min-width:0;display:flex;flex-direction:column}.st-files li.pinned{border-color:#9cc2ea;background:#eef5fd}.st-files li .btn{white-space:nowrap}.st-files b{font-size:14px;color:#042C53;word-break:break-all}.st-files span{font-size:12px;color:#6b7684}.st-rep{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#c53030;cursor:pointer}.st-rep input{width:16px;height:16px}.st-msg2{font-size:12.5px;color:#5f7186;margin:6px 0 0}.st-msg2.hidden{display:none}
 .st-up{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.st-up input{flex:1;min-width:200px}
 .st-prog{display:flex;align-items:center;gap:10px;margin-top:10px}.st-prog>div{flex:1;height:8px;background:#e6edf5;border-radius:99px;overflow:hidden}.st-prog i{display:block;height:100%;width:0;background:#185FA5;transition:width .2s}.st-prog span{font-size:12.5px;color:#5f7186;min-width:38px;text-align:right}.st-prog.hidden{display:none}
 </style>
