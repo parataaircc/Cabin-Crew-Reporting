@@ -440,18 +440,23 @@ const isReceiverTeam = () => Object.values(CONFIG.ROUTING).some(rt => rt.to.incl
 function renderAdminBox(r) {
   const done = r.status === 'done';
   if (!routeOf(r).to.includes(auth.team)) {   // 참조 부서: 상태는 보기만, 코멘트는 작성 가능 (다른 부서 코멘트는 비공개)
-    $('#adminBox').innerHTML = `<section class="card"><h3>Status ${stPill(r.status)}</h3>
-      <p class="hint" style="margin:0 0 6px">${r.anonymous ? '🔒 Reporter and crew names are <b>hidden</b>.' : ''}</p>
-      <p class="hint" style="margin:0">${esc(teamName(auth.team))} is a <b>CC</b> department for this report. Completion and revision requests are handled by ${esc(routeOf(r).to.map(teamName).join(', '))}.</p></section>
-      <section class="card">
+    $('#adminBox').innerHTML = `<section class="card">
       <h3>Message <span class="hint" style="margin:0;font-weight:400">· Shown to the crew in Submitted · Other departments' messages are hidden</span></h3>
       <textarea id="cmtText" placeholder="Leave a message for the reporter"></textarea>
       <button class="btn accent" id="cmtBtn" style="margin-top:8px;width:100%">Send Message (${esc(teamName(auth.team))})</button>
-    </section>`;
+    </section>
+      <section class="card"><h3>Status ${stPill(r.status)}</h3>
+      <p class="hint" style="margin:0 0 6px">${r.anonymous ? '🔒 Reporter and crew names are <b>hidden</b>.' : ''}</p>
+      <p class="hint" style="margin:0">${esc(teamName(auth.team))} is a <b>CC</b> department for this report. Completion and revision requests are handled by ${esc(routeOf(r).to.map(teamName).join(', '))}.</p></section>`;
     bindComment(r);
     return;
   }
   $('#adminBox').innerHTML = `
+    <section class="card">
+      <h3>Message <span class="hint" style="margin:0;font-weight:400">· Shown to the crew in Submitted</span></h3>
+      <textarea id="cmtText" placeholder="Leave a message for the reporter"></textarea>
+      <button class="btn accent" id="cmtBtn" style="margin-top:8px;width:100%">Send Message (${esc(teamName(auth.team))})</button>
+    </section>
     <section class="card">
       <h3>Status ${stPill(r.status)}</h3>
       <p class="hint" style="margin:0 0 10px">${done ? `Completed ${fmtDate(r.doneAt)} ${esc(r.doneBy || '')} · Crew can no longer edit.` : r.status === 'revise' ? `Revise requested ${fmtDate(r.reviseAt)} · Changes to 'Pending' when the crew resubmits.<br><b>Request:</b> ${esc(r.reviseMsg || '')}` : 'Once completed, crew can no longer edit this report.'}</p>
@@ -460,11 +465,6 @@ function renderAdminBox(r) {
         <textarea id="reviseText" placeholder="What should the crew revise? (shown as a popup when they log in)"></textarea>
         <button class="btn warn-btn" id="reviseBtn" style="margin-top:8px;width:100%">Send Revision Request</button>
       </div>
-    </section>
-    <section class="card">
-      <h3>Message <span class="hint" style="margin:0;font-weight:400">· Shown to the crew in Submitted</span></h3>
-      <textarea id="cmtText" placeholder="Leave a message for the reporter"></textarea>
-      <button class="btn accent" id="cmtBtn" style="margin-top:8px;width:100%">Send Message (${esc(teamName(auth.team))})</button>
     </section>`;
   $('#statusBtn').onclick = async () => {
     if (!confirm(done ? 'Undo completed? The crew will be able to edit again.' : 'Mark as completed? The crew will no longer be able to edit this report.')) return;
@@ -662,11 +662,32 @@ function sdWorkbook(items) {
   XLSX.utils.book_append_sheet(wb, sheetFrom(aoa, [10, 10, 22, 11, 7, 10].concat(Array(NP).fill(15)), merges), 'Qualifications');
   return wb;
 }
+// 파일 건네기 — 준비가 끝나면 'Save' 버튼을 눌러서 저장 (아이폰·홈 화면 앱에서도 저장되도록: 버튼을 직접 눌러야 저장이 허용됨)
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function deliverFile(data, name) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: XLSX_TYPE });
+  const file = new File([blob], name, { type: XLSX_TYPE });
+  const mobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const canShare = mobile && navigator.canShare && navigator.canShare({ files: [file] });
+  const url = URL.createObjectURL(blob);
+  const box = document.createElement('div'); box.className = 'pw-modal';
+  box.innerHTML = `<div class="pw-card"><h3>Excel ready</h3><p class="hint" style="margin:4px 0 12px;word-break:break-all">📄 ${esc(name)} · ${(blob.size / 1048576).toFixed(1)}MB</p>
+    <a class="btn primary" id="dlSave" href="${url}" download="${esc(name)}" style="display:block;text-align:center;text-decoration:none">Download</a>
+    ${canShare ? '<button class="btn" id="dlShare" style="width:100%;margin-top:8px">Save to Files / Share</button>' : ''}
+    <p class="hint" style="margin:10px 0 0">${mobile ? 'iPhone: Files app → Downloads (or use Save to Files) · Android: My Files → Downloads' : 'Saved to your Downloads folder.'}</p>
+    <button class="btn" id="dlClose" style="width:100%;margin-top:10px">Close</button></div>`;
+  document.body.appendChild(box);
+  const close = () => { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+  $('#dlClose', box).onclick = close;
+  $('#dlSave', box).addEventListener('click', () => { toast('Excel saved.', 'ok'); setTimeout(close, 800); });
+  if (canShare) $('#dlShare', box).onclick = async () => { try { await navigator.share({ files: [file], title: name }); close(); } catch (e) { if (e.name !== 'AbortError') toast(e.message, 'err'); } };
+}
+const writeXlsx = (wb, name) => deliverFile(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), name);
 // 엑셀 저장 — 사진 칸에 미리보기 사진을 넣어서 저장 (ExcelJS)
 async function saveXlsx(wb, name, items, target) {
   if (!window.XLSX) return toast('Loading Excel… Please try again in a moment.', 'err');
   const pics = xlsxPics.slice();
-  if (!pics.length || !window.ExcelJS) { if (pics.length) toast('Saving without photos (photo module unavailable).', 'err'); return XLSX.writeFile(wb, name); }
+  if (!pics.length || !window.ExcelJS) { if (pics.length) toast('Saving without photos (photo module unavailable).', 'err'); return writeXlsx(wb, name); }
   try {
     toast(`Adding ${pics.length} photos to Excel…`);
     const ids = [...new Set(items.filter(r => (r.photos || []).length).map(r => r.id))], thumbs = {};
@@ -688,10 +709,8 @@ async function saveXlsx(wb, name, items, target) {
       const rk = pc.sheet + ':' + pc.row; if (!rowsDone[rk]) { ws.getRow(pc.row + 1).height = 78; rowsDone[rk] = 1; }
     });
     const out = await ej.xlsx.writeBuffer();
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-    a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    toast('Excel saved.', 'ok');
-  } catch (e) { toast('Saved without photos: ' + e.message, 'err'); XLSX.writeFile(wb, name); }
+    deliverFile(out, name);
+  } catch (e) { toast('Saved without photos: ' + e.message, 'err'); writeXlsx(wb, name); }
 }
 // 엑셀 기능(약 1.4MB)은 엑셀 저장을 누를 때만 불러옴 — 관리자 화면이 빨리 열리도록
 const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('Couldn\'t load ' + src)); document.head.appendChild(el); });
@@ -704,12 +723,12 @@ function loadXlsxLibs() {
 $('#csv').onclick = async () => {
   try { await loadXlsxLibs(); } catch (e) { return toast(e.message, 'err'); }
   const q = quarterOf('fQuarter');
-  saveXlsx(crWorkbook(reports), `CabinReport_${q.key.replace('-Q', '_')}${({ month: '', quarter: '', year: '' })[q.kind]}.xlsx`, reports, 'cr');
+  saveXlsx(crWorkbook(reports), `CabinReport_${q.key}.xlsx`, reports, 'cr');
 };
 $('#sCsv').onclick = async () => {
   try { await loadXlsxLibs(); } catch (e) { return toast(e.message, 'err'); }
   const q = quarterOf('sQuarter');
-  saveXlsx(sdWorkbook(selfdev), `Qualifications_${q.key.replace('-Q', '_')}${({ month: '', quarter: '', year: '' })[q.kind]}.xlsx`, selfdev, 'sd');
+  saveXlsx(sdWorkbook(selfdev), `Qualifications_${q.key}.xlsx`, selfdev, 'sd');
 };
 
 if (auth) start();
