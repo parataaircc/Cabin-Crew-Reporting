@@ -633,7 +633,7 @@ function logoutAsk() {
   logout();
 }
 $('#profileBtn').onclick = logoutAsk;
-async function logout() { if (draftId && $('#setup').classList.contains('hidden')) await saveNow(); profile.pw = ''; profile.authAt = 0; saveProfile(); showGate(); }
+async function logout() { document.querySelectorAll('.guide-view, .revise-modal').forEach(el => el.remove()); document.body.style.overflow = ''; try { if (draftId && $('#setup').classList.contains('hidden')) await saveNow(); } catch (e) {} profile.pw = ''; profile.authAt = 0; saveProfile(); showGate(); }
 
 // 앱으로 돌아왔을 때 2시간이 지났으면 다시 로그인 (작성 중 내용은 자동 임시저장되어 있음)
 document.addEventListener('visibilitychange', () => {
@@ -667,7 +667,7 @@ function showHome() {
   $('#home').classList.remove('hidden');
   $('#hello').innerHTML = `<button type="button" class="me-btn" id="meBtn">${esc(profile.name)} (${esc(profile.empNo)}) <span class="cal-pill ${profile.cal ? 'on' : ''}">📅 ${profile.cal ? 'Calendar connected' : 'Calendar Sync'}</span></button> <a id="homeLogout">Logout</a>`;
   $('#meBtn').onclick = () => openCalModal();
-  $('#homeLogout').onclick = () => $('#profileBtn').click();
+  $('#homeLogout').onclick = e => { e.preventDefault(); logoutAsk(); };
   scrollTo(0, 0);
 }
 function openSection(tab) {
@@ -677,20 +677,34 @@ function openSection(tab) {
 $$('[data-go]').forEach(c => c.onclick = e => { e.preventDefault(); openSection(c.dataset.go); });
 // 뒤로가기: 작성 화면 → 카테고리 선택 → 홈 (휴대폰 뒤로가기 버튼도 같게 동작)
 async function goBack() {
+  if (goBack.busy) return; goBack.busy = true;
+  try { await goBack_(); } catch (e) { try { closeSide(); } catch (e2) {} showHome(); }   // 어떤 오류가 나도 홈으로는 돌아가게
+  finally { goBack.busy = false; }
+}
+async function goBack_() {
   const writing = $('#tab-write') && !$('#tab-write').classList.contains('hidden');
-  const saved = await saveNow();   // 뒤로가면 자동 임시저장
+  let saved = {}; try { saved = await saveNow(); } catch (e) {}   // 뒤로가면 자동 임시저장
   if (writing && !isEmpty(saved)) toast('Draft saved.');
   if (writing && !$('#reportForm').classList.contains('hidden')) { showPicker(); return; }
   if (writing && cat.category && catDef(cat.category).subs && !$('#subWrap').classList.contains('hidden') && cat.sub) { cat.sub = ''; $('#subWrap').classList.add('hidden'); return; }
-  await renderHistory();
+  try { await renderHistory(); } catch (e) {}
   // Board 목차에서 연 화면(Cabin Report · Qualifications · Supply Request · Crew L/B) → 뒤로가면 Board 목차
   if (['cr', 'sd', 'med', 'lb'].includes(sec) && typeof openBoard === 'function') { closeSide(); openBoard(); return; }
   showHome();
 }
 $('#homeBtn').onclick = goBack;
+// 휴대폰 뒤로가기: ① 열린 창(문서·팝업)이 있으면 그 창만 닫기 ② 화면 안이면 한 단계 뒤로 ③ 홈이면 그대로 (앱 밖으로 나가지 않음)
+function topLayer() { const l = [...document.querySelectorAll('.guide-view, .revise-modal, #lightbox.open')]; return l[l.length - 1]; }
+function closeLayer(el) {
+  const b = el.querySelector('.gv-back, .gv-bar [data-a=x], .gv-bar .gv-x, .day-x, [data-c=close], [data-a="0"]');
+  if (b) b.click(); else if (el.id === 'lightbox') el.classList.remove('open'); else el.remove();
+  if (!document.querySelector('.guide-view')) document.body.style.overflow = '';
+}
 history.pushState({ cr: 1 }, '');
 addEventListener('popstate', () => {
-  if (!$('#app').classList.contains('hidden')) { goBack(); history.pushState({ cr: 1 }, ''); }
+  history.pushState({ cr: 1 }, '');
+  const layer = topLayer(); if (layer) return closeLayer(layer);
+  if (!$('#app').classList.contains('hidden')) goBack();
 });
 
 async function startApp() {
@@ -1612,7 +1626,12 @@ $$('.tabs button').forEach(b => b.addEventListener('click', () => {
   renderSeg();
 }));
 function openSec(k, view) { sec = k; $('#home').classList.add('hidden'); $('#app').classList.remove('hidden'); goTab(view || (k === 'cr' ? 'write' : 'selfdev')); }
-async function goHome() { await saveNow(); renderHistory(); showHome(); }
+async function goHome() {
+  document.querySelectorAll('.guide-view').forEach(el => el.remove()); document.body.style.overflow = '';
+  try { await saveNow(); } catch (e) {}
+  try { renderHistory(); } catch (e) {}
+  showHome();
+}
 $$('#bnav button').forEach(b => b.onclick = () => {
   const k = b.dataset.nav;
   if (k === 'home') return goHome();
