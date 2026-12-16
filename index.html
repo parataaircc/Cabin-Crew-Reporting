@@ -35,7 +35,7 @@
     <label class="f"><span id="sPwLabel">Date of Birth</span><input type="password" id="sPw" placeholder="6 digits (ex: 950307)" inputmode="numeric" maxlength="10" enterkeyhint="go"></label>
     <button class="btn-enter" id="sGo">Enter</button>
     <a class="mode-link" id="modeLink" href="#">Admin Login ›</a>
-    <div class="note" id="sHint">Sign-in stays active for 2 hours.</div>
+    <div class="note" id="sHint">For security, you will need to log in again after 30 minutes of inactivity or when you leave the app.</div>
   </div>
 </div>
 
@@ -534,7 +534,8 @@ function init() {
 }
 
 /* ---------- 로그인 (인증 2시간 유지) ---------- */
-const SESSION_MS = 2 * 60 * 60 * 1000;
+const SESSION_MS = 30 * 60 * 1000;   // 마지막으로 앱을 쓴 뒤 30분 동안 아무것도 안 하면 다시 로그인 (쓰는 동안은 자동 연장)
+const LOCK_HIDDEN_MS = 60 * 1000;     // 화면을 끄거나 다른 앱으로 1분 넘게 나갔다 오면 다시 로그인
 const sessionValid = () => profile && profile.pw && Date.now() - (profile.authAt || 0) < SESSION_MS;
 const saveProfile = () => localStorage.setItem('cr_profile', JSON.stringify(profile));
 
@@ -619,7 +620,7 @@ $('#sGo').onclick = async () => {
     }
     if (offlineIn) setTimeout(() => toast('Offline Mode: Only draft saving is permitted.'), 600);
     if (profile && (profile.name !== name || profile.empNo !== empNo)) { localStorage.removeItem('cr_sent_cache'); sent = { cr: [], sd: [], at: 0 }; }   // 다른 사람이 로그인하면 이전 제출 내역 지우기
-    profile = { name, empNo, pw, authAt: Date.now(), cal: calFlag };
+    profile = { name, empNo, pw, authAt: Date.now(), loginAt: Date.now(), cal: calFlag };
     saveProfile();
     $('#setup').classList.add('hidden');
     startApp();
@@ -633,14 +634,36 @@ function logoutAsk() {
   logout();
 }
 $('#profileBtn').onclick = logoutAsk;
-async function logout() { document.querySelectorAll('.guide-view, .revise-modal').forEach(el => el.remove()); document.body.style.overflow = ''; try { if (draftId && $('#setup').classList.contains('hidden')) await saveNow(); } catch (e) {} profile.pw = ''; profile.authAt = 0; saveProfile(); showGate(); }
+async function logout() { try { if (bgm.on) bgmStop(); } catch (e) {} document.querySelectorAll('.guide-view, .revise-modal').forEach(el => el.remove()); document.body.style.overflow = ''; try { if (draftId && $('#setup').classList.contains('hidden')) await saveNow(); } catch (e) {} profile.pw = ''; profile.authAt = 0; saveProfile(); showGate(); }
 
-// 앱으로 돌아왔을 때 2시간이 지났으면 다시 로그인 (작성 중 내용은 자동 임시저장되어 있음)
+// 로그인 유지 규칙 (작성 중 내용은 그때마다 자동 임시저장)
+//  ① 앱을 쓰는 동안(누르기·입력)은 자동 연장  ② 30분 동안 아무것도 안 하면 다시 로그인
+//  ③ 화면을 끄거나 다른 앱으로 1분 넘게 나갔다 오면 다시 로그인 (사진·파일 고르러 나간 경우는 제외)
+const loggedIn = () => profile && profile.pw && $('#setup').classList.contains('hidden');
+let lastTouch = 0, hiddenAt = 0, picking = false;
+['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, () => {
+  if (!loggedIn() || !sessionValid()) return;
+  const now = Date.now(); if (now - lastTouch < 20000) return; lastTouch = now;
+  profile.authAt = now; saveProfile();
+}, { passive: true, capture: true }));
+addEventListener('click', e => {
+  const t = e.target; if (!t.closest) return;
+  if (t.closest('input[type=file]')) { picking = true; return; }
+  const lb = t.closest('label'); if (!lb) return;
+  const inp = lb.htmlFor ? document.getElementById(lb.htmlFor) : lb.querySelector('input');
+  if (inp && inp.type === 'file') picking = true;
+}, true);
+addEventListener('change', e => { if (e.target.type === 'file') picking = false; }, true);
+const lockNow = msg => { toast(msg); logout(); };
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && profile && $('#setup').classList.contains('hidden') && !sessionValid()) {
-    toast('Your session has expired (2 hours). Please log in again.'); logout();
-  }
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+  if (!loggedIn()) return;
+  const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+  if (!sessionValid()) return lockNow('You were inactive for 30 minutes. Please log in again. Your draft has been saved.');
+  if (away > LOCK_HIDDEN_MS && !picking) return lockNow('For security, please log in again. Your draft has been saved.');
+  picking = false;
 });
+setInterval(() => { if (document.visibilityState === 'visible' && loggedIn() && !sessionValid()) lockNow('You were inactive for 30 minutes. Please log in again. Your draft has been saved.'); }, 30000);
 
 /* ---------- 홈 화면 추가 안내 ---------- */
 function maybeShowA2HS(force) {
@@ -1062,7 +1085,7 @@ $('#submitBtn').onclick = async () => {
   const r = await saveNow();
   if (!validate(r)) return;
   if (!navigator.onLine && !DEMO) return toast('You can\'t submit while offline. Your draft has been saved — please submit once you\'re back online.', 'err');
-  if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again. Your draft has been saved.'); return logout(); }
+  if (!sessionValid()) { toast('Your session has expired. Please log in again. Your draft has been saved.'); return logout(); }
   const blanks = emptyOptional(r);
   if (blanks.length && !(await askYesNo(`<h3>Some fields are empty</h3><p class="hint" style="margin:0 0 8px">The following fields are blank:</p>
     <ul class="blank-list">${blanks.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p style="margin:10px 0 0;font-weight:700">Submit with blank fields?</p>`))) return;
@@ -1156,7 +1179,7 @@ $('#sdSubmit').onclick = async () => {
   if (!sd.addId && !sd.title) { $('#sdTitle').focus(); return toast('Please enter a title (ex: OPIc).', 'err'); }
   if (!sd.photos.length) return toast('Please attach at least 1 file.', 'err');
   if (!navigator.onLine && !DEMO_SD) return toast('You can\'t submit while offline. Your draft has been saved — please submit once you\'re back online.', 'err');
-  if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again. Your draft has been saved.'); return logout(); }
+  if (!sessionValid()) { toast('Your session has expired. Please log in again. Your draft has been saved.'); return logout(); }
   if (!confirm(`${sd.title || 'Qualifications'}\n${profile.name} (${profile.empNo})\n${sd.photos.length} ${sd.photos.length === 1 ? 'Photo' : 'Photos'}\n\n${sd.addId ? 'Add these files?' : 'Submit now?'}`)) return;
   const btn = $('#sdSubmit'); btn.disabled = true; btn.textContent = 'Uploading…';
   try {
@@ -1243,7 +1266,7 @@ function markRevise() {
 function showReviseAlert() {
   markRevise();
   const list = reviseList();
-  const key = 'cr_revise_seen_' + (profile && profile.authAt);
+  const key = 'cr_revise_seen_' + (profile && (profile.loginAt || profile.authAt));
   if (!list.length || sessionStorage.getItem(key)) return;
   sessionStorage.setItem(key, '1');   // 로그인할 때마다 한 번
   const box = document.createElement('div');
@@ -1362,7 +1385,7 @@ function openCalModal() {
     const url = $('#calUrl', box).value.trim();
     if (!url) return toast('Please enter your calendar link.', 'err');
     if (!navigator.onLine) return toast('Please connect to the internet first.', 'err');
-    if (!sessionValid()) { close(); toast('Your session has expired (2 hours). Please log in again.'); return logout(); }
+    if (!sessionValid()) { close(); toast('Your session has expired. Please log in again.'); return logout(); }
     const b = e.currentTarget;
     if (!(await askYesNo('<h3>Calendar Sync</h3><p>Connect your calendar with this link?</p>'))) return;
     b.disabled = true; b.textContent = 'Checking…';
@@ -2087,7 +2110,7 @@ async function uploadVideos(reportId, key, btn) {
   $('#detailActions').insertAdjacentHTML('afterbegin', html + (list ? `<div class="vid-list2">${list}</div>` : ''));
   $$('[data-vdel2]').forEach(b => b.onclick = async () => {
     if (!(await askYesNo('<h3>Delete Video</h3><p>Delete this video? This cannot be undone.</p>'))) return;
-    if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again.'); return logout(); }
+    if (!sessionValid()) { toast('Your session has expired. Please log in again.'); return logout(); }
     b.disabled = true; b.textContent = 'Deleting…';
     try {
       await api('delVideo', { name: profile.name, empNo: profile.empNo, password: profile.pw, id: r.id, fileId: b.dataset.vdel2 });
@@ -2102,7 +2125,7 @@ async function uploadVideos(reportId, key, btn) {
     let ok = files.filter(f => f.size <= VIDEO_MAX);
     if (n + ok.length > VIDEO_CNT) { toast(`You can attach up to ${VIDEO_CNT} videos.`, 'err'); ok = ok.slice(0, Math.max(0, VIDEO_CNT - n)); }
     if (!ok.length) return;
-    if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again.'); return logout(); }
+    if (!sessionValid()) { toast('Your session has expired. Please log in again.'); return logout(); }
     let done = 0;
     for (const f of ok) {
       toast(`Uploading videos… (${done + 1}/${ok.length})`);
@@ -2227,7 +2250,7 @@ $$('#medCats [data-cat]').forEach(b => b.onclick = () => { medCatSel = b.dataset
 $('#medSel').onchange = () => { medBoard = $('#medSel').value; localStorage.setItem('cr_med_board', medBoard); renderMedUI(); };
 async function loadMed() {
   if (!navigator.onLine) { $('#medPanel').innerHTML = '<p class="hint">Available when online.</p>'; return; }
-  if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again.'); return logout(); }
+  if (!sessionValid()) { toast('Your session has expired. Please log in again.'); return logout(); }
   try { med = await api('medList', medWho()); renderMedUI(); }
   catch (e) { $('#medPanel').innerHTML = `<p class="hint">Couldn\'t load: ${esc(e.message)}</p>`; }
 }
@@ -2378,7 +2401,7 @@ $('#lbSearchForm').onsubmit = e => { e.preventDefault(); lbQ = $('#lbSearch').va
 $('#lbSearch').oninput = e => { if (!e.target.value.trim() && lbQ) { lbQ = ''; renderLB(); } };
 async function loadLB() {
   if (!navigator.onLine) { $('#lbList').innerHTML = '<p class="hint m-empty">Available when online.</p>'; return; }
-  if (!sessionValid()) { toast('Your session has expired (2 hours). Please log in again.'); return logout(); }
+  if (!sessionValid()) { toast('Your session has expired. Please log in again.'); return logout(); }
   if (!lb.posts.length) $('#lbList').innerHTML = '<p class="hint m-empty">Loading...</p>';
   try { lb = await api('lbList', medWho()); renderLB(); }
   catch (e) { $('#lbList').innerHTML = `<p class="hint m-empty">Couldn\'t load: ${esc(e.message)}</p>`; }
@@ -3091,15 +3114,18 @@ async function loadWx(force) {
 let wxNow = '';
 function drawWx(v) {
   const w = wxKind(v.code, v.day), el = $('#hWx');
-  if (el) { el.textContent = `${w.ic} ${v.temp}°`; el.title = `${w.t} ${v.temp}°C`; el.setAttribute('aria-label', `Weather ${w.t} ${v.temp}°`); el.classList.remove('hidden'); }
+  if (el) { el.textContent = `${w.ic} ${v.temp}°`; el.dataset.t = v.temp <= 0 ? 'cold' : v.temp <= 10 ? 'cool' : v.temp <= 22 ? 'mild' : v.temp <= 28 ? 'warm' : 'hot'; el.title = `${w.t} ${v.temp}°C`; el.setAttribute('aria-label', `Weather ${w.t} ${v.temp}°`); el.classList.remove('hidden'); }
   if (wxNow === w.k) return; wxNow = w.k;
   const fx = $('#wxFx'); if (!fx) return;
   const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
   let h = '';
-  if (w.k === 'rain') for (let i = 0; i < 46; i++) h += `<i class="wx-r" style="left:${rnd(0, 100)}%;animation-delay:-${rnd(0, 1.2)}s;animation-duration:${rnd(.7, 1.15)}s;opacity:${rnd(.25, .55)}"></i>`;
-  if (w.k === 'snow') for (let i = 0; i < 38; i++) { const z = rnd(3, 7); h += `<i class="wx-s" style="left:${rnd(0, 100)}%;width:${z}px;height:${z}px;animation-delay:-${rnd(0, 10)}s;animation-duration:${rnd(7, 13)}s;opacity:${rnd(.5, .9)}"></i>`; }
-  if (w.k === 'sun') h = '<i class="wx-sun"></i><i class="wx-ray"></i>';
-  if (w.k === 'cloud' || w.k === 'fog') h = '<i class="wx-gray"></i>';
+  // 귀엽고 부드럽게: 둥근 빗방울·몽글몽글 구름·작은 해·반짝이는 별
+  const clouds = n => Array.from({ length: n }, (_, i) => `<i class="wx-cl" style="top:${rnd(3, 16)}%;--z:${rnd(.7, 1.15)};animation-delay:-${rnd(0, 70)}s;animation-duration:${rnd(60, 90)}s"></i>`).join('');
+  if (w.k === 'rain') { h = clouds(2); for (let i = 0; i < 16; i++) h += `<i class="wx-d" style="left:${rnd(2, 98)}%;animation-delay:-${rnd(0, 5)}s;animation-duration:${rnd(3.2, 5)}s;--z:${rnd(.7, 1.2)}"></i>`; }
+  if (w.k === 'snow') { h = clouds(1); for (let i = 0; i < 22; i++) { const z = rnd(4, 8); h += `<i class="wx-s" style="left:${rnd(0, 100)}%;width:${z}px;height:${z}px;animation-delay:-${rnd(0, 12)}s;animation-duration:${rnd(9, 15)}s;opacity:${rnd(.6, .95)}"></i>`; } }
+  if (w.k === 'sun') h = '<i class="wxo-sun"><b></b></i>' + clouds(1);
+  if (w.k === 'night') { for (let i = 0; i < 9; i++) h += `<i class="wx-star" style="left:${rnd(4, 96)}%;top:${rnd(2, 30)}%;animation-delay:-${rnd(0, 3)}s;--z:${rnd(.6, 1.1)}"></i>`; }
+  if (w.k === 'cloud' || w.k === 'fog') h = clouds(3);
   fx.className = 'wx-' + w.k; fx.innerHTML = h;
 }
 { const _sh = showHome; showHome = function () { const r = _sh.apply(this, arguments); loadWx(); return r; }; }
@@ -3111,16 +3137,22 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 #wxFx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 #home.hidden #wxFx{display:none}
 .h-wx{margin-left:8px;font-size:13.5px;font-weight:700;color:#185FA5;white-space:nowrap}
-.wx-r{position:absolute;top:-12%;width:1.6px;height:15vh;max-height:120px;background:linear-gradient(to bottom,rgba(24,95,165,0),rgba(24,95,165,.9));border-radius:2px;animation:wxRain linear infinite;transform:rotate(12deg)}
-@keyframes wxRain{to{transform:translate(-14vh,118vh) rotate(12deg)}}
-.wx-s{position:absolute;top:-4%;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(24,95,165,.18),0 1px 5px rgba(24,95,165,.55);animation:wxSnow linear infinite}
-@keyframes wxSnow{0%{transform:translate(0,0)}50%{transform:translate(18px,52vh)}100%{transform:translate(-8px,108vh)}}
-.wx-sun{position:absolute;top:-170px;right:-150px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.75) 0%,rgba(255,224,140,.38) 32%,rgba(255,224,140,0) 68%);animation:wxGlow 6s ease-in-out infinite alternate}
-.wx-ray{position:absolute;top:-260px;right:-240px;width:600px;height:600px;background:repeating-conic-gradient(from 0deg,rgba(255,230,150,.16) 0deg 6deg,rgba(255,230,150,0) 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:wxSpin 90s linear infinite}
-@keyframes wxGlow{from{opacity:.75;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
-@keyframes wxSpin{to{transform:rotate(360deg)}}
-.wx-gray{position:absolute;inset:0;background:linear-gradient(180deg,rgba(120,135,155,.22),rgba(120,135,155,0) 55%)}
-@media (prefers-reduced-motion:reduce){#wxFx i{animation:none!important}.wx-r,.wx-s{display:none}}
+.wx-d{position:absolute;top:-24px;width:8px;height:8px;background:linear-gradient(135deg,#bfe0fb,#7fb8ea);border-radius:0 50% 50% 50%;opacity:.75;transform:rotate(45deg) scale(var(--z,1));animation:wxDrop linear infinite}
+@keyframes wxDrop{0%{transform:translateY(0) rotate(45deg) scale(var(--z,1))}100%{transform:translateY(108vh) rotate(45deg) scale(var(--z,1))}}
+.wx-s{position:absolute;top:-4%;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(24,95,165,.14),0 1px 4px rgba(24,95,165,.35);animation:wxSnow linear infinite}
+@keyframes wxSnow{0%{transform:translate(0,0)}25%{transform:translate(14px,27vh)}50%{transform:translate(-6px,54vh)}75%{transform:translate(12px,80vh)}100%{transform:translate(0,108vh)}}
+.wx-cl{position:absolute;left:-120px;width:74px;height:24px;background:#fff;border-radius:24px;box-shadow:0 3px 10px rgba(24,95,165,.13);opacity:.92;transform:scale(var(--z,1));animation:wxDrift linear infinite}
+.wx-cl::before,.wx-cl::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.wx-cl::before{width:34px;height:34px;left:12px;top:-17px}.wx-cl::after{width:26px;height:26px;left:36px;top:-11px}
+@keyframes wxDrift{from{left:-120px}to{left:calc(100% + 40px)}}
+.wxo-sun{position:absolute;top:64px;right:14px;opacity:.85;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff3b8,#ffd76a 70%);box-shadow:0 0 0 10px rgba(255,220,120,.22),0 0 0 22px rgba(255,220,120,.12),0 0 40px rgba(255,200,90,.45);animation:wxBob 4s ease-in-out infinite alternate}
+.wxo-sun b{position:absolute;left:18px;top:30px;width:28px;height:12px;border-radius:0 0 14px 14px;border:2.5px solid rgba(214,140,40,.55);border-top:0}
+.wxo-sun::before,.wxo-sun::after{content:'';position:absolute;top:24px;width:6px;height:6px;border-radius:50%;background:rgba(170,105,30,.6)}.wxo-sun::before{left:20px}.wxo-sun::after{right:20px}
+@keyframes wxBob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(6px) rotate(4deg)}}
+.wx-star{position:absolute;width:10px;height:10px;transform:scale(var(--z,1));background:#ffe28a;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:wxTwinkle 3s ease-in-out infinite}
+@keyframes wxTwinkle{0%,100%{opacity:.25}50%{opacity:.9}}
+.h-wx{padding:3px 10px;border-radius:999px;background:#eef5fd}.h-wx[data-t=cold]{background:#e2efff;color:#2b6cb0}.h-wx[data-t=cool]{background:#e7f6fb;color:#1c7a99}.h-wx[data-t=mild]{background:#eaf7ea;color:#2f855a}.h-wx[data-t=warm]{background:#fff4dc;color:#b7791f}.h-wx[data-t=hot]{background:#ffe7dd;color:#c05621}
+@media (prefers-reduced-motion:reduce){#wxFx i{animation:none!important}.wx-d,.wx-s{display:none}}
 @media (max-width:340px){.h-wx{margin-left:5px;font-size:12.5px}}
 .dv-back{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 62px);z-index:401;border:0;background:#042C53;color:#fff;font-weight:800;font-size:14.5px;border-radius:999px;padding:11px 20px;min-height:44px;box-shadow:0 4px 14px rgba(4,44,83,.3);cursor:pointer}.dv-back.hidden{display:none}
 .hs-note b{font-weight:800;color:#185FA5;letter-spacing:.3px}.hs-note .hs-dot{margin:0 7px;color:#c3cfdc}
@@ -3160,7 +3192,22 @@ function stSaveInfo(all) {
     localStorage.setItem('we_doc_files', JSON.stringify(Object.fromEntries(DOC_CATS.map(c => [c, all[c] ? all[c].files : []]))));
   } catch (e) {}
 }
-async function stInfo() { const all = (await api('stPdfInfo', stWho())).pdfs || {}; stSaveInfo(all); return all; }
+async function stInfo() { const all = (await api('stPdfInfo', stWho())).pdfs || {}; stSaveInfo(all); setTimeout(() => docNotes(all), 300); return all; }
+// 📢 문서 업데이트 안내: 관리자가 PDF를 올리며 적은 안내를 한 번씩 팝업으로 (최근 14일 안에 올린 것만)
+function docNotes(all) {
+  if (!profile || !profile.pw || !$('#setup').classList.contains('hidden') || document.querySelector('.doc-note')) return;
+  let seen = []; try { seen = JSON.parse(localStorage.getItem('we_note_seen') || '[]'); } catch (e) {}
+  const items = [];
+  DOC_CATS.forEach(c => ((all[c] || {}).files || []).forEach(x => { const k = x.f + ':' + x.v; if (x.note && !seen.includes(k) && Date.now() - new Date(x.at).getTime() < 14 * 864e5) items.push({ c, x, k }); }));
+  if (!items.length) return;
+  const nm = n => String(n).replace(/\.pdf$/i, '');
+  const box = document.createElement('div'); box.className = 'revise-modal doc-note';
+  box.innerHTML = `<div class="day-card dn-card"><h3>📢 Document Update</h3>${items.map((it, i) => `<div class="dn-item"><div class="dn-cat">${esc(DOC_TITLE[it.c] || 'Station INFO · ' + it.c)}</div><b>${esc(nm(it.x.name))}</b><p>${esc(it.x.note)}</p><button type="button" class="btn small primary" data-open="${i}">Open</button></div>`).join('')}<button type="button" class="btn" data-c="close" style="width:100%;margin-top:12px">OK</button></div>`;
+  document.body.appendChild(box);
+  const done = () => { try { localStorage.setItem('we_note_seen', JSON.stringify(seen.concat(items.map(it => it.k)).slice(-200))); } catch (e) {} box.remove(); };
+  box.querySelector('[data-c=close]').onclick = done;
+  box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const it = items[+b.dataset.open]; done(); openPdfFile(it.c, it.x, nm(it.x.name)); });
+}
 // 조각 하나 받기 — 60초 안에 안 오거나 실패하면 최대 3번까지 다시 시도 (파일이 바뀌었거나 지워졌으면 바로 중단)
 async function stPart(c, x, i) {
   let err;
@@ -3258,7 +3305,8 @@ async function openPdfFile(cat, file, title, opt) {
   box.className = 'guide-view doc-view st-pdf';
   box.innerHTML = `<div class="gv-bar">${opt.back ? '<button type="button" class="gv-x gv-back" data-a="x" aria-label="Back">‹</button>' : ''}<b>${esc(title)}</b>
       <button type="button" class="dv-btn dv-off" data-a="off"></button>
-      <button type="button" class="dv-btn hidden" data-a="toc">Contents</button>
+      <button type="button" class="dv-btn hidden" data-a="toc" aria-label="Contents" title="Contents">☰</button>
+      <button type="button" class="dv-btn hidden" data-a="save" aria-label="Save PDF" title="Save PDF">⬇</button>
       <button type="button" class="dv-btn" data-a="out" aria-label="Zoom out">－</button><button type="button" class="dv-btn" data-a="in" aria-label="Zoom in">＋</button>
       ${opt.back ? '' : '<button type="button" class="gv-x" data-a="x" aria-label="Close">✕</button>'}</div>
     <div class="gv-body doc"><div class="st-msg">Loading...</div><div class="dv-pages"></div></div>
@@ -3272,7 +3320,7 @@ async function openPdfFile(cat, file, title, opt) {
   q('[data-a=x]').onclick = cleanup;
   const setMsg = t => { msg.textContent = t; msg.classList.toggle('hidden', !t); };
   const fid = file && file.f;
-  const offDraw = () => { offBtn.textContent = fid && localStorage.getItem(stVk(cat, fid)) ? '✓ Offline' : '📥'; };
+  const offDraw = () => { const on = fid && localStorage.getItem(stVk(cat, fid)); offBtn.textContent = on ? '✓' : '📥'; offBtn.title = on ? 'Available offline' : 'Not saved yet'; };
   offDraw(); offBtn.onclick = () => toast(fid && localStorage.getItem(stVk(cat, fid)) ? 'Saved on this phone — available offline.' : 'It will be saved automatically once you\'re online.');
   // 1) PDF 가져오기: 최신판이 저장되어 있으면 그대로, 아니면 받아서 저장
   if (!fid) return setMsg(navigator.onLine ? 'No data' : 'Not saved on this phone yet. It will be saved automatically once you\'re online.');
@@ -3297,6 +3345,8 @@ async function openPdfFile(cat, file, title, opt) {
     offDraw();
   }
   if (closed) return;
+  // 저장 버튼: 화면용 데이터는 PDF 뷰어로 넘어가 비워지므로, 저장할 때는 기기에 저장된 파일을 다시 읽음
+  { const sb = q('[data-a=save]'), keep = (await stCached(cat, fid)) ? null : buf.slice(0); sb.classList.remove('hidden'); sb.onclick = async () => savePdfCopy((await stCached(cat, fid)) || keep, title, sb); }
   // 2) 그리기
   setMsg('Opening…');
   try {
@@ -3359,6 +3409,134 @@ async function openPdfFile(cat, file, title, opt) {
     }
   } catch (e) {}
 }
+/* ---- 파일 건네기 · PDF 저장 · 화면 캡처 ----
+ *  저장은 버튼을 직접 눌러야 허용되는 폰이 많아서, 준비가 끝나면 Save 창을 띄워 한 번 더 누르게 함 */
+function loadLib(src, name) {
+  if (window[name]) return Promise.resolve(window[name]);
+  return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => res(window[name]); sc.onerror = () => rej(new Error('load')); document.head.appendChild(sc); });
+}
+const fileSafe = t => String(t || 'document').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'document';
+function shareFile(blob, name, kind) {
+  const file = new File([blob], name, { type: blob.type });
+  const mobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const canShare = mobile && navigator.canShare && navigator.canShare({ files: [file] });
+  const url = URL.createObjectURL(blob);
+  const box = document.createElement('div'); box.className = 'revise-modal share-box';
+  box.innerHTML = `<div class="day-card"><h3>${kind === 'img' ? '📷 Screenshot ready' : '⬇ PDF ready'}</h3>
+    ${kind === 'img' ? `<img src="${url}" alt="" class="sh-prev">` : `<p class="sh-name">📄 ${esc(name)} · ${(blob.size / 1048576).toFixed(1)}MB</p>`}
+    ${canShare ? `<button type="button" class="btn primary" data-s="share" style="width:100%">${kind === 'img' ? 'Save to Photos / Share' : 'Save to Files / Share'}</button>` : ''}
+    <a class="btn ${canShare ? '' : 'primary'}" data-s="dl" href="${url}" download="${esc(name)}" style="display:block;text-align:center;text-decoration:none;margin-top:8px">Download</a>
+    <p class="sh-hint">🔒 Includes your employee number. Do not share outside the company.</p>
+    <button type="button" class="btn" data-c="close" style="width:100%;margin-top:8px">Close</button></div>`;
+  document.body.appendChild(box);
+  const close = () => { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+  box.querySelector('[data-c=close]').onclick = close;
+  box.querySelector('[data-s=dl]').addEventListener('click', () => { toast('Saved.', 'ok'); setTimeout(close, 800); });
+  if (canShare) box.querySelector('[data-s=share]').onclick = async () => { try { await navigator.share({ files: [file], title: name }); close(); } catch (e) { if (e.name !== 'AbortError') toast('Couldn\'t share. Please use Download.', 'err'); } };
+}
+// 문서 PDF 저장 — 모든 쪽에 사번 워터마크를 찍어서 저장 (유출 추적용)
+async function savePdfCopy(buf, title, btn) {
+  if (!buf || btn.disabled) return;
+  btn.disabled = true; const old = btn.textContent; btn.textContent = '…';
+  try {
+    const L = await loadLib('lib/pdf-lib.min.js', 'PDFLib');
+    const doc = await L.PDFDocument.load(buf.slice(0), { ignoreEncryption: true });
+    const font = await doc.embedFont(L.StandardFonts.HelveticaBold);
+    const id = String(profile.empNo || ''), d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const pages = doc.getPages();
+    for (let i = 0; i < pages.length; i++) {
+      const pg = pages[i], { width: w, height: h } = pg.getSize(), fs = Math.max(11, Math.min(w, h) / 26), tw = font.widthOfTextAtSize(id, fs);
+      for (let y = -h * 0.2; y < h * 1.2; y += fs * 8) for (let x = -w * 0.3 + ((y / (fs * 8)) % 2) * (tw + fs * 4) / 2; x < w * 1.1; x += tw + fs * 6)
+        pg.drawText(id, { x, y, size: fs, font, color: L.rgb(0.3, 0.36, 0.46), opacity: 0.1, rotate: L.degrees(28) });
+      pg.drawText(`WE Connect · ${id} · ${day}`, { x: 10, y: 7, size: 7, font, color: L.rgb(0.35, 0.4, 0.5), opacity: 0.7 });
+      if (i % 20 === 19) { btn.textContent = Math.round(i / pages.length * 100) + '%'; await new Promise(r => setTimeout(r, 0)); }
+    }
+    const out = await doc.save();
+    shareFile(new Blob([out], { type: 'application/pdf' }), fileSafe(title) + '.pdf', 'pdf');
+  } catch (e) { toast('Couldn\'t save the PDF. Please try again.', 'err'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+// 📷 화면 캡처 — 지금 보이는 화면을 그림으로 (사번 워터마크 포함)
+async function captureScreen() {
+  const cb = $('#capBtn'); if (!cb || cb.disabled) return;
+  cb.disabled = true; cb.classList.add('busy');
+  try {
+    const h2c = await loadLib('lib/html2canvas.min.js', 'html2canvas');
+    const cv = await h2c(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, scale: Math.min(2, devicePixelRatio || 1), backgroundColor: '#ffffff', logging: false, useCORS: true, ignoreElements: el => el.id === 'capBtn' || el.classList.contains('toast') });
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const d = new Date(), p2 = n => String(n).padStart(2, '0');
+    shareFile(blob, `WEConnect_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}.png`, 'img');
+  } catch (e) { toast('Couldn\'t capture the screen. Please use your phone\'s screenshot.', 'err'); }
+  finally { cb.disabled = false; cb.classList.remove('busy'); }
+}
+{
+  const cb = document.createElement('button'); cb.type = 'button'; cb.id = 'capBtn'; cb.className = 'hidden'; cb.setAttribute('aria-label', 'Screenshot'); cb.title = 'Screenshot'; cb.textContent = '📷';
+  cb.onclick = captureScreen; document.body.appendChild(cb);
+  const sync = () => cb.classList.toggle('hidden', !(profile && profile.pw && $('#setup').classList.contains('hidden')) || !!document.querySelector('.share-box'));
+  setInterval(sync, 800); sync();
+}
+/* ---- 🎵 특별한 날 배경음악 (크리스마스 12/24~25 · 연말연시 12/31~1/1 · 내 생일)
+ *  홈 화면에서 첫 터치 때 작게 재생 → 2번 반복 후 자연스럽게 꺼짐 · 하루 한 번 · 🔇로 끄기
+ *  음원 파일 없이 오르골 소리를 직접 만들어 재생 (저작권 걱정 없는 옛 노래: Silent Night · Auld Lang Syne · Happy Birthday) */
+const BGM_SONGS = {
+  xmas: { name: 'Merry Christmas', bpm: 76, n: 'G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,F5 1.5,D5 .5,B4 1,C5 3,E5 3,C5 1,G4 1,E4 1,G4 1.5,F4 .5,D4 1,C4 5' },
+  ny: { name: 'Happy New Year', bpm: 80, n: 'C4 1,F4 1.5,F4 .5,F4 1,A4 1,G4 1.5,F4 .5,G4 1,A4 1,F4 1.5,F4 .5,A4 1,C5 1,D5 3,D5 1,C5 1.5,A4 .5,A4 1,F4 1,G4 1.5,F4 .5,G4 1,A4 1,F4 1.5,D4 .5,D4 1,C4 1,F4 4' },
+  bday: { name: 'Happy Birthday', bpm: 92, n: 'G4 .75,G4 .25,A4 1,G4 1,C5 1,B4 2,G4 .75,G4 .25,A4 1,G4 1,D5 1,C5 2,G4 .75,G4 .25,G5 1,E5 1,C5 1,B4 1,A4 2,F5 .75,F5 .25,E5 1,C5 1,D5 1,C5 4' }
+};
+function bgmToday() {
+  const d = new Date(), m = d.getMonth() + 1, day = d.getDate(), md = String(m).padStart(2, '0') + String(day).padStart(2, '0');
+  const pw = String((profile && profile.pw) || '');
+  if (/^\d{6}$/.test(pw) && pw.slice(2) === md) return 'bday';
+  if (m === 12 && (day === 24 || day === 25)) return 'xmas';
+  if ((m === 12 && day === 31) || (m === 1 && day === 1)) return 'ny';
+  return '';
+}
+const bgm = { ctx: null, master: null, on: false, stopT: 0 };
+const noteHz = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); const i = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0); return 440 * Math.pow(2, (i + (+m[3] + 1) * 12 - 69) / 12); };
+function bgmPlay(key) {
+  const song = BGM_SONGS[key]; if (!song || bgm.on) return;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const ctx = bgm.ctx || (bgm.ctx = new AC()); ctx.resume && ctx.resume();
+  const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+  // 은은한 울림 (짧은 메아리)
+  const dl = ctx.createDelay(); dl.delayTime.value = 0.23; const fb = ctx.createGain(); fb.gain.value = 0.28; const wet = ctx.createGain(); wet.gain.value = 0.35;
+  dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(master);
+  const beat = 60 / song.bpm, notes = song.n.split(',').map(x => x.trim().split(' '));
+  let t = ctx.currentTime + 0.2;
+  for (let rep = 0; rep < 2; rep++) for (const [n, b] of notes) {
+    const f = noteHz(n), len = +b * beat;
+    [[1, 0.5], [2, 0.12], [3.01, 0.05]].forEach(([mul, amp]) => {   // 오르골 같은 맑은 소리
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * mul;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t + Math.max(0.6, len * 1.6));
+      o.connect(g); g.connect(master); g.connect(dl); o.start(t); o.stop(t + Math.max(0.7, len * 1.7));
+    });
+    t += len;
+  }
+  const end = t + 1.5;
+  master.gain.linearRampToValueAtTime(0.09, ctx.currentTime + 2);   // 작게
+  master.gain.setValueAtTime(0.09, end - 4); master.gain.linearRampToValueAtTime(0, end);
+  bgm.master = master; bgm.on = true; bgmBtn(true, song.name);
+  clearTimeout(bgm.stopT); bgm.stopT = setTimeout(() => bgmStop(true), (end - ctx.currentTime) * 1000 + 300);
+}
+function bgmStop(natural) {
+  clearTimeout(bgm.stopT);
+  if (bgm.master && bgm.ctx) { const g = bgm.master.gain, now = bgm.ctx.currentTime; try { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + (natural ? 0.1 : 0.6)); } catch (e) {} const m = bgm.master; setTimeout(() => { try { m.disconnect(); } catch (e) {} }, 800); }
+  bgm.master = null; bgm.on = false; bgmBtn(false);
+}
+function bgmBtn(show, name) {
+  let b = $('#bgmBtn');
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'bgmBtn'; b.onclick = () => { bgmStop(); toast('Music off'); }; document.body.appendChild(b); }
+  b.innerHTML = show ? `<span class="bgm-note">♪</span> ${esc(name || '')} <b>🔇</b>` : '';
+  b.classList.toggle('show', !!show);
+}
+// 홈에서 첫 터치 때 하루 한 번
+addEventListener('pointerdown', () => {
+  const key = bgmToday(); if (!key || bgm.on) return;
+  if (!(profile && profile.pw && $('#setup').classList.contains('hidden')) || !$('#app').classList.contains('hidden')) return;
+  const k = 'we_bgm_' + new Date().toDateString(); if (localStorage.getItem(k)) return;
+  localStorage.setItem(k, '1'); setTimeout(() => bgmPlay(key), 150);
+}, true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && bgm.on) bgmStop(); });
 /* 노선별 Station INFO — 공항 3글자 코드 → 국가 */
 const APT_CC = {
   JPN: 'NRT HND KIX ITM UKB FUK CTS OKA NGO KOJ KMJ HIJ OKJ TAK MYJ SDJ KIJ NGS OIT FSZ TOY KMQ AOJ AXT HKD ISG MMY KMI IBR UBJ',
@@ -3394,6 +3572,11 @@ addEventListener('online', () => setTimeout(stSync, 3000));
 .st-pick .st-item b{font-size:19px;color:#042C53;letter-spacing:1px;flex:1}.st-pick .st-sub{color:#2E9E6A;font-size:12.5px;font-weight:700}.st-pick .st-item i{font-style:normal;color:#9DB3CC;font-size:22px}
 .day-st{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #cfe0f3;background:#f3f8fe;border-radius:12px;padding:11px 14px;margin:10px 0 0;font:inherit;cursor:pointer;text-align:left}.day-st b{flex:1;color:#185FA5;font-size:15px}.day-st i{font-style:normal;color:#9DB3CC;font-size:20px}.day-st+.day-note,.day-st+.day-st{margin-top:8px}.day-st+.day-note{margin-top:12px}
 .gv-back{font-size:30px!important;line-height:1;padding-bottom:4px;margin-right:4px}.gv-bar .gv-back+b{flex:1}
+.dn-card{max-height:80vh;overflow:auto}.dn-card h3{margin:0 0 10px;font-size:18px;color:#042C53}.dn-item{border:1px solid #d9e6f4;background:#f5f9fe;border-radius:12px;padding:10px 12px;margin-top:8px}.dn-cat{font-size:12px;font-weight:700;color:#5f7186}.dn-item b{display:block;color:#042C53;font-size:15px;margin:2px 0 4px;word-break:break-word}.dn-item p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#26384d;white-space:pre-wrap}
+#capBtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:10001;width:44px;height:44px;border:0;border-radius:50%;background:rgba(4,44,83,.78);color:#fff;font-size:19px;box-shadow:0 3px 10px rgba(4,44,83,.28);cursor:pointer}#capBtn.hidden{display:none}#capBtn.busy{opacity:.4}
+.share-box{z-index:10002}.share-box .day-card h3{margin:0 0 12px}.sh-prev{display:block;max-width:100%;max-height:46vh;margin:0 auto 12px;border-radius:10px;border:1px solid #d9e2ec}.sh-name{margin:0 0 12px;font-size:14px;color:#26384d;word-break:break-all}.sh-hint{margin:10px 0 0;font-size:12.5px;color:#5f7186}
+.st-pdf .gv-bar b{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-pdf .dv-btn{min-width:38px;padding-left:8px;padding-right:8px}
+#bgmBtn{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-80px);z-index:10001;border:0;border-radius:999px;background:rgba(255,255,255,.95);color:#185FA5;font:700 13px/1 inherit;padding:8px 14px;box-shadow:0 3px 12px rgba(4,44,83,.18);transition:transform .4s;cursor:pointer;white-space:nowrap}#bgmBtn.show{transform:translate(-50%,0)}#bgmBtn b{margin-left:6px}.bgm-note{display:inline-block;animation:bgmN 1.2s ease-in-out infinite alternate}@keyframes bgmN{from{transform:translateY(1px) rotate(-8deg)}to{transform:translateY(-2px) rotate(8deg)}}
 .st-pdf{z-index:401}.st-files{z-index:400}.st-pick .st-item b{word-break:break-word}.st-files .st-item b{font-size:16px;letter-spacing:0}.st-none{text-align:center;color:#5f7186;font-weight:600;padding:30px 0}
 .st-pdf .st-msg{color:#5f7186;text-align:center;padding:40px 16px;font-weight:600}.st-pdf .st-msg.hidden{display:none}
 .st-pdf .dv-pg canvas{display:block;width:100%;height:auto}
