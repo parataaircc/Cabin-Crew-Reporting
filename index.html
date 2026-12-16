@@ -62,6 +62,7 @@
       <button type="button" data-doc="together"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M10.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/></svg><span>WE: Together</span></button>
       <button type="button" data-station="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Station INFO</span></button>
       <button type="button" data-doc="notice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Cabin Crew Notice</span></button>
+      <button type="button" data-notes="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>NOTICE</span><i class="nt-badge hidden" id="ntBadge"></i></button>
     </nav>
     <div class="h-stats">
       <button type="button" class="h-stat rv" id="stRevise"><b id="nRevise">0</b><span>수정필요</span></button>
@@ -3044,7 +3045,7 @@ $('#tab-board').addEventListener('click', e => { if (e.target.closest('button'))
 updateHomeStats();
 </script>
 <style>
-#home .h-menu{grid-template-columns:1fr 1fr}#home .h-menu [data-doc=notice]{grid-column:1/-1}
+#home .h-menu{grid-template-columns:1fr 1fr}#home .h-menu [data-notes]{position:relative}.nt-badge{position:absolute;top:8px;right:10px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e53e3e;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center}.nt-badge.hidden{display:none}
 #tab-board{padding-top:8px}
 .bd-menu{grid-template-columns:1fr;gap:10px}
 .bd-menu button{min-height:64px;padding:0 16px;font-size:15.5px;gap:12px}
@@ -3193,21 +3194,54 @@ function stSaveInfo(all) {
   } catch (e) {}
 }
 async function stInfo() { const all = (await api('stPdfInfo', stWho())).pdfs || {}; stSaveInfo(all); setTimeout(() => docNotes(all), 300); return all; }
-// 📢 문서 업데이트 안내: 관리자가 PDF를 올리며 적은 안내를 한 번씩 팝업으로 (최근 14일 안에 올린 것만)
-function docNotes(all) {
-  if (!profile || !profile.pw || !$('#setup').classList.contains('hidden') || document.querySelector('.doc-note')) return;
-  let seen = []; try { seen = JSON.parse(localStorage.getItem('we_note_seen') || '[]'); } catch (e) {}
+/* 📢 문서 업데이트 안내 (관리자가 PDF를 올리며 적은 안내)
+ *  · 팝업: 처음 본 때부터 하루 동안 앱을 열 때마다 보여 줌 · 'Don't show again'을 누르면 그만 보임 · Open으로 문서를 봐도 팝업은 그대로
+ *  · 홈 NOTICE 버튼: 최근 30일 안내 모음 (읽지 않은 수는 빨간 숫자) */
+const NOTE_DAYS = 30;
+const noteJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } };
+function noteItems(all) {
   const items = [];
-  DOC_CATS.forEach(c => ((all[c] || {}).files || []).forEach(x => { const k = x.f + ':' + x.v; if (x.note && !seen.includes(k) && Date.now() - new Date(x.at).getTime() < 14 * 864e5) items.push({ c, x, k }); }));
-  if (!items.length) return;
-  const nm = n => String(n).replace(/\.pdf$/i, '');
-  const box = document.createElement('div'); box.className = 'revise-modal doc-note';
-  box.innerHTML = `<div class="day-card dn-card"><h3>📢 Document Update</h3>${items.map((it, i) => `<div class="dn-item"><div class="dn-cat">${esc(DOC_TITLE[it.c] || 'Station INFO · ' + it.c)}</div><b>${esc(nm(it.x.name))}</b><p>${esc(it.x.note)}</p><button type="button" class="btn small primary" data-open="${i}">Open</button></div>`).join('')}<button type="button" class="btn" data-c="close" style="width:100%;margin-top:12px">OK</button></div>`;
-  document.body.appendChild(box);
-  const done = () => { try { localStorage.setItem('we_note_seen', JSON.stringify(seen.concat(items.map(it => it.k)).slice(-200))); } catch (e) {} box.remove(); };
-  box.querySelector('[data-c=close]').onclick = done;
-  box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const it = items[+b.dataset.open]; done(); openPdfFile(it.c, it.x, nm(it.x.name)); });
+  DOC_CATS.forEach(c => ((all[c] || {}).files || []).forEach(x => { if (x.note && Date.now() - new Date(x.at).getTime() < NOTE_DAYS * 864e5) items.push({ c, x, k: x.f + ':' + x.v }); }));
+  return items.sort((a, b) => new Date(b.x.at) - new Date(a.x.at));
 }
+const noteAll = () => Object.fromEntries(DOC_CATS.map(c => [c, { files: docFiles()[c] || [] }]));
+const noteNm = n => String(n).replace(/\.pdf$/i, '');
+const noteDate = at => { const d = new Date(at); return `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+const noteHtml = (it, i) => `<div class="dn-item"><div class="dn-cat">${esc(DOC_TITLE[it.c] || 'Station INFO · ' + it.c)} · ${noteDate(it.x.at)}</div><b>${esc(noteNm(it.x.name))}</b><p>${esc(it.x.note)}</p><button type="button" class="btn small primary" data-open="${i}">Open</button></div>`;
+function noteBadge(all) {
+  const read = noteJson('we_note_read', []), n = noteItems(all || noteAll()).filter(it => !read.includes(it.k)).length, b = $('#ntBadge');
+  if (b) { b.textContent = n > 9 ? '9+' : n; b.classList.toggle('hidden', !n); }
+}
+function docNotes(all) {
+  noteBadge(all);
+  if (!profile || !profile.pw || !$('#setup').classList.contains('hidden') || document.querySelector('.doc-note') || docNotes.closed) return;
+  const off = noteJson('we_note_seen', []), first = noteJson('we_note_first', {}), now = Date.now();
+  const items = noteItems(all).filter(it => Date.now() - new Date(it.x.at).getTime() < 14 * 864e5 && !off.includes(it.k) && (!first[it.k] || now - first[it.k] < 864e5));
+  if (!items.length) return;
+  items.forEach(it => { if (!first[it.k]) first[it.k] = now; });
+  try { localStorage.setItem('we_note_first', JSON.stringify(Object.fromEntries(Object.entries(first).filter(([, t]) => now - t < 40 * 864e5)))); } catch (e) {}
+  const box = document.createElement('div'); box.className = 'revise-modal doc-note';
+  box.innerHTML = `<div class="revise-card day-card dn-card"><h3>📢 Document Update</h3>${items.map(noteHtml).join('')}
+    <div class="dn-foot"><button type="button" class="btn" data-a="never">Don't show again</button><button type="button" class="btn primary" data-c="close">Close</button></div></div>`;
+  document.body.appendChild(box);
+  box.querySelector('[data-c=close]').onclick = () => { docNotes.closed = true; box.remove(); };   // 이번에만 닫기 (하루 동안은 앱을 열 때 다시 보임)
+  box.querySelector('[data-a=never]').onclick = () => { try { localStorage.setItem('we_note_seen', JSON.stringify(off.concat(items.map(it => it.k)).slice(-300))); } catch (e) {} box.remove(); };
+  box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const it = items[+b.dataset.open]; noteRead([it.k]); openPdfFile(it.c, it.x, noteNm(it.x.name)); });
+}
+function noteRead(keys) { const r = noteJson('we_note_read', []); try { localStorage.setItem('we_note_read', JSON.stringify([...new Set(r.concat(keys))].slice(-300))); } catch (e) {} noteBadge(); }
+// 홈 NOTICE 버튼: 최근 30일 업데이트 안내 모음
+async function openNotes() {
+  const box = document.createElement('div'); box.className = 'guide-view st-pick st-notes';
+  const draw = items => `<div class="st-body">${items.length ? items.map(noteHtml).join('') : '<p class="st-none">No updates yet.</p>'}</div>`;
+  let items = noteItems(noteAll());
+  box.innerHTML = `<div class="gv-bar"><b>NOTICE</b><button type="button" class="gv-x" aria-label="Close">✕</button></div><div class="nt-wrap">${draw(items)}</div>`;
+  document.body.appendChild(box); document.body.style.overflow = 'hidden';
+  box.querySelector('.gv-x').onclick = () => { box.remove(); if (!document.querySelector('.guide-view')) document.body.style.overflow = ''; };
+  const bind = () => { box.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const it = items[+b.dataset.open]; openPdfFile(it.c, it.x, noteNm(it.x.name), { back: true }); }); noteRead(items.map(it => it.k)); };
+  bind();
+  if (navigator.onLine && profile && sessionValid()) { try { items = noteItems(await stInfo()); box.querySelector('.nt-wrap').innerHTML = draw(items); bind(); } catch (e) {} }
+}
+
 // 조각 하나 받기 — 60초 안에 안 오거나 실패하면 최대 3번까지 다시 시도 (파일이 바뀌었거나 지워졌으면 바로 중단)
 async function stPart(c, x, i) {
   let err;
@@ -3416,23 +3450,31 @@ function loadLib(src, name) {
   return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => res(window[name]); sc.onerror = () => rej(new Error('load')); document.head.appendChild(sc); });
 }
 const fileSafe = t => String(t || 'document').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'document';
-function shareFile(blob, name, kind) {
+const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_MOBILE = IS_IOS || /android/i.test(navigator.userAgent);
+async function shareFile(blob, name, kind) {
   const file = new File([blob], name, { type: blob.type });
-  const mobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const canShare = mobile && navigator.canShare && navigator.canShare({ files: [file] });
+  const canShare = IS_MOBILE && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }));
   const url = URL.createObjectURL(blob);
+  // 아이폰: 홈 화면 앱에서는 Download가 안 되므로 공유(→ 사진에 저장 / 파일에 저장)와 '길게 눌러 저장'만 보여 줌
+  const img = kind === 'img' ? await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(url); fr.readAsDataURL(blob); }) : '';
   const box = document.createElement('div'); box.className = 'revise-modal share-box';
-  box.innerHTML = `<div class="day-card"><h3>${kind === 'img' ? '📷 Screenshot ready' : '⬇ PDF ready'}</h3>
-    ${kind === 'img' ? `<img src="${url}" alt="" class="sh-prev">` : `<p class="sh-name">📄 ${esc(name)} · ${(blob.size / 1048576).toFixed(1)}MB</p>`}
-    ${canShare ? `<button type="button" class="btn primary" data-s="share" style="width:100%">${kind === 'img' ? 'Save to Photos / Share' : 'Save to Files / Share'}</button>` : ''}
-    <a class="btn ${canShare ? '' : 'primary'}" data-s="dl" href="${url}" download="${esc(name)}" style="display:block;text-align:center;text-decoration:none;margin-top:8px">Download</a>
+  box.innerHTML = `<div class="revise-card day-card"><h3>${kind === 'img' ? '📷 Screenshot ready' : '⬇ PDF ready'}</h3>
+    ${kind === 'img' ? `<img src="${img}" alt="Screenshot" class="sh-prev">` : `<p class="sh-name">📄 ${esc(name)} · ${(blob.size / 1048576).toFixed(1)}MB</p>`}
+    ${canShare ? `<button type="button" class="btn primary" data-s="share" style="width:100%">${kind === 'img' ? (IS_IOS ? 'Save to Photos' : 'Save / Share') : (IS_IOS ? 'Save to Files' : 'Save / Share')}</button>` : ''}
+    ${IS_IOS ? '' : `<a class="btn ${canShare ? '' : 'primary'}" data-s="dl" href="${url}" download="${esc(name)}" style="display:block;text-align:center;text-decoration:none;margin-top:8px">Download</a>`}
+    ${IS_IOS && kind === 'img' ? '<p class="sh-hint">Or press and hold the image → Save to Photos.</p>' : ''}
+    ${IS_IOS && kind !== 'img' && !canShare ? `<a class="btn primary" href="${url}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Open PDF</a>` : ''}
     <p class="sh-hint">🔒 Includes your employee number. Do not share outside the company.</p>
     <button type="button" class="btn" data-c="close" style="width:100%;margin-top:8px">Close</button></div>`;
   document.body.appendChild(box);
   const close = () => { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
   box.querySelector('[data-c=close]').onclick = close;
-  box.querySelector('[data-s=dl]').addEventListener('click', () => { toast('Saved.', 'ok'); setTimeout(close, 800); });
-  if (canShare) box.querySelector('[data-s=share]').onclick = async () => { try { await navigator.share({ files: [file], title: name }); close(); } catch (e) { if (e.name !== 'AbortError') toast('Couldn\'t share. Please use Download.', 'err'); } };
+  const dl = box.querySelector('[data-s=dl]'); if (dl) dl.addEventListener('click', () => { toast('Saved.', 'ok'); setTimeout(close, 800); });
+  if (canShare) box.querySelector('[data-s=share]').onclick = async () => {
+    try { await navigator.share({ files: [file] }); close(); }
+    catch (e) { if (e.name !== 'AbortError') toast(kind === 'img' && IS_IOS ? 'Press and hold the image to save it.' : 'Couldn\'t share. Please use Download.', 'err'); }
+  };
 }
 // 문서 PDF 저장 — 모든 쪽에 사번 워터마크를 찍어서 저장 (유출 추적용)
 async function savePdfCopy(buf, title, btn) {
@@ -3457,16 +3499,42 @@ async function savePdfCopy(buf, title, btn) {
   finally { btn.disabled = false; btn.textContent = old; }
 }
 // 📷 화면 캡처 — 지금 보이는 화면을 그림으로 (사번 워터마크 포함)
+// PDF 화면은 그려진 쪽 그림을 직접 이어 붙여 캡처 (빠르고 확실함)
+function capturePdfView(v) {
+  const r = v.getBoundingClientRect(), sc = Math.min(2, devicePixelRatio || 1);
+  const out = document.createElement('canvas'); out.width = Math.round(r.width * sc); out.height = Math.round(r.height * sc);
+  const g = out.getContext('2d'); g.scale(sc, sc); g.fillStyle = '#eef2f7'; g.fillRect(0, 0, r.width, r.height);
+  v.querySelectorAll('canvas').forEach(c => { const b = c.getBoundingClientRect(); if (b.bottom < r.top || b.top > r.bottom || !c.width) return; try { g.drawImage(c, b.left - r.left, b.top - r.top, b.width, b.height); } catch (e) {} });
+  const bar = v.querySelector('.gv-bar'); if (bar) { const b = bar.getBoundingClientRect(); g.fillStyle = '#042C53'; g.fillRect(0, 0, r.width, b.height); g.fillStyle = '#fff'; g.font = '700 15px -apple-system,system-ui,sans-serif'; g.textBaseline = 'middle'; g.fillText((bar.querySelector('b') || {}).textContent || '', 14, b.height / 2, r.width - 28); }
+  wmStamp(g, r.width, r.height); return out;
+}
+// 캡처 그림 위에 사번 워터마크
+function wmStamp(g, w, h) {
+  const id = String((profile && profile.empNo) || ''); if (!id) return;
+  g.save(); g.globalAlpha = 0.09; g.fillStyle = '#34485e'; g.font = '700 15px -apple-system,system-ui,sans-serif';
+  g.translate(w / 2, h / 2); g.rotate(-28 * Math.PI / 180);
+  for (let y = -h; y < h; y += 70) for (let x = -w; x < w; x += 110) g.fillText(id, x + ((y / 70) % 2) * 55, y);
+  g.restore();
+}
+// 📷 화면 캡처 — 지금 보이는 화면을 그림으로 (사번 워터마크 포함)
 async function captureScreen() {
   const cb = $('#capBtn'); if (!cb || cb.disabled) return;
   cb.disabled = true; cb.classList.add('busy');
   try {
-    const h2c = await loadLib('lib/html2canvas.min.js', 'html2canvas');
-    const cv = await h2c(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, scale: Math.min(2, devicePixelRatio || 1), backgroundColor: '#ffffff', logging: false, useCORS: true, ignoreElements: el => el.id === 'capBtn' || el.classList.contains('toast') });
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    let cv;
+    const views = [...document.querySelectorAll('.guide-view')], top = views[views.length - 1];
+    if (top && top.classList.contains('st-pdf') && top.querySelector('canvas')) cv = capturePdfView(top);
+    else {
+      const h2c = await loadLib('lib/html2canvas.min.js', 'html2canvas');
+      const job = h2c(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, scale: Math.min(2, devicePixelRatio || 1), backgroundColor: '#ffffff', logging: false, useCORS: true, imageTimeout: 2500, removeContainer: true,
+        ignoreElements: el => el.id === 'capBtn' || el.id === 'bgmBtn' || el.id === 'wxFx' || el.id === 'wm' || el.classList.contains('toast') });
+      cv = await Promise.race([job, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
+      wmStamp(cv.getContext('2d'), cv.width, cv.height);
+    }
+    const blob = await new Promise((res, rej) => { try { cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'); } catch (e) { rej(e); } });
     const d = new Date(), p2 = n => String(n).padStart(2, '0');
-    shareFile(blob, `WEConnect_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}.png`, 'img');
-  } catch (e) { toast('Couldn\'t capture the screen. Please use your phone\'s screenshot.', 'err'); }
+    await shareFile(blob, `WEConnect_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}.png`, 'img');
+  } catch (e) { toast('Couldn\'t capture the screen (' + ((e && e.message) || 'error') + '). Please use your phone\'s screenshot.', 'err'); }
   finally { cb.disabled = false; cb.classList.remove('busy'); }
 }
 {
@@ -3572,7 +3640,7 @@ addEventListener('online', () => setTimeout(stSync, 3000));
 .st-pick .st-item b{font-size:19px;color:#042C53;letter-spacing:1px;flex:1}.st-pick .st-sub{color:#2E9E6A;font-size:12.5px;font-weight:700}.st-pick .st-item i{font-style:normal;color:#9DB3CC;font-size:22px}
 .day-st{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #cfe0f3;background:#f3f8fe;border-radius:12px;padding:11px 14px;margin:10px 0 0;font:inherit;cursor:pointer;text-align:left}.day-st b{flex:1;color:#185FA5;font-size:15px}.day-st i{font-style:normal;color:#9DB3CC;font-size:20px}.day-st+.day-note,.day-st+.day-st{margin-top:8px}.day-st+.day-note{margin-top:12px}
 .gv-back{font-size:30px!important;line-height:1;padding-bottom:4px;margin-right:4px}.gv-bar .gv-back+b{flex:1}
-.dn-card{max-height:80vh;overflow:auto}.dn-card h3{margin:0 0 10px;font-size:18px;color:#042C53}.dn-item{border:1px solid #d9e6f4;background:#f5f9fe;border-radius:12px;padding:10px 12px;margin-top:8px}.dn-cat{font-size:12px;font-weight:700;color:#5f7186}.dn-item b{display:block;color:#042C53;font-size:15px;margin:2px 0 4px;word-break:break-word}.dn-item p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#26384d;white-space:pre-wrap}
+.dn-card{max-height:80vh;overflow:auto}.dn-foot{display:flex;gap:8px;margin-top:12px}.dn-foot .btn{flex:1}.st-notes .st-body{padding:12px 16px 30px;max-width:640px;margin:0 auto}.st-notes .dn-item{background:#fff}.dn-card h3{margin:0 0 10px;font-size:18px;color:#042C53}.dn-item{border:1px solid #d9e6f4;background:#f5f9fe;border-radius:12px;padding:10px 12px;margin-top:8px}.dn-cat{font-size:12px;font-weight:700;color:#5f7186}.dn-item b{display:block;color:#042C53;font-size:15px;margin:2px 0 4px;word-break:break-word}.dn-item p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#26384d;white-space:pre-wrap}
 #capBtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:10001;width:44px;height:44px;border:0;border-radius:50%;background:rgba(4,44,83,.78);color:#fff;font-size:19px;box-shadow:0 3px 10px rgba(4,44,83,.28);cursor:pointer}#capBtn.hidden{display:none}#capBtn.busy{opacity:.4}
 .share-box{z-index:10002}.share-box .day-card h3{margin:0 0 12px}.sh-prev{display:block;max-width:100%;max-height:46vh;margin:0 auto 12px;border-radius:10px;border:1px solid #d9e2ec}.sh-name{margin:0 0 12px;font-size:14px;color:#26384d;word-break:break-all}.sh-hint{margin:10px 0 0;font-size:12.5px;color:#5f7186}
 .st-pdf .gv-bar b{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-pdf .dv-btn{min-width:38px;padding-left:8px;padding-right:8px}
@@ -3630,6 +3698,9 @@ const hasPdf = c => !!(docInfo()[c] || (docFiles()[c] || []).length);
 { const _od = openDoc; openDoc = function (id) { const c = DOC_MAP[id]; if (c) return openStationPdf(c); return _od.apply(this, arguments); }; }
 $$('.h-menu [data-doc]').forEach(b => b.onclick = () => openDoc(b.dataset.doc));
 $$('.h-menu [data-pdoc]').forEach(b => b.onclick = () => openStationPdf(b.dataset.pdoc));
+$$('.h-menu [data-notes]').forEach(b => b.onclick = openNotes);
+// 앱을 열면(로그인 상태로 다시 열 때 포함) 저장된 안내로 바로 팝업 → 이어서 서버에서 새 문서·안내 확인
+{ const boot = setInterval(() => { if (profile && profile.pw && $('#setup').classList.contains('hidden') && sessionValid()) { clearInterval(boot); docNotes(noteAll()); setTimeout(stSync, 3000); } }, 1500); }
 // 기본 문서(그림) 자동 저장은 관리자 PDF가 없을 때만
 { docOffline = function () { return Promise.resolve(); }; }
 </script>
