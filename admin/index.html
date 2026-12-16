@@ -31,7 +31,7 @@
     <label class="f"><span>Password</span><input type="password" id="lPw" placeholder="Department password"></label>
     <button class="btn-enter" id="lGo">Enter</button>
     <a class="mode-link" href="../">‹ Back to Crew Login</a>
-    <div class="note" id="lHint">You will stay logged in for 2 hours.</div>
+    <div class="note" id="lHint">You stay logged in while active. After 30 minutes of inactivity, your work is saved and you will need to log in again.</div>
     <div class="ver">Ver.1.0</div>
   </div>
 </div>
@@ -193,7 +193,7 @@ const lbFix = (h, r) => h.replace(/<th>STD-STA<\/th><td>[\s\S]*?<\/td><th>ATD-AT
 (() => { const e = CONFIG.CATEGORIES.find(c => c.id === 'ETC'); if (e) { e.subs = ['기타', '제안']; e.desc = '비행 업무 관련 특이사항 · 제안'; }
   if (typeof GUIDE !== 'undefined') { GUIDE['ETC|ETC'] = GUIDE['ETC|ETC'] || { who: '객실승무원', note: '비행 업무 관련 특이사항' }; GUIDE['ETC|제안'] = GUIDE['ETC|제안'] || { who: '객실승무원', note: '비행 업무 관련 제안 (업무 개선 · 서비스 개선 등)' }; } })();
 
-const SESSION_MS = 2 * 60 * 60 * 1000;
+const SESSION_MS = 30 * 60 * 1000;   // 마지막 활동 뒤 30분 동안 아무것도 안 하면 다시 로그인 (활동하면 자동 연장)
 let auth = JSON.parse(sessionStorage.getItem('cr_admin') || 'null');
 
 /* ---------- 분기 ---------- */
@@ -335,6 +335,7 @@ function renderSd() {
 $('#sQuarter').addEventListener('change', () => { syncXlsxBtn(); loadSd(); });
 $('#sReload').onclick = loadSd;
 function openSd(id) {
+  window.curSdId = id;
   const r = selfdev.find(x => x.id === id);
   $('#dTitle').textContent = `Qualifications · ${r.name}`;
   $('#printArea').innerHTML = `<div class="sheet"><div class="sheet-head"><div class="sheet-title"><img class="sheet-logo" src="logo-navy.png" alt="PARATA AIR"><h2>Qualifications</h2></div>${stPill(r.status)}</div>
@@ -362,6 +363,34 @@ function openSd(id) {
   };
   openDrawer(); loadPhotos(r, 'selfdev');
 }
+// ---- 로그인 유지: 활동(누르기·입력·스크롤)하면 자동 연장, 30분 동안 활동이 없으면 작성 중인 내용을 저장하고 다시 로그인 ----
+let adminTouch = 0;
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => {
+  if (!auth) return; const now = Date.now(); if (now - adminTouch < 20000) return; adminTouch = now;
+  if (now - auth.at > SESSION_MS) return;   // 이미 시간이 지났으면 연장하지 않음
+  auth.at = now; sessionStorage.setItem('cr_admin', JSON.stringify(auth));
+}, { passive: true, capture: true }));
+const ADMIN_STASH = 'cr_admin_stash';
+function adminExpire() {
+  try {   // 열어 둔 보고서·작성 중이던 메시지·수정 요청 저장
+    const st = { team: auth && auth.team, open: $('#drawer').classList.contains('open') ? (window.curDetailId || '') : '', sd: window.curSdId || '', cmt: ($('#cmtText') || {}).value || '', rev: ($('#reviseText') || {}).value || '', items: ($('#mItems') || {}).value || '' };
+    if (st.open || st.sd || st.cmt || st.rev) localStorage.setItem(ADMIN_STASH, JSON.stringify(st));
+  } catch (e) {}
+  toast('You were inactive for 30 minutes. Please log in again. Your work has been saved.');
+  sessionStorage.removeItem('cr_admin'); auth = null; setTimeout(() => location.reload(), 1500);
+}
+setInterval(() => {
+  if (!auth || document.querySelector('.st-row2 [data-up]:disabled')) return;   // PDF 올리는 중에는 기다림
+  if (Date.now() - auth.at > SESSION_MS) adminExpire();
+}, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && auth && Date.now() - auth.at > SESSION_MS && !document.querySelector('.st-row2 [data-up]:disabled')) adminExpire(); });
+async function adminRestore() {
+  let st; try { st = JSON.parse(localStorage.getItem(ADMIN_STASH) || 'null'); } catch (e) {}
+  localStorage.removeItem(ADMIN_STASH);
+  if (!st || st.team !== auth.team) return;
+  if (st.open) { await openDetail(st.open); } else if (st.sd) { $('#viewTabs [data-view="selfdev"]').click(); setTimeout(() => openSd(st.sd), 1500); }
+  setTimeout(() => { if (st.cmt && $('#cmtText')) $('#cmtText').value = st.cmt; if (st.rev && $('#reviseText')) { $('#reviseText').value = st.rev; const rb = $('#reviseBox'); if (rb) rb.classList.remove('hidden'); } if (st.cmt || st.rev) toast('Your unsent message has been restored.', 'ok'); }, st.sd ? 2500 : 300);
+}
 async function start() {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#teamLabel').textContent = teamName(auth.team) + (isReceiverTeam() ? ' · To' : ' · CC');
@@ -377,9 +406,10 @@ async function start() {
   $('#viewTabs [data-view="selfdev"]').classList.toggle('hidden', !canSelfDev());
   $('#viewTabs').classList.toggle('hidden', !canSelfDev() && !canMed);
   await load();
+  adminRestore();
 }
 async function load() {
-  if (Date.now() - auth.at > SESSION_MS) { toast('Your session (2 hours) has expired. Please log in again.'); sessionStorage.removeItem('cr_admin'); return setTimeout(() => location.reload(), 1200); }
+  if (Date.now() - auth.at > SESSION_MS) return adminExpire();
   $('#rows').innerHTML = '<tr><td colspan="10" class="empty">Loading...</td></tr>';
   try {
     const q = quarterOf('fQuarter');
@@ -429,6 +459,7 @@ $('#reload').onclick = load;
 
 /* 상세 */
 async function openDetail(id) {
+  window.curDetailId = id;
   const r = reports.find(x => x.id === id);
   $('#dTitle').textContent = `${r.fltNo} · ${r.title}`;
   $('#printArea').innerHTML = renderReportSheet(r, { photos: true });
@@ -555,7 +586,7 @@ async function loadPhotos(r, kind) {
     } catch (e) { ph.textContent = 'Couldn\'t load the photo.'; }
   }
 }
-const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#dBg').classList.remove('open'); };
+const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#dBg').classList.remove('open'); window.curDetailId = window.curSdId = ''; };
 const closeByBack = () => { if (history.state && history.state.d) history.back(); else closeDrawer(); };
 $('#dClose').onclick = closeByBack; $('#dBg').onclick = closeByBack;
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); closeDrawer(); } });
@@ -820,8 +851,8 @@ async function loadStations() {
 function drawStRows() {
   $('#stRows').innerHTML = ST_CATS.map(c => { const fs = ((stAll[c] || {}).files || []).slice().sort(stSortF); return `<div class="st-row2" data-c="${c}">
     <div class="st-hd2"><b>${ST_NAME[c]}</b><span class="${fs.length ? '' : 'none'}">${fs.length ? 'Total ' + fs.length : 'No data'}</span></div>
-    ${fs.length ? `<ul class="st-files">${fs.map(x => `<li class="${x.pin ? 'pinned' : ''}"><div><b>${x.pin ? '📌' : '📄'} ${esc(x.name)}</b><span>${stMB(x.size)} · ${stDT(x.at)}${x.by ? ' · ' + esc(x.by) : ''}</span></div><button class="btn small" data-pin="${esc(x.f)}" data-on="${x.pin ? '' : 1}">${x.pin ? 'Unpin' : '📌 Pin to Top'}</button><button class="btn small" data-del="${esc(x.f)}" data-n="${esc(x.name)}">Delete</button></li>`).join('')}</ul>` : ''}
-    <div class="st-up"><input type="file" accept="application/pdf,.pdf" multiple><button class="btn primary small" data-up>Add PDF</button></div>${fs.length ? '<label class="st-rep"><input type="checkbox" data-rep> Delete existing files in this category after upload</label>' : ''}
+    ${fs.length ? `<ul class="st-files">${fs.map(x => `<li class="${x.pin ? 'pinned' : ''}"><div><b>${x.pin ? '📌' : '📄'} ${esc(x.name)}</b><span>${stMB(x.size)} · ${stDT(x.at)}${x.by ? ' · ' + esc(x.by) : ''}</span>${x.note ? `<span class="nt">📢 ${esc(x.note)}</span>` : ''}</div><button class="btn small" data-pin="${esc(x.f)}" data-on="${x.pin ? '' : 1}">${x.pin ? 'Unpin' : '📌 Pin to Top'}</button><button class="btn small" data-del="${esc(x.f)}" data-n="${esc(x.name)}">Delete</button></li>`).join('')}</ul>` : ''}
+    <textarea class="st-note" maxlength="600" rows="2" placeholder="Update note (optional) — shown to crew as a popup, ex: Dec notice added: new meal service procedure"></textarea><div class="st-up"><input type="file" accept="application/pdf,.pdf" multiple><button class="btn primary small" data-up>Add PDF</button></div>${fs.length ? '<label class="st-rep"><input type="checkbox" data-rep> Delete existing files in this category after upload</label>' : ''}
     <div class="st-prog hidden"><div><i></i></div><span></span></div><p class="st-msg2 hidden"></p></div>`; }).join('');
   $$('#stRows .st-row2').forEach(row => {
     const c = row.dataset.c;
@@ -920,10 +951,10 @@ async function stUpload(c, row) {
   if (files.some(f => f.size > 100 * 1048576)) return toast('PDFs must be 100MB or less.', 'err');
   const olds = ((stAll[c] || {}).files || []).slice(), names = olds.map(x => x.name.toLowerCase()), dup = files.filter(f => names.includes(f.name.toLowerCase()));
   const repAll = !!(row.querySelector('[data-rep]') || {}).checked, upNames = files.map(f => f.name.toLowerCase()), toDel = repAll ? olds.filter(x => !upNames.includes(x.name.toLowerCase())) : [];
-  if (!confirm(`[${ST_NAME[c]}] Upload ${files.length} file${files.length === 1 ? '' : 's'}?\n\n${files.map(f => '· ' + f.name).join('\n')}${dup.length ? '\n\nFiles with the same name will be replaced.' : ''}${toDel.length ? '\n\nThese existing files will be DELETED:\n' + toDel.map(x => '· ' + x.name).join('\n') : ''}\nIt will appear on the crew app right away.`)) return;
+  if (!confirm(`[${ST_NAME[c]}] Upload ${files.length} file${files.length === 1 ? '' : 's'}?\n\n${files.map(f => '· ' + f.name).join('\n')}${(row.querySelector('.st-note') || {}).value.trim() ? '\n\n📢 Crew will see this update note:\n' + row.querySelector('.st-note').value.trim() : ''}${dup.length ? '\n\nFiles with the same name will be replaced.' : ''}${toDel.length ? '\n\nThese existing files will be DELETED:\n' + toDel.map(x => '· ' + x.name).join('\n') : ''}\nIt will appear on the crew app right away.`)) return;
   const btn = row.querySelector('[data-up]'), pg = row.querySelector('.st-prog'), msg = row.querySelector('.st-msg2'); btn.disabled = true;
   const prog = (p, t) => { pg.classList.remove('hidden'); pg.querySelector('i').style.width = Math.round(p * 100) + '%'; pg.querySelector('span').textContent = Math.round(p * 100) + '%'; msg.classList.remove('hidden'); msg.textContent = t; };
-  const who = { team: auth.team, password: auth.password, cat: c }, report = [];
+  const who = { team: auth.team, password: auth.password, cat: c }, report = [], note = (row.querySelector('.st-note') || {}).value || '';
   try {
     for (let k = 0; k < files.length; k++) {
       const f = files[k], tag = files.length > 1 ? `(${k + 1}/${files.length}) ` : '';
@@ -942,7 +973,7 @@ async function stUpload(c, row) {
       prog(0, `${tag}${f.name} · Uploading`);
       const worker = async () => { while (nextI < n) { const i = nextI++; await api('stUpPart', Object.assign({ id: st.id, i, data: b64(bytes.subarray(i * PART, Math.min(bytes.length, (i + 1) * PART))) }, who)); done++; prog(done / (n + 1), `${tag}${f.name} · Uploading`); } };
       await Promise.all([worker(), worker(), worker()]);
-      const r = await api('stUpEnd', Object.assign({ id: st.id, n, name: f.name, size: bytes.length }, who));
+      const r = await api('stUpEnd', Object.assign({ id: st.id, n, name: f.name, size: bytes.length, note: note.trim() }, who));
       stAll[c] = r.pdf; prog(1, `${tag}${f.name} · Done`);
     }
     for (const x of toDel) { try { const r = await api('stPdfDel', { team: auth.team, password: auth.password, cat: c, f: x.f }); stAll[c] = r.pdf; report.push(`${x.name}: deleted`); } catch (e) { report.push(`${x.name}: couldn't delete (${e.message})`); } }
@@ -959,7 +990,8 @@ async function stDelete(c, f, name) {
 .st-row2{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
 .st-hd2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.st-hd2 b{font-size:15.5px;color:#042C53;min-width:44px}.st-hd2 span{color:#5f7186;font-size:13px}.st-hd2 .none{color:#9aa5b1}
 .st-cur{display:flex;flex-direction:column;gap:4px;border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;background:#f7fafe;margin-bottom:12px}.st-cur b{color:#042C53}.st-cur span{color:#6b7684;font-size:13px}
-.st-files{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}.st-files li{display:flex;align-items:center;gap:10px;background:#f7fafe;border:1px solid #e3e8ef;border-radius:10px;padding:8px 10px}.st-files li>div{flex:1;min-width:0;display:flex;flex-direction:column}.st-files li.pinned{border-color:#9cc2ea;background:#eef5fd}.st-files li .btn{white-space:nowrap}.st-files b{font-size:14px;color:#042C53;word-break:break-all}.st-files span{font-size:12px;color:#6b7684}.st-rep{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#c53030;cursor:pointer}.st-rep input{width:16px;height:16px}.st-msg2{font-size:12.5px;color:#5f7186;margin:6px 0 0}.st-msg2.hidden{display:none}
+.st-files{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}.st-files li{display:flex;align-items:center;gap:10px;background:#f7fafe;border:1px solid #e3e8ef;border-radius:10px;padding:8px 10px}.st-files li>div{flex:1;min-width:0;display:flex;flex-direction:column}.st-files li.pinned{border-color:#9cc2ea;background:#eef5fd}.st-files li .btn{white-space:nowrap}.st-files b{font-size:14px;color:#042C53;word-break:break-all}.st-files span{font-size:12px;color:#6b7684}.st-note{width:100%;box-sizing:border-box;margin:0 0 8px;font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #d5dde8;border-radius:10px;resize:vertical}.st-files li span.nt{color:#185FA5}
+.st-rep{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#c53030;cursor:pointer}.st-rep input{width:16px;height:16px}.st-msg2{font-size:12.5px;color:#5f7186;margin:6px 0 0}.st-msg2.hidden{display:none}
 .st-up{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.st-up input{flex:1;min-width:200px}
 .st-prog{display:flex;align-items:center;gap:10px;margin-top:10px}.st-prog>div{flex:1;height:8px;background:#e6edf5;border-radius:99px;overflow:hidden}.st-prog i{display:block;height:100%;width:0;background:#185FA5;transition:width .2s}.st-prog span{font-size:12.5px;color:#5f7186;min-width:38px;text-align:right}.st-prog.hidden{display:none}
 </style>
